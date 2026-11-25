@@ -225,6 +225,9 @@ async function haupt() {
     const { page, kontext } = await laden(browser, { seite: SEITE_EIGEN + '?hoch=1', breite }, `&anmeldung=${art}#anmeldung`);
     try {
       await page.waitForSelector('.newsletter-meldung', { timeout: 5000 });
+      /* sofort: ein langer sanfter Lauf (html { scroll-behavior: smooth }) endet an der alten Stelle, wenn Bilder über dem Abschnitt nachladen */
+      const sofort = await page.evaluate(() => document.querySelector('#anmeldung').getBoundingClientRect().top);
+      ok(Math.abs(sofort - 72) <= 3, `${name}: Abschnitt steht sofort unter dem Kopf, ohne sanften Lauf (oben ${Math.round(sofort)})`);
       let letzte = -1; let still = 0;
       for (let i = 0; i < 40 && still < 4; i++) { const y = await page.evaluate(() => Math.round(window.scrollY)); still = y === letzte ? still + 1 : 0; letzte = y; await page.waitForTimeout(100); }
       const m = await page.evaluate(() => { const kopf = 72; const r = (s) => document.querySelector(s).getBoundingClientRect(); return { y: window.scrollY, h: window.innerHeight, kopf, abschnitt: r('#anmeldung').top, titel: r('#newsletter-titel').top, meldungUnten: r('.newsletter-meldung').bottom }; });

@@ -17,7 +17,7 @@ wie in 3.77.0 (Sie, Stil der Vorlage mit `base.css`, `newsletter.css`).
 - `fuss` — Selektor des Fußes, vor den der Abschnitt gesetzt wird (Vorgabe `#site-footer, .site-footer`).
 
 ### Changed — `modules/newsletter.js`, Rückleitung des Panels (`?anmeldung=ok|fehler`)
-- Die Meldung bekommt den Fokus mit `preventScroll`; ins Bild geholt wird der ganze Abschnitt (`scrollIntoView()`), so dass Überschrift und Meldung stehen und ein `scroll-margin-top` der Seite den festen Kopf berücksichtigt.
+- Die Meldung bekommt den Fokus mit `preventScroll`; ins Bild geholt wird der ganze Abschnitt (`scrollIntoView({ behavior: 'instant' })`, sofort statt sanft), so dass Überschrift und Meldung stehen und ein `scroll-margin-top` der Seite den festen Kopf berücksichtigt.
   Vorher sprang der Fokus die Meldung an die Oberkante, die Überschrift verschwand hinter einem festen Kopf.
 - Das erste Fehlerfeld nach leerem Absenden bekommt den Fokus ebenfalls ohne eigenen Sprung und rückt mit `scrollIntoView({ block: 'center' })` in die Bildmitte: `focus()` allein scrollt nicht,
   wenn das Feld schon halb im Bild steht, und es blieb unter einem festen Kopf (WCAG 2.2, 2.4.11 Fokus nicht verdeckt).

@@ -160,9 +160,10 @@
     adresse.searchParams.delete('anmeldung');
     adresse.hash = '';
     try { history.replaceState(history.state, '', adresse.href); } catch (ausnahme) { /* ohne Verlauf bleibt die Adresse */ }
-    /* Fokus für Screenreader ohne eigenen Sprung; ins Bild kommt der ganze Abschnitt (Überschrift und Meldung), mit dem scroll-margin der Seite. */
+    /* Fokus für Screenreader ohne eigenen Sprung; ins Bild kommt der ganze Abschnitt (Überschrift und Meldung), mit dem scroll-margin der Seite.
+       Sofort, nicht sanft: ein langer sanfter Lauf endet an der alten Stelle, wenn Bilder über dem Abschnitt erst nachladen. */
     kasten.focus({ preventScroll: true });
-    abschn.scrollIntoView();
+    try { abschn.scrollIntoView({ behavior: 'instant' }); } catch (ausnahme) { abschn.scrollIntoView(); }
   }
 
   /* Pflichtfelder prüfen, Fehler am Feld zeigen (mit aria-describedby), das erste Fehlerfeld fokussieren. */
