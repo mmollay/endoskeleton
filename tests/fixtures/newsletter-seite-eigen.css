@@ -10,6 +10,8 @@ main { max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem; }
 .hoch::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: var(--kopf); background: var(--ink); z-index: 5; }
 .hoch .newsletter { scroll-margin-top: var(--kopf); }
 .hoch .fuss { min-height: 1000px; }
+.hoch .newsletter input { scroll-margin-top: calc(var(--kopf) + 1rem); }
+html:has(.hoch) { scroll-behavior: smooth; }
 .fuss { padding: 2rem 1.25rem; background: var(--ink); color: var(--paper); text-align: center; }
 .form-group, .form-row, .form-checkbox, .form-error, .form-hp, .btn, .btn-primary, .section-tag, .section-title, .section-lead, .container-narrow, .text-center { display: none !important; }
 .newsletter {

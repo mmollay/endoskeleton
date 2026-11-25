@@ -236,6 +236,24 @@ async function haupt() {
     await kontext.close();
   }
 
+  // 6. Leeres Absenden auf der langen Seite mit festem Kopf: das erste Fehlerfeld liegt nicht unter dem Kopf (WCAG 2.2: Fokus nicht verdeckt).
+  for (const breite of [1280, 390]) {
+    const name = `Fehlerfeld-Fokus ${breite} (lange Seite, fester Kopf)`;
+    const { page, kontext } = await laden(browser, { seite: SEITE_EIGEN + '?hoch=1', breite }, '');
+    try {
+      await page.waitForSelector('#anmeldung form', { timeout: 5000 });
+      /* Das Feld steht schon im Bild, aber unter dem festen Kopf (20 px vom Rand): ein bloßes focus() scrollt dann nicht. */
+      await page.evaluate(() => { const f = document.querySelector('#newsletter-vorname'); window.scrollTo({ top: window.scrollY + f.getBoundingClientRect().top - 20, behavior: 'instant' }); });
+      await page.evaluate(() => document.querySelector('#anmeldung button[type=submit]').click());
+      let letzte = -1; let still = 0;
+      for (let i = 0; i < 40 && still < 4; i++) { const y = await page.evaluate(() => Math.round(window.scrollY)); still = y === letzte ? still + 1 : 0; letzte = y; await page.waitForTimeout(100); }
+      const m = await page.evaluate(() => { const r = document.querySelector('#newsletter-vorname').getBoundingClientRect(); return { oben: r.top, unten: r.bottom, h: window.innerHeight, kopf: 72 }; });
+      ok(await page.evaluate(() => document.activeElement.id) === 'newsletter-vorname', `${name}: Fokus im ersten Fehlerfeld`);
+      ok(m.oben >= m.kopf && m.unten <= m.h, `${name}: Feld liegt unter dem Kopf und im Bild (oben ${Math.round(m.oben)}, Kopf ${m.kopf}, unten ${Math.round(m.unten)} von ${m.h})`);
+    } catch (fehler) { ok(false, `${name}: Abbruch — ${String(fehler.message).split('\n')[0]}`); }
+    await kontext.close();
+  }
+
   await browser.close();
   console.log(probleme.length ? `FEHLER — ${probleme.length} Problem(e), ${pruefungen - probleme.length} von ${pruefungen} Prüfungen bestanden\n  ✗ ${probleme.join('\n  ✗ ')}` : `ok — ${pruefungen} Prüfungen bestanden`);
   process.exit(probleme.length ? 1 : 0);

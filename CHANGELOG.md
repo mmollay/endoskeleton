@@ -19,6 +19,8 @@ wie in 3.77.0 (Sie, Stil der Vorlage mit `base.css`, `newsletter.css`).
 ### Changed — `modules/newsletter.js`, Rückleitung des Panels (`?anmeldung=ok|fehler`)
 - Die Meldung bekommt den Fokus mit `preventScroll`; ins Bild geholt wird der ganze Abschnitt (`scrollIntoView()`), so dass Überschrift und Meldung stehen und ein `scroll-margin-top` der Seite den festen Kopf berücksichtigt.
   Vorher sprang der Fokus die Meldung an die Oberkante, die Überschrift verschwand hinter einem festen Kopf.
+- Das erste Fehlerfeld nach leerem Absenden bekommt den Fokus ebenfalls ohne eigenen Sprung und rückt mit `scrollIntoView({ block: 'center' })` in die Bildmitte: `focus()` allein scrollt nicht,
+  wenn das Feld schon halb im Bild steht, und es blieb unter einem festen Kopf (WCAG 2.2, 2.4.11 Fokus nicht verdeckt).
 
 ### Added — `modules/newsletter-eigen.css` (neu)
 - Gestaltet nur über Tokens der Seite: `--nl-grund`, `-karte`, `-text`, `-text-leise`, `-linie`, `-feld`, `-feld-text`, `-feld-rand`, `-akzent`, `-akzent-text`, `-fokus`, `-tag`, `-fehler`, `-erfolg`, `-schrift-titel`, `-titel-gewicht`, `-radius`, `-radius-feld`, `-rand`, `-breite`. Ohne Tokens gelten die Systemfarben des Browsers (hell wie dunkel), keine festen Farbwerte im Modul.

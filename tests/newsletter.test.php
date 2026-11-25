@@ -47,6 +47,7 @@ return (static function (): array {
             T::contains($js, "'aria-live', 'polite'", 'Meldung ist eine Live-Region');
             T::contains($js, "'role', 'status'", 'Meldung hat die Rolle status');
             T::contains($js, 'kasten.focus({ preventScroll: true });', 'Fokus auf der Meldung springt nicht selbst (sonst verdeckt der feste Kopf die Überschrift)');
+            T::contains($js, "erstes.scrollIntoView({ block: 'center' });", 'erstes Fehlerfeld rückt in die Bildmitte, nicht unter den festen Kopf (focus() allein scrollt nicht, wenn das Feld schon halb im Bild steht)');
             T::contains($js, 'abschn.scrollIntoView();', 'nach der Rückleitung steht der ganze Abschnitt im Bild (scroll-margin der Seite gilt)');
             T::ok(!preg_match('/schon eingetragen|bereits (eingetragen|angemeldet)\./i', $js), 'verrät, ob eine Adresse schon auf der Liste steht');
         },

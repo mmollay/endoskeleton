@@ -176,7 +176,8 @@
       if (ok) { f.removeAttribute('aria-describedby'); } else { f.setAttribute('aria-describedby', fehler.id); }
       if (!ok && !erstes) { erstes = f; }
     });
-    if (erstes) { erstes.focus(); }
+    /* Fokus ohne eigenen Sprung, dann in die Bildmitte: focus() allein scrollt nicht, wenn das Feld schon halb im Bild unter einem festen Kopf steht. */
+    if (erstes) { erstes.focus({ preventScroll: true }); erstes.scrollIntoView({ block: 'center' }); }
     return !erstes;
   }
 
