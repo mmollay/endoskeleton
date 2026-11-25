@@ -64,6 +64,7 @@ return (static function (): array {
             T::ok(count($klassen) >= 3, 'Klassen im Baustein: ' . implode(', ', $klassen));
             foreach ($klassen as $k) {
                 if (preg_match('/^newsletter-(titel|website|einwilligung-fehler)$/', $k)) { continue; }   // nur IDs
+                if (preg_match('/^newsletter-(eigen|innen|kopf|tag|ueberschrift|einleitung|zeile|feld|haken|fehlertext|hp|knopf)$/', $k)) { continue; }   // Stil „eigen“: eigener Test unten (newsletter-eigen.css)
                 T::contains($css, '.' . $k, "Regel für .$k");
             }
             foreach (['ok', 'fehler'] as $art) { T::contains($css, ".newsletter-meldung--$art", "Regel für die Meldung $art"); }
@@ -79,6 +80,47 @@ return (static function (): array {
             foreach (array_unique(array_map('strtolower', $m[1])) as $h) { T::ok(in_array($h, ['panel.ssi.at'], true), "fremder Host $h"); }
             preg_match_all('/[a-z0-9._%+-]+@([a-z0-9-]+(\.[a-z0-9-]+)+)/i', $alle, $e);
             foreach (array_unique(array_map('strtolower', $e[1])) as $d) { T::ok(preg_match('/(^|\.)(example\.(com|org|net)|[a-z0-9-]+\.(invalid|test))$/', $d) === 1, "E-Mail-Domain $d"); }
+        },
+        // ── 3.78.0: Du-Fassung, englische Fassung und der eigenständige Stil für Seiten ohne base.css ──
+        'Du-Fassung: anrede "du" hat eigene Texte, auch den festen Zusatzsatz — die Sie-Fassung bleibt wie sie war' => static function () use ($js): void {
+            T::contains($js, "cfg.anrede === 'du'", 'Schlüssel anrede wird gelesen');
+            foreach (['Falls du schon angemeldet warst, bekommst du keine neue E-Mail.', 'Bitte gib deinen Vornamen ein.', 'Bitte gib eine gültige E-Mail-Adresse ein.', 'Bitte bestätige die Einwilligung.', 'Bleib informiert'] as $satz) {
+                T::contains($js, $satz, "Du-Satz: $satz");
+            }
+            foreach (['Falls Sie schon angemeldet waren, bekommen Sie keine neue E-Mail.', 'Bitte geben Sie Ihren Vornamen ein.', 'Bleiben Sie informiert'] as $satz) {
+                T::contains($js, $satz, "Sie-Satz unverändert: $satz");
+            }
+        },
+        'englische Fassung: sprache "en" hat eigene Texte samt Zusatzsatz; der Vertrag zum Panel bleibt gleich' => static function () use ($js): void {
+            T::contains($js, "cfg.sprache === 'en'", 'Schlüssel sprache wird gelesen');
+            foreach (['If you were already subscribed, you will not receive another email.', 'Please enter your first name.', 'Please enter a valid email address.', 'Please confirm your consent.', 'Email address'] as $satz) {
+                T::contains($js, $satz, "englischer Satz: $satz");
+            }
+        },
+        'eigenständiger Stil: stil "eigen" lädt newsletter-eigen.css und setzt nur newsletter-Klassen; fuss wählt den Fuß; Stempel ?v= bleibt am Stylesheet' => static function () use ($js, $lese): void {
+            T::contains($js, "cfg.stil === 'eigen'", 'Schlüssel stil wird gelesen');
+            T::contains($js, 'newsletter-eigen.css', 'eigenes Stylesheet');
+            T::ok(substr_count($js, "(eigen ? '-eigen' : '')") === 2, "Stylesheet-Name wählt -eigen je nach Stil — in der Adresse aus dem Skript UND im Rückfall ohne Skript-Adresse");
+            T::contains($js, 'document.querySelector(cfg.fuss)', 'Schlüssel fuss (Selektor des Fußes) wählt den Fuß');
+            T::contains($js, '(\\?.*)?$', 'Stylesheet-Adresse übernimmt ?v=… der Skript-Adresse');
+            T::ok(strlen($lese('modules/newsletter-eigen.css')) > 800, 'modules/newsletter-eigen.css fehlt oder ist leer');
+        },
+        'newsletter-eigen.css: keine festen Farbwerte, Tokens --nl-… mit Systemfarben als Rückfall, jede Klasse des Bausteins hat eine Regel' => static function () use ($js, $lese): void {
+            $css = $lese('modules/newsletter-eigen.css');
+            T::ok(!preg_match('/#[0-9a-f]{3,8}\b|\b(rgb|rgba|hsl|hsla)\s*\(/i', $css), 'fester Farbwert in newsletter-eigen.css');
+            T::ok(!preg_match('/\bstyle\s*=/i', $css), 'style= im Stylesheet');
+            foreach (['--nl-text', '--nl-grund', '--nl-karte', '--nl-akzent', '--nl-fokus', 'CanvasText'] as $x) { T::contains($css, $x, "nennt $x"); }
+            T::ok(!str_contains($css, 'var(--border') && !str_contains($css, 'var(--card-bg') && !str_contains($css, 'var(--space-'), 'hängt nicht an Tokens von base.css');
+            $eigenKlassen = ['newsletter-innen', 'newsletter-kopf', 'newsletter-tag', 'newsletter-ueberschrift', 'newsletter-einleitung', 'newsletter-zeile', 'newsletter-feld', 'newsletter-haken', 'newsletter-fehlertext', 'newsletter-hp', 'newsletter-knopf'];
+            foreach ($eigenKlassen as $k) { T::contains($js, "'$k'", "Baustein kennt $k"); T::contains($css, ".$k", "Regel für .$k"); }
+            foreach (['newsletter-karte', 'newsletter-felder', 'newsletter-einwilligung', 'newsletter-meldung', 'newsletter-nachsatz'] as $k) { T::contains($css, ".$k", "Regel für .$k"); }
+            T::contains($css, '.newsletter-meldung--ok', 'Meldung ok');
+            T::contains($css, '.newsletter-meldung--fehler', 'Meldung fehler');
+        },
+        'Referenz nennt die neuen Schlüssel anrede, sprache, stil, fuss und die --nl-Tokens' => static function () use ($doku): void {
+            foreach (['anrede', 'sprache', 'stil', 'eigen', 'fuss', '--nl-', 'newsletter-eigen.css'] as $x) { T::contains($doku, $x, "Referenz nennt $x"); }
+            T::ok(preg_match('/^\s*stil\s+"eigen"/m', $doku) === 1, 'Referenz erklärt den Schlüssel stil mit dem Wert "eigen" (eigene Zeile)');
+            T::ok(preg_match('/^\s*anrede\s+"sie"/m', $doku) === 1 && preg_match('/^\s*fuss\s/m', $doku) === 1 && preg_match('/^\s*sprache\s/m', $doku) === 1, 'Referenz erklärt anrede, sprache und fuss je in einer eigenen Zeile');
         },
         'Referenz für die Werkstatt: Einbau, Attribute, Gruppe und Absender stehen im Panel' => static function () use ($doku): void {
             foreach (['modules', 'SITE_CONFIG', 'newsletter', 'liste', 'einwilligung', 'Panel', 'Gruppe', 'Absender', 'id="anmeldung"', 'Datenschutz', 'form-action'] as $x) {

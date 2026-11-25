@@ -1,0 +1,15 @@
+/* Testseite „eigenständiger Stil“: ein eigenes Stylesheet mit eigenen Farben, die der Baustein über --nl-Tokens übernimmt.
+   Die Klassen des Bausteins in der Vorlage (form-group, btn …) sind hier absichtlich zerstörerisch belegt: Der Stil „eigen“ darf sie nie setzen. */
+:root { --ink: #1d2a1f; --paper: #f4efe4; --card: #ffffff; --moss: #2f5d3a; --line: #b9b19c; }
+@media (prefers-color-scheme: dark) { :root { --ink: #ece6d6; --paper: #11160f; --card: #1a2118; --moss: #8fc08a; --line: #5d6a57; } }
+body { margin: 0; background: var(--paper); color: var(--ink); font: 1rem/1.6 Georgia, serif; }
+main { max-width: 44rem; margin: 0 auto; padding: 3rem 1.25rem; }
+.fuss { padding: 2rem 1.25rem; background: var(--ink); color: var(--paper); text-align: center; }
+.form-group, .form-row, .form-checkbox, .form-error, .form-hp, .btn, .btn-primary, .section-tag, .section-title, .section-lead, .container-narrow, .text-center { display: none !important; }
+.newsletter {
+  --nl-grund: var(--paper); --nl-karte: var(--card); --nl-text: var(--ink); --nl-text-leise: var(--ink); --nl-linie: var(--line);
+  --nl-feld: var(--card); --nl-feld-text: var(--ink); --nl-feld-rand: var(--ink); --nl-akzent: var(--moss);
+  --nl-akzent-text: var(--paper); --nl-fokus: var(--moss); --nl-tag: var(--moss); --nl-fehler: #b3261e; --nl-erfolg: var(--moss);
+  --nl-schrift-titel: Georgia, serif;
+}
+@media (prefers-color-scheme: dark) { .newsletter { --nl-fehler: #ff8a80; --nl-akzent-text: #11160f; } }

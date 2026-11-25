@@ -4,6 +4,26 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
+## [3.78.0] — 2026-11-25
+
+Newsletter-Baustein für eigenständige Websites (Bahn NL, Zweig `newsletter/feld`; Martins Auftrag vom 25.11.2026: ein Newsletter-Feld für survivaltraining.at,
+dunkel-retreat.at und gastauferden.at, verknüpft mit dem Newsletter-Versand des Panels). **Vorgabe unverändert:** Ohne die neuen Schlüssel baut der Baustein
+wie in 3.77.0 (Sie, Stil der Vorlage mit `base.css`, `newsletter.css`).
+
+### Added — `modules/newsletter.js`, Schlüssel in `SITE_CONFIG.newsletter`
+- `anrede: "du"` — Titel, Einleitung, Dank-/Fehlermeldung, Feldfehler und der feste Zusatzsatz in Du-Form („Falls du schon angemeldet warst, bekommst du keine neue E-Mail.“).
+- `sprache: "en"` — alle Texte englisch, auch der feste Zusatzsatz. Die Bestätigungsmail des Panels bleibt deutsch; eine englische Seite bekommt im Panel eine eigene Liste, die auf die englische Seite zurückleitet.
+- `stil: "eigen"` — für Seiten ohne `base.css`: der Baustein lädt `newsletter-eigen.css` (Stempel `?v=` der Skript-Adresse wird übernommen) und setzt nur Klassen `newsletter-…` (`newsletter-innen`, `-kopf`, `-tag`, `-ueberschrift`, `-einleitung`, `-zeile`, `-feld`, `-haken`, `-fehlertext`, `-hp`, `-knopf`), damit weder `base.css` noch das Stylesheet der Seite hineinredet.
+- `fuss` — Selektor des Fußes, vor den der Abschnitt gesetzt wird (Vorgabe `#site-footer, .site-footer`).
+
+### Added — `modules/newsletter-eigen.css` (neu)
+- Gestaltet nur über Tokens der Seite: `--nl-grund`, `-karte`, `-text`, `-text-leise`, `-linie`, `-feld`, `-feld-text`, `-feld-rand`, `-akzent`, `-akzent-text`, `-fokus`, `-tag`, `-fehler`, `-erfolg`, `-schrift-titel`, `-titel-gewicht`, `-radius`, `-radius-feld`, `-rand`, `-breite`. Ohne Tokens gelten die Systemfarben des Browsers (hell wie dunkel), keine festen Farbwerte im Modul.
+- Knöpfe und Felder mindestens 44 px hoch, sichtbarer Fokusring, Fehler mit Text (nicht nur Farbe), kein waagerechtes Scrollen bei 390 px.
+
+### Tests
+- `tests/newsletter.test.php`: 127 Prüfungen (neu: Du- und englische Fassung, Stil „eigen“ mit Klassenliste und Stylesheet-Stempel, Dokumentation der Schlüssel `stil`, `anrede`, `fuss`, `sprache`).
+- `ci/browser-newsletter.js` mit der Fixture `tests/fixtures/newsletter-seite-eigen.html/.css` (Seite ohne `base.css`, eigener Fuß `.fuss`): Du und Englisch, hell/dunkel, 1280 und 390 px, Kontrast mindestens 4,5 : 1, Fokusring, Kurzsumme des Einwilligungstexts, genau ein POST, keine fremde Anfrage. Gegenproben (Suffix, Doku, Fuß, Knopf-Klasse, Fokusring, Fehlerrand, Fehlertext) alle BESTANDEN.
+
 ## [3.77.0] — 2026-11-25
 
 Drei Knöpfe oben, zweite Fassung nach Alberts Zahlen (95 % Handy, 89 % unter 30 s, 83 % scrollen höchstens ein Viertel) und Martins Entscheidungen vom

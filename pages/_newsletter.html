@@ -10,7 +10,7 @@ WAS ER TUT
   (doppelte Bestätigung) und leitet auf <Seite>?anmeldung=ok#anmeldung oder <Seite>?anmeldung=fehler#anmeldung
   zurück. Der Baustein zeigt dort die Meldung (ok: Danke, die Felder verschwinden; fehler: Hinweis, die Felder bleiben).
   Beide Meldungen tragen den festen Satz „Falls Sie schon angemeldet waren, bekommen Sie keine neue E-Mail.“ —
-  die Seite verrät nie, ob eine Adresse schon auf der Liste steht. Der Baustein spricht mit Sie an.
+  die Seite verrät nie, ob eine Adresse schon auf der Liste steht. Der Baustein spricht mit Sie an — außer mit anrede "du" oder sprache "en".
 
 EINBAU
   1. Im Skript der Seite (window.SITE_CONFIG) „newsletter“ in modules eintragen und den Schlüssel newsletter anlegen (Beispiel unten).
@@ -29,6 +29,19 @@ SCHLÜSSEL in SITE_CONFIG.newsletter
   knopf         Beschriftung des Knopfs. Vorgabe: „Anmelden“.
   danke         Text der ok-Meldung. fehler: Text der fehler-Meldung. (Der feste Zusatzsatz kommt immer dazu.)
   datenschutz   Ziel des Links „Mehr dazu in der Datenschutzerklärung.“ Vorgabe: datenschutz.html#newsletter.
+  anrede        "sie" (Vorgabe) oder "du": Vorgaben für Titel, Einleitung, Meldungen, Feldfehler und den festen Zusatzsatz in Du-Form
+                („Falls du schon angemeldet warst, bekommst du keine neue E-Mail.“). Eigene Texte (titel, danke …) gehen immer vor.
+  sprache       "de" (Vorgabe) oder "en": alle Texte englisch („If you were already subscribed, you will not receive another email.“).
+                Die Bestätigungsmail des Panels bleibt deutsch (Du/Sie je Liste im Panel, anrede dort) — für eine englische Seite
+                eine eigene Liste anlegen, die auf die englische Seite zurückleitet.
+  stil          "eigen" für Seiten OHNE base.css (alte oder eigenständige Websites): der Baustein lädt newsletter-eigen.css statt
+                newsletter.css und setzt nur Klassen newsletter-… . Die Seite gestaltet dann mit Tokens in ihrem eigenen Stylesheet:
+                --nl-grund, --nl-karte, --nl-text, --nl-text-leise, --nl-linie, --nl-feld, --nl-feld-text, --nl-feld-rand, --nl-akzent,
+                --nl-akzent-text, --nl-fokus, --nl-tag, --nl-fehler, --nl-erfolg, --nl-schrift-titel, --nl-radius (Liste und
+                Rückfälle: Kopf von modules/newsletter-eigen.css). Ohne Tokens gelten die Systemfarben des Browsers.
+  fuss          Selektor des Fußes, vor den der Abschnitt gesetzt wird. Vorgabe: "#site-footer, .site-footer" (die Vorlage).
+                Bei einer eigenen Seite z. B. ".fuss". Der Fuß muss stehen, wenn das Skript läuft (Skript nach dem Fuß laden).
+  Liegt das Skript mit Stempel (newsletter.js?v=1.2.3), bekommt das Stylesheet denselben Stempel.
 
 DAS PANEL (nicht in der Seite)
   Gruppe und Absender stehen im Panel bei der Liste, nie in der Seite — die Seite kennt nur die Kennung (liste).

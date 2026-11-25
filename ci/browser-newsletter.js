@@ -18,6 +18,7 @@ const crypto = require('crypto');
 
 const WURZEL = path.join(__dirname, '..');
 const SEITE = '/tests/fixtures/newsletter-seite.html';
+const SEITE_EIGEN = '/tests/fixtures/newsletter-seite-eigen.html';
 const SCHEIN = 'https://beispiel.test';
 const ZIEL = 'https://panel.ssi.at/lp/anmelden';
 const TEXT = 'Ich möchte den Newsletter von Beispiel erhalten und kann mich jederzeit abmelden.';
@@ -64,13 +65,15 @@ async function laden(browser, o, abfrage = '') {
       stand.posts.push({ methode: r.request().method(), typ: r.request().headers()['content-type'], daten: new URLSearchParams(r.request().postData() || '') });
       /* Das Panel antwortet mit 303; Chromium folgt einer von Playwright erzeugten Weiterleitung aber nicht über den Fänger.
          Die Attrappe schickt deshalb dieselbe Zieladresse als Navigation nach (der Baustein erlebt den gleichen Seitenaufruf). */
-      const ziel = `${SCHEIN}${SEITE}?anmeldung=${o.antwort || 'ok'}#anmeldung`;
+      const rueck = new URL(SCHEIN + (o.seite || SEITE));
+      rueck.searchParams.set('anmeldung', o.antwort || 'ok');
+      const ziel = `${rueck.href}#anmeldung`;
       return r.fulfill({ status: 200, contentType: 'text/html; charset=utf-8', body: `<!doctype html><meta charset="utf-8"><script>location.replace(${JSON.stringify(ziel)})</script>` });
     }
     stand.fremd.push(u.href);
     return r.abort();
   });
-  await page.goto(SCHEIN + SEITE + abfrage);
+  await page.goto(SCHEIN + (o.seite || SEITE) + abfrage);
   return { page, kontext, stand };
 }
 
@@ -165,6 +168,55 @@ async function haupt() {
     await page.waitForSelector('.newsletter-meldung');
     for (const z of ['.newsletter-meldung p', '.newsletter-nachsatz']) { const k = await page.$eval(z, KONTRAST); ok(k >= 4.5, `Kontrast ${dunkel ? 'dunkel' : 'hell'} Meldung ${z}: ${k.toFixed(2)}`); }
     await kontext.close();
+  }
+
+  // 4. Eigenständiger Stil (Seite ohne base.css, Du-Anrede, eigener Fuß .fuss, Skript mit ?v=-Stempel) und englische Fassung.
+  const EIGEN = [
+    { name: 'du', abfrage: '', text: 'Ich möchte den Newsletter erhalten und kann mich jederzeit abmelden.', fehlerVorname: 'Bitte gib deinen Vornamen ein.', zusatz: 'Falls du schon angemeldet warst, bekommst du keine neue E-Mail.', danke: 'Vielen Dank! Bitte bestätige deine Anmeldung' },
+    { name: 'en', abfrage: '?sprache=en', text: 'I would like to receive the newsletter and can unsubscribe at any time.', fehlerVorname: 'Please enter your first name.', zusatz: 'If you were already subscribed, you will not receive another email.', danke: 'Thank you! Please confirm your subscription' }
+  ];
+  for (const f of EIGEN) {
+    const kurz = crypto.createHash('sha256').update(f.text, 'utf8').digest('hex').slice(0, 12);
+    const { page, kontext, stand } = await laden(browser, { seite: SEITE_EIGEN + f.abfrage }, '');
+    try {
+      await page.waitForSelector('#anmeldung form', { timeout: 5000 });
+      ok(await page.evaluate(() => document.getElementById('anmeldung').nextElementSibling.matches('.fuss')), `eigen ${f.name}: Abschnitt steht direkt über dem Fuß .fuss`);
+      ok(await page.locator('#anmeldung .form-group, #anmeldung .btn, #anmeldung .form-hp, #anmeldung .section-title').count() === 0, `eigen ${f.name}: keine Klassen der Vorlage (form-group, btn …)`);
+      ok(await page.evaluate(() => [...document.styleSheets].some((s) => (s.href || '').endsWith('/modules/newsletter-eigen.css?v=9.9.9')) && ![...document.styleSheets].some((s) => (s.href || '').includes('/modules/newsletter.css'))), `eigen ${f.name}: newsletter-eigen.css mit Stempel geladen, newsletter.css nicht`);
+      ok(await page.$eval('#anmeldung .newsletter-knopf', (el) => getComputedStyle(el).backgroundColor !== 'rgba(0, 0, 0, 0)' && el.getBoundingClientRect().height >= 40), `eigen ${f.name}: Knopf ist gestaltet (Grund, mind. 40 px)`);
+      ok(await page.$eval('#anmeldung .newsletter-hp', (el) => el.getBoundingClientRect().right <= 0 || el.getBoundingClientRect().width <= 2), `eigen ${f.name}: Honigtopf nicht sichtbar`);
+      await page.waitForFunction(() => document.querySelector('[name=einwilligung_kurz]').value !== '');
+      ok(await page.locator('[name=einwilligung_kurz]').inputValue() === kurz, `eigen ${f.name}: Kurzsumme des Einwilligungstexts (${kurz})`);
+      await page.click('#anmeldung button[type=submit]');
+      ok(stand.posts.length === 0 && (await page.locator('#newsletter-vorname-fehler').innerText()) === f.fehlerVorname, `eigen ${f.name}: leeres Formular geht nicht hinaus, Fehlertext "${f.fehlerVorname}"`);
+      await page.fill('#newsletter-vorname', 'Erika'); await page.fill('#newsletter-email', 'erika@example.test'); await page.check('#newsletter-einwilligung');
+      await Promise.all([page.waitForSelector('.newsletter-meldung'), page.click('#anmeldung button[type=submit]')]);
+      const felder = Object.fromEntries((stand.posts[0] || { daten: new URLSearchParams() }).daten);
+      ok(stand.posts.length === 1 && felder.liste === 'beispiel-eigen' && felder.einwilligung_kurz === kurz && felder.email === 'erika@example.test', `eigen ${f.name}: genau ein POST mit Liste, Kurzsumme und Adresse: ${JSON.stringify(felder)}`);
+      const meldung = await page.locator('.newsletter-meldung').innerText();
+      ok(meldung.includes(f.danke) && meldung.includes(f.zusatz), `eigen ${f.name}: Dank und fester Zusatzsatz in der richtigen Anrede/Sprache`);
+      ok(await page.$eval('#anmeldung .newsletter-felder', (el) => el.hidden), `eigen ${f.name}: Rückleitung ok blendet die Felder aus`);
+      ok(stand.fremd.length === 0, `eigen ${f.name}: keine fremde Anfrage: ${stand.fremd.join(' ')}`);
+    } catch (fehler) { ok(false, `eigen ${f.name}: Abbruch — ${String(fehler.message).split('\n')[0]}`); }
+    await kontext.close();
+  }
+  for (const f of EIGEN) {
+    for (const o of [{ dunkel: false, breite: 1280 }, { dunkel: true, breite: 1280 }, { dunkel: false, breite: 390 }, { dunkel: true, breite: 390 }]) {
+      const name = `eigen ${f.name} ${o.dunkel ? 'dunkel' : 'hell'} ${o.breite}`;
+      const { page, kontext } = await laden(browser, { ...o, seite: SEITE_EIGEN + f.abfrage });
+      try {
+        await page.waitForSelector('#anmeldung form', { timeout: 5000 });
+        await page.click('#anmeldung button[type=submit]');
+        for (const z of ['.newsletter-ueberschrift', '.newsletter-tag', '.newsletter-einleitung', 'label[for=newsletter-vorname]', 'label[for=newsletter-einwilligung]', '.newsletter-haken a', '#newsletter-vorname-fehler', '#newsletter-vorname', '.newsletter-knopf']) {
+          const k = await page.$eval(z, KONTRAST); ok(k >= 4.5, `Kontrast ${name} ${z}: ${k.toFixed(2)} (mind. 4,5)`);
+        }
+        ok(await page.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth), `${name}: kein waagerechtes Scrollen`);
+        ok(await page.$eval('#newsletter-vorname', (el) => getComputedStyle(el).borderTopColor !== getComputedStyle(el).backgroundColor), `${name}: Feldrand setzt sich vom Feldgrund ab`);
+        await page.focus('#newsletter-vorname');
+        ok(await page.$eval('#newsletter-vorname', (el) => getComputedStyle(el).outlineStyle !== 'none' && parseFloat(getComputedStyle(el).outlineWidth) >= 2), `${name}: sichtbarer Fokusring`);
+      } catch (fehler) { ok(false, `${name}: Abbruch — ${String(fehler.message).split('\n')[0]}`); }
+      await kontext.close();
+    }
   }
 
   await browser.close();
