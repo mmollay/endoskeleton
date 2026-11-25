@@ -16,6 +16,10 @@ wie in 3.77.0 (Sie, Stil der Vorlage mit `base.css`, `newsletter.css`).
 - `stil: "eigen"` — für Seiten ohne `base.css`: der Baustein lädt `newsletter-eigen.css` (Stempel `?v=` der Skript-Adresse wird übernommen) und setzt nur Klassen `newsletter-…` (`newsletter-innen`, `-kopf`, `-tag`, `-ueberschrift`, `-einleitung`, `-zeile`, `-feld`, `-haken`, `-fehlertext`, `-hp`, `-knopf`), damit weder `base.css` noch das Stylesheet der Seite hineinredet.
 - `fuss` — Selektor des Fußes, vor den der Abschnitt gesetzt wird (Vorgabe `#site-footer, .site-footer`).
 
+### Changed — `modules/newsletter.js`, Rückleitung des Panels (`?anmeldung=ok|fehler`)
+- Die Meldung bekommt den Fokus mit `preventScroll`; ins Bild geholt wird der ganze Abschnitt (`scrollIntoView()`), so dass Überschrift und Meldung stehen und ein `scroll-margin-top` der Seite den festen Kopf berücksichtigt.
+  Vorher sprang der Fokus die Meldung an die Oberkante, die Überschrift verschwand hinter einem festen Kopf.
+
 ### Added — `modules/newsletter-eigen.css` (neu)
 - Gestaltet nur über Tokens der Seite: `--nl-grund`, `-karte`, `-text`, `-text-leise`, `-linie`, `-feld`, `-feld-text`, `-feld-rand`, `-akzent`, `-akzent-text`, `-fokus`, `-tag`, `-fehler`, `-erfolg`, `-schrift-titel`, `-titel-gewicht`, `-radius`, `-radius-feld`, `-rand`, `-breite`. Ohne Tokens gelten die Systemfarben des Browsers (hell wie dunkel), keine festen Farbwerte im Modul.
 - Knöpfe und Felder mindestens 44 px hoch, sichtbarer Fokusring, Fehler mit Text (nicht nur Farbe), kein waagerechtes Scrollen bei 390 px.

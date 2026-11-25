@@ -219,6 +219,23 @@ async function haupt() {
     }
   }
 
+  // 5. Rückleitung auf einer langen Seite mit festem Kopf: Abschnitt steht unter dem Kopf im Bild, Überschrift und Meldung sichtbar.
+  for (const [art, breite] of [['ok', 1280], ['ok', 390], ['fehler', 390]]) {
+    const name = `Rückleitung ${art} ${breite} (lange Seite, fester Kopf)`;
+    const { page, kontext } = await laden(browser, { seite: SEITE_EIGEN + '?hoch=1', breite }, `&anmeldung=${art}#anmeldung`);
+    try {
+      await page.waitForSelector('.newsletter-meldung', { timeout: 5000 });
+      let letzte = -1; let still = 0;
+      for (let i = 0; i < 40 && still < 4; i++) { const y = await page.evaluate(() => Math.round(window.scrollY)); still = y === letzte ? still + 1 : 0; letzte = y; await page.waitForTimeout(100); }
+      const m = await page.evaluate(() => { const kopf = 72; const r = (s) => document.querySelector(s).getBoundingClientRect(); return { y: window.scrollY, h: window.innerHeight, kopf, abschnitt: r('#anmeldung').top, titel: r('#newsletter-titel').top, meldungUnten: r('.newsletter-meldung').bottom }; });
+      ok(m.y > 1000, `${name}: Seite ist zum Abschnitt gescrollt (${Math.round(m.y)})`);
+      ok(Math.abs(m.abschnitt - m.kopf) <= 3, `${name}: Abschnitt beginnt unter dem festen Kopf, nicht darunter vergraben (oben ${Math.round(m.abschnitt)}, Kopf ${m.kopf})`);
+      ok(m.titel >= m.kopf && m.meldungUnten <= m.h, `${name}: Überschrift und Meldung sind im Bild (Überschrift ${Math.round(m.titel)}, Meldung bis ${Math.round(m.meldungUnten)} von ${m.h})`);
+      ok(await page.evaluate(() => document.activeElement.matches('.newsletter-meldung')), `${name}: Fokus bleibt auf der Meldung`);
+    } catch (fehler) { ok(false, `${name}: Abbruch — ${String(fehler.message).split('\n')[0]}`); }
+    await kontext.close();
+  }
+
   await browser.close();
   console.log(probleme.length ? `FEHLER — ${probleme.length} Problem(e), ${pruefungen - probleme.length} von ${pruefungen} Prüfungen bestanden\n  ✗ ${probleme.join('\n  ✗ ')}` : `ok — ${pruefungen} Prüfungen bestanden`);
   process.exit(probleme.length ? 1 : 0);
