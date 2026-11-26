@@ -649,6 +649,90 @@ async function tastaturRundgang(page, hoechstens = 150) {
       pruefe(schwach.length === 0, `Frist geschlossen: Kontrast der Meldung: ${schwach.join(' | ')}`);
       await kontext.close();
     }
+
+    // Anmeldung ohne Bestätigungsmail (3.78.0): ?anmeldung=ok&grund=sofort (keine Mail) oder &grund=sofortmail (eine E-Mail ist unterwegs) zeigt „Du bist angemeldet“
+    // statt der Bitte um Bestätigung — nur zu ok und nur mit genau diesen Werten; jeder andere Fall zeigt den bisherigen Dank. Der Wert hängt an Liste und Seite,
+    // nie an der Person: es gibt keine zweite Spielart pro Adresse.
+    const SOFORT = [...RUECK, 'lp-anmeldung-sofort', 'lp-anmeldung-sofortmail'];
+    const ohneSofort = (html) => html.replace(/<p class="lp-anmeldung-sofort"[^>]*>.*?<\/p>/s, '');
+    const ohneSofortmail = (html) => html.replace(/<p class="lp-anmeldung-sofortmail"[^>]*>.*?<\/p>/s, '');
+    const sofortFaelle = [
+      // [Name, Suche, Umbau, sichtbare Meldung, Felder, Adresse danach]
+      ['sofort', '?anmeldung=ok&grund=sofort#anmeldung', null, 'lp-anmeldung-sofort', false, ''],
+      ['sofortmail', '?anmeldung=ok&grund=sofortmail#anmeldung', null, 'lp-anmeldung-sofortmail', false, ''],
+      ['sofort mit Zusatz in der Adresse', '?von=x&anmeldung=ok&grund=sofort#anmeldung', null, 'lp-anmeldung-sofort', false, '?von=x'],
+      ['sofortmail mit Zusatz in der Adresse', '?von=x&anmeldung=ok&grund=sofortmail#anmeldung', null, 'lp-anmeldung-sofortmail', false, '?von=x'],
+      ['ok ohne grund', '?anmeldung=ok#anmeldung', null, 'lp-anmeldung-danke', false, ''],
+      ['anderer Wert', '?anmeldung=ok&grund=quatsch#anmeldung', null, 'lp-anmeldung-danke', false, ''],
+      ['Wert „constructor“', '?anmeldung=ok&grund=constructor#anmeldung', null, 'lp-anmeldung-danke', false, ''],
+      ['Wert in Großschrift', '?anmeldung=ok&grund=SOFORT#anmeldung', null, 'lp-anmeldung-danke', false, ''],
+      ['Wert in Großschrift (Mail)', '?anmeldung=ok&grund=SOFORTMAIL#anmeldung', null, 'lp-anmeldung-danke', false, ''],
+      ['fehler mit sofort', '?anmeldung=fehler&grund=sofort#anmeldung', null, 'lp-anmeldung-fehler', true, ''],
+      ['fehler mit sofortmail', '?anmeldung=fehler&grund=sofortmail#anmeldung', null, 'lp-anmeldung-fehler', true, ''],
+      ['voll mit sofort', '?anmeldung=voll&grund=sofort#anmeldung', null, 'lp-anmeldung-voll', false, ''],
+      ['voll mit sofortmail', '?anmeldung=voll&grund=sofortmail#anmeldung', null, 'lp-anmeldung-voll', false, ''],
+      ['bereits mit sofortmail', '?anmeldung=bereits&grund=sofortmail#anmeldung', null, 'lp-anmeldung-danke', false, ''],
+      ['sofort ohne ok', '?grund=sofort#anmeldung', null, null, true, '?grund=sofort#anmeldung'],
+      ['sofortmail ohne ok', '?grund=sofortmail#anmeldung', null, null, true, '?grund=sofortmail#anmeldung'],
+      ['Seite ohne den Absatz „sofort“', '?anmeldung=ok&grund=sofort#anmeldung', ohneSofort, 'lp-anmeldung-danke', false, ''],
+      ['Seite ohne den Absatz „sofortmail“', '?anmeldung=ok&grund=sofortmail#anmeldung', ohneSofortmail, 'lp-anmeldung-danke', false, ''],
+      ['Seite ohne „sofort“, Grund sofortmail', '?anmeldung=ok&grund=sofortmail#anmeldung', ohneSofort, 'lp-anmeldung-sofortmail', false, ''],
+    ];
+    for (const [fall, suche, umbau, klasse, felder, adresse] of sofortFaelle) {
+      const { page, abfragen, kontext } = await oeffnen(browser, 'anmeldung--karte', 390, { suche, umschreiben: umbau || undefined, hoehe: 300, reducedMotion: 'reduce', plaetze: { status: 200, daten: { frei: 12, gesamt: 30, voll: false } } });
+      await page.waitForLoadState('networkidle');
+      const ist = await page.evaluate((klassen) => ({
+        sichtbar: klassen.filter((k) => (document.querySelector(`.${k}`)?.getClientRects().length ?? 0) > 0),
+        fokus: document.activeElement.className,
+        felder: document.querySelector('.lp-formular fieldset').getClientRects().length > 0,
+        adresse: location.search + location.hash,
+      }), SOFORT);
+      const name = `Sofort ${fall} (${suche})`;
+      pruefe(JSON.stringify(ist.sichtbar) === JSON.stringify(klasse ? [klasse] : []) && (klasse === null || ist.fokus === klasse), `${name}: sichtbar ${JSON.stringify(ist.sichtbar)}, Fokus ${ist.fokus}`);
+      pruefe(ist.felder === felder, `${name}: Felder ${ist.felder ? 'sichtbar' : 'ausgeblendet'}`);
+      pruefe(ist.adresse === adresse, `${name}: Adresse danach „${ist.adresse}“ (erwartet „${adresse}“)`);
+      await kontext.close();
+    }
+    for (const [grund, klasse, wortlaut] of [
+      ['sofort', 'lp-anmeldung-sofort', 'Danke! Du bist angemeldet.'],
+      ['sofortmail', 'lp-anmeldung-sofortmail', 'Danke! Du bist angemeldet. Eine E-Mail mit den Details ist unterwegs.'],
+    ]) {
+      // Wortlaut (Du), gleiche Optik wie der Dank, lesbar bei Handybreite ohne waagrechtes Scrollen; ohne JavaScript bleibt der Absatz verborgen.
+      const { page, kontext } = await oeffnen(browser, 'anmeldung--karte', 320, { suche: `?anmeldung=ok&grund=${grund}#anmeldung`, hoehe: 300, reducedMotion: 'reduce' });
+      const ist = await page.evaluate((k) => {
+        const stil = (el) => { const c = getComputedStyle(el); return ['borderTopWidth', 'borderTopColor', 'borderTopLeftRadius', 'paddingTop', 'paddingLeft', 'fontWeight', 'fontSize', 'color', 'marginTop'].map((x) => c[x]).join('|'); };
+        const so = document.querySelector(`.${k}`), da = document.querySelector('.lp-anmeldung-danke');
+        da.hidden = false;
+        const gleich = stil(so) === stil(da);
+        da.hidden = true;
+        return { gleich, text: so.textContent.trim().replace(/\s+/g, ' '), breit: document.documentElement.scrollWidth > document.documentElement.clientWidth };
+      }, klasse);
+      pruefe(ist.gleich, `Sofort ${grund}: gleiche Optik wie der Dank (Rahmen, Abstand, Schrift, Farbe)`);
+      pruefe(ist.text === wortlaut, `Sofort ${grund}: Wortlaut „${ist.text}“`);
+      pruefe(!ist.breit, `Sofort ${grund}: bei 320 px kein waagrechtes Scrollen`);
+      const schwach = await page.evaluate(kontrastImBrowser, `.${klasse} .lp-anmeldung-danke-text`);
+      pruefe(schwach.length === 0, `Sofort ${grund}: Kontrast der Meldung: ${schwach.join(' | ')}`);
+      await kontext.close();
+    }
+    {
+      const { page, kontext } = await oeffnen(browser, 'anmeldung--karte', 390, { ohneJs: true, suche: '?anmeldung=ok&grund=sofortmail#anmeldung', hoehe: 300 });
+      const ist = await page.evaluate(() => ({ sofort: document.querySelector('.lp-anmeldung-sofort').getClientRects().length > 0, sofortmail: document.querySelector('.lp-anmeldung-sofortmail').getClientRects().length > 0, danke: document.querySelector('.lp-anmeldung-danke').getClientRects().length > 0 }));
+      pruefe(!ist.sofort && !ist.sofortmail && !ist.danke, `Sofort ohne JavaScript: alle drei Absätze bleiben verborgen (${JSON.stringify(ist)})`);
+      await kontext.close();
+    }
+    // Nur zum Anschauen (ES_FOTOS=<Ordner>): die drei Dankesätze nebeneinander gelegt — mit Bestätigung, ohne Bestätigung mit Mail, ohne Bestätigung ohne Mail; hell und dunkel, 1000 und 390 px.
+    if (process.env.ES_FOTOS) {
+      for (const [ton, adresse] of TOENE) {
+        for (const breite of [1000, 390]) {
+          for (const [variante, grund] of [['1-bestaetigung', ''], ['2-ohne-bestaetigung-mit-mail', '&grund=sofortmail'], ['3-ohne-bestaetigung-ohne-mail', '&grund=sofort']]) {
+            const { page, kontext } = await oeffnen(browser, adresse('anmeldung--karte'), breite, { suche: `?anmeldung=ok${grund}#anmeldung`, hoehe: 520, reducedMotion: 'reduce' });
+            await page.waitForLoadState('networkidle');
+            await page.screenshot({ path: path.join(process.env.ES_FOTOS, `danke-${variante}-${ton}-${breite}.png`) });
+            await kontext.close();
+          }
+        }
+      }
+    }
   }
 
   // Häufige Fragen per Tastatur

@@ -24,7 +24,8 @@
     {
       "typ": "anmeldung", "variante": "karte", "anker": "anmeldung", "titel": "Jetzt anmelden",
       "felder": ["vorname", "email"], "knopf_text": "Ich bin dabei", "liste": "{{name-der-liste}}",
-      "danke": "Danke! Bitte bestätige deine Anmeldung mit dem Link in unserer E-Mail."
+      "danke": "Danke! Bitte bestätige deine Anmeldung mit dem Link in unserer E-Mail.",
+      "danke_sofortmail": "Danke! Du bist angemeldet. Die Zugangsdaten bekommst du rechtzeitig per E-Mail."
     },
     {
       "typ": "person", "variante": "schlicht", "titel": "Wer spricht?"

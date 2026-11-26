@@ -4,6 +4,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
+## [3.78.0] — 2026-11-26
+
+Dankesätze für Listen mit „Anmeldung ohne Bestätigungsmail“ (Single-Opt-In; Martin, 26.11.2026: Die Seite verlangte nach der Anmeldung eine Bestätigung, die nie kam).
+Es gibt jetzt drei Wege, jeder mit dem richtigen Satz: mit Bestätigungsmail (der bisherige Dank), ohne Bestätigung mit anschließender E-Mail (z. B. der Zoom-Mail) und
+ohne Bestätigung und ohne E-Mail. **Vorgabe AUS für bestehende Seiten:** Eine Seite aus einer älteren Marke und jede Liste mit Bestätigungsmail zeigen weiter den
+bisherigen Dank; eine neu gebaute Seite zeigt die neuen Sätze nur, wenn das Panel `?anmeldung=ok&grund=sofortmail` oder `&grund=sofort` zurückschickt. Der Grund hängt
+allein an den Einstellungen von Liste und Seite, nie an der Person (eine bekannte oder abgemeldete Adresse sieht dasselbe), und wird bei jeder Anmeldung neu gelesen —
+wer die Mail nach dem Bau ein- oder ausschaltet, braucht keinen Neubau.
+
+### Added — Anmeldung (`anmeldung`)
+- Zwei neue Absätze neben `p.lp-anmeldung-danke`: `p.lp-anmeldung-sofortmail` („Danke! Du bist angemeldet. Eine E-Mail mit den Details ist unterwegs.“) und
+  `p.lp-anmeldung-sofort` („Danke! Du bist angemeldet.“; bei Anrede Sie „Danke! Sie sind angemeldet. …“). Beide ohne Satz über die Person (kein „früher abgemeldet“,
+  kein „schon angemeldet“). Neue Klassen `lp-anmeldung-sofort` und `lp-anmeldung-sofortmail`; sie teilen sich alle Regeln mit dem Dank (gleiche Optik, Haken, Lesbarkeit).
+- Neue Felder `danke_sofortmail` und `danke_sofort` (Zeile, höchstens 200 Zeichen, Vorgabe je Anrede) ersetzen den jeweiligen Satz.
+- `lp.js`: bei `?anmeldung=ok&grund=sofortmail` wird `.lp-anmeldung-sofortmail`, bei `&grund=sofort` `.lp-anmeldung-sofort` statt `.lp-anmeldung-danke` gezeigt und
+  fokussiert. Jeder andere Wert (auch Großschrift oder „constructor“), `fehler`/`voll`/`bereits` mit einem Grund und eine Seite ohne den passenden Absatz bleiben unverändert.
+- Vorlage `zoom-vortrag`: `danke_sofortmail` = „Danke! Du bist angemeldet. Die Zugangsdaten bekommst du rechtzeitig per E-Mail.“
+
+### Tests
+- `tests/sofort.test.php` neu (SO01–SO08); Browsertest „Anmeldung ohne Bestätigungsmail“ in `ci/browser.js` (neunzehn Rückmeldungsfälle, Optik und Wortlaut beider Sätze, 320 px, ohne JavaScript).
+
+---
+
 ## [3.77.0] — 2026-11-25
 
 Drei Knöpfe oben, zweite Fassung nach Alberts Zahlen (95 % Handy, 89 % unter 30 s, 83 % scrollen höchstens ein Viertel) und Martins Entscheidungen vom

@@ -22,6 +22,13 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  * und als einwilligung_kurz die Kurzsumme dieses Satzes. Das Newsletter-Häkchen bleibt unverändert freiwillig. Seit 3.77.0 trägt jedes Formular ein leeres
  * verstecktes Feld `fbclid` (lp.js füllt es aus der Adresse; das Panel meldet damit eine Anmeldung an Meta, ohne Adresse und Namen).
  *
+ * Dankesätze ohne Bestätigungsmail (3.78.0, Martin 26.11.2026): Eine Liste mit „Anmeldung ohne Bestätigungsmail“ nimmt die Person sofort auf; der Satz „Bitte bestätige …“ wäre dort falsch.
+ * Das Panel hängt darum einen Grund an den Rücksprung: ?anmeldung=ok&grund=sofortmail (nach der Anmeldung geht eine E-Mail hinaus, z. B. die Zoom-Mail) oder &grund=sofort (es geht keine
+ * Mail hinaus). Der Grund hängt nur an den Einstellungen von Liste und Seite — nie an der Person — und wird bei jeder Anmeldung neu gelesen; die Seite braucht nach einer geänderten Einstellung
+ * keinen Neubau. Neben `.lp-anmeldung-danke` liegen dafür zwei Absätze bereit: `.lp-anmeldung-sofortmail` (`danke_sofortmail`, Vorgabe „Danke! Du bist angemeldet. Eine E-Mail mit den Details
+ * ist unterwegs.“) und `.lp-anmeldung-sofort` (`danke_sofort`, Vorgabe „Danke! Du bist angemeldet.“), je Anrede. Keiner der Sätze sagt etwas über die Person (schon bekannt, früher abgemeldet).
+ * lp.js zeigt sie nur zu ok + passendem grund; sonst (Liste mit Bestätigungsmail, ältere Weiterleitungsstelle, Seite aus älterer Marke) bleibt es beim Dank mit der Bestätigung.
+ *
  * Freies Feld (3.72.0): Mit `"freifeld": true` steht vor der Einwilligung ein freiwilliges Textfeld `anliegen` (höchstens 1000 Zeichen) mit der Frage
  * `freifeld_frage` (Vorgabe „Worum geht es dir?“), beschriftet als „(freiwillig)“, mit einem Hinweis auf die Grenze über aria-describedby. Ohne
  * `freifeld` ist das Formular Byte für Byte wie bisher. Im Text `danach` wird jede Mailadresse ein mailto:-Link (Kontext::absaetze, $mails).
@@ -31,6 +38,8 @@ $ziel = (string) $p['formularziel'];
 $hinweis = ($b['einwilligung_hinweis'] ?? false) === true ? Endo\Lp\Profil::hinweisText($p) : '';
 $newsletterText = ($b['newsletter'] ?? false) === true ? Endo\Lp\Profil::newsletterText($p) : '';
 $freifeld = ($b['freifeld'] ?? false) === true;
+$sofort = trim((string) ($b['danke_sofort'] ?? '')) !== '' ? trim((string) $b['danke_sofort']) : $k->du('Danke! Du bist angemeldet.', 'Danke! Sie sind angemeldet.');
+$sofortmail = trim((string) ($b['danke_sofortmail'] ?? '')) !== '' ? trim((string) $b['danke_sofortmail']) : $k->du('Danke! Du bist angemeldet. Eine E-Mail mit den Details ist unterwegs.', 'Danke! Sie sind angemeldet. Eine E-Mail mit den Details ist unterwegs.');
 $frage = trim((string) ($b['freifeld_frage'] ?? '')) !== '' ? trim((string) $b['freifeld_frage']) : $k->du('Worum geht es dir?', 'Worum geht es Ihnen?');
 $felder = [
     'vorname'  => ['Vorname', 'text', 'given-name', true, $k->du('Bitte gib deinen Vornamen ein.', 'Bitte geben Sie Ihren Vornamen ein.')],
@@ -110,6 +119,8 @@ $mail = static fn (string $t): string => str_replace('E-Mail', '<span class="lp-
 <noscript><p class="lp-anmeldung-hinweis"><?= $k->e($k->du('Nach dem Absenden bekommst du eine E-Mail von uns. Kommt keine an, schau bitte im Spam-Ordner nach und versuche es sonst noch einmal.', 'Nach dem Absenden bekommen Sie eine E-Mail von uns. Kommt keine an, sehen Sie bitte im Spam-Ordner nach und versuchen Sie es sonst noch einmal.')) ?></p></noscript>
 <?php endif ?>
 <p class="lp-anmeldung-danke" role="status" tabindex="-1" hidden><span class="lp-anmeldung-danke-text"<?= $k->feld($nr, 'danke') ?>><?= $mail($b['danke']) ?></span> <span class="lp-anmeldung-danke-nachsatz"><?= $mail($k->du('Falls du schon angemeldet warst, bekommst du keine neue E-Mail.', 'Falls Sie schon angemeldet waren, bekommen Sie keine neue E-Mail.')) ?></span></p>
+<p class="lp-anmeldung-sofortmail" role="status" tabindex="-1" hidden><span class="lp-anmeldung-danke-text"><?= $mail($sofortmail) ?></span></p>
+<p class="lp-anmeldung-sofort" role="status" tabindex="-1" hidden><span class="lp-anmeldung-danke-text"><?= $mail($sofort) ?></span></p>
 </form>
 </div>
 </section>

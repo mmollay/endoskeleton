@@ -54,7 +54,7 @@ return [
         T::eq($js, (string) file_get_contents(H::wurzel() . '/lp/lp.js'), 'der gebaute Seiten-Ordner trägt lp.js unverändert');
         // 3.54.5
         T::contains($js, "searchParams.get('grund') === 'geschlossen'", 'geschlossen: nur der eine Wert grund=geschlossen wirkt');
-        T::contains($js, "form.querySelector(geschlossen ? '.lp-anmeldung-geschlossen' : meldungen[zustand])", 'geschlossen: die eigene Meldung ersetzt den Fehlertext');
+        T::contains($js, "form.querySelector(geschlossen ? '.lp-anmeldung-geschlossen' : sofort || meldungen[zustand])", 'geschlossen: die eigene Meldung ersetzt den Fehlertext');
         T::contains($js, "if (zustand !== 'fehler' || geschlossen) { form.querySelector('fieldset').hidden = true; }", 'geschlossen: die Felder (mit dem zweiten Häkchen) verschwinden');
         // 3.56.0 / 3.57.0
         foreach (['aufruf', 'formular', 'absenden', 'verlassen', 'da'] as $art) {

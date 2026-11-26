@@ -1,4 +1,4 @@
-# Landingpage bearbeiten (Endoskeleton 3.77.0)
+# Landingpage bearbeiten (Endoskeleton 3.78.0)
 
 _Erzeugt aus `lp/bausteine.json` mit `php ci/skill-bauen.php` — nicht von Hand ändern._
 
@@ -203,6 +203,8 @@ Varianten: `karte`, `breit` · höchstens 1-mal
 | `knopf_text` | zeile | ja | eine Zeile, ≤ 40 Zeichen |
 | `liste` | kennung | ja | `^[a-z0-9][a-z0-9-]{1,59}$` |
 | `danke` | zeile | ja | eine Zeile, ≤ 200 Zeichen |
+| `danke_sofort` | zeile | – | eine Zeile, ≤ 200 Zeichen; seit 3.78.0; fehlt: „Danke! Du bist angemeldet.“ (bei Anrede Sie: „Danke! Sie sind angemeldet.“); der Satz erscheint nur, wenn das Panel ?anmeldung=ok&grund=sofort zurückschickt (Liste ohne Bestätigungsmail, nach der Anmeldung geht keine Mail hinaus); sonst steht der Dankestext |
+| `danke_sofortmail` | zeile | – | eine Zeile, ≤ 200 Zeichen; seit 3.78.0; fehlt: „Danke! Du bist angemeldet. Eine E-Mail mit den Details ist unterwegs.“ (bei Anrede Sie: „Danke! Sie sind angemeldet. Eine E-Mail mit den Details ist unterwegs.“); der Satz erscheint nur, wenn das Panel ?anmeldung=ok&grund=sofortmail zurückschickt (Liste ohne Bestätigungsmail, nach der Anmeldung geht eine Mail hinaus, z. B. die Zoom-Mail); sonst steht der Dankestext |
 | `plaetze` | zahl | – | 1–10000; fehlt: unbegrenzt |
 | `newsletter` | janein | – | `true` / `false`; fehlt: kein Newsletter-Häkchen |
 | `einwilligung_hinweis` | janein | – | `true` / `false`; seit 3.77.0; fehlt: das Pflicht-Häkchen der Einwilligung wie bisher; mit true steht stattdessen ein Satz mit Link zur Datenschutzerklärung und das Formular schickt einwilligung=hinweis — das Panel nimmt das nur bei Listen mit Single-Opt-In an |
