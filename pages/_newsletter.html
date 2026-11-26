@@ -20,6 +20,19 @@ EINBAU
   3. Setzt die Seite eine Content-Security-Policy (.htaccess), muss form-action https://panel.ssi.at erlauben
      (z. B. form-action 'self' https://panel.ssi.at) — sonst blockt der Browser das Absenden, ohne dass die Seite es merkt.
 
+NEUE SEITE ANBINDEN (drei Schritte, für jede Marke gleich)
+  1. Liste im Panel anlegen lassen (config/landingpage-anmeldung.php, Eintrag je Liste und Sprache): Kennung, Konto (user_id),
+     eigene Gruppe („Newsletter <Marke>“), Absender der Marke (dieselbe Adresse wie ihre übrigen Mails, Absender-Prüfung),
+     anrede, einwilligung_kurz (Kurzsumme des Häkchen-Texts) und die erlaubten Herkünfte mit Rücksprung — live mit und ohne www,
+     die Vorschau, und jede eigene Domain einer Sprachfassung. Erst eingespielt, dann live: Ohne Gruppe und Absender endet jede
+     Anmeldung mit „fehler“. Die Sperrliste des Panels gilt für jede Liste von selbst.
+  2. In der Seite SITE_CONFIG.newsletter setzen (liste, einwilligung — Wortlaut genau wie im Panel; anrede/sprache/stil nach Bedarf,
+     datenschutz als absolute Adresse, wenn die Seite auf einer anderen Domain liegt als die Datenschutzerklärung) und
+     modules/newsletter.js laden. Lässt die Seite nur bestimmte Dateien durch (Positivliste in .htaccess), dort newsletter.js und
+     das Stylesheet (newsletter.css bzw. newsletter-eigen.css) erlauben; eine CSP braucht form-action für https://panel.ssi.at (siehe EINBAU 3)
+  3. Datenschutzerklärung um den Abschnitt id="newsletter" ergänzen (siehe DATENSCHUTZ unten), Fotos hell/dunkel ansehen,
+     einmal mit einer eigenen Adresse anmelden (Bestätigungsmail kommt, ?anmeldung=ok erscheint), dann live.
+
 SCHLÜSSEL in SITE_CONFIG.newsletter
   liste         Pflicht. Kennung der Liste im Panel (Kleinbuchstaben, Ziffern, Bindestriche). Ohne sie bleibt der Baustein aus.
   titel         Überschrift. Vorgabe: „Bleiben Sie informiert“.

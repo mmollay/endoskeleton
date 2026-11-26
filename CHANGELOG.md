@@ -11,6 +11,7 @@ dunkel-retreat.at und gastauferden.at, verknüpft mit dem Newsletter-Versand des
 wie in 3.77.0 (Sie, Stil der Vorlage mit `base.css`, `newsletter.css`).
 
 ### Added — `modules/newsletter.js`, Schlüssel in `SITE_CONFIG.newsletter`
+- `pages/_newsletter.html`: Anleitung „NEUE SEITE ANBINDEN“ in drei Schritten (Liste im Panel mit Gruppe, Absender und allen Herkünften inkl. eigener Sprach-Domain; `SITE_CONFIG.newsletter` samt Positivliste/CSP; Datenschutz und Probe-Anmeldung) — Bahn NE, 26.11.2026.
 - `anrede: "du"` — Titel, Einleitung, Dank-/Fehlermeldung, Feldfehler und der feste Zusatzsatz in Du-Form („Falls du schon angemeldet warst, bekommst du keine neue E-Mail.“).
 - `sprache: "en"` — alle Texte englisch, auch der feste Zusatzsatz. Die Bestätigungsmail des Panels bleibt deutsch; eine englische Seite bekommt im Panel eine eigene Liste, die auf die englische Seite zurückleitet.
 - `stil: "eigen"` — für Seiten ohne `base.css`: der Baustein lädt `newsletter-eigen.css` (Stempel `?v=` der Skript-Adresse wird übernommen) und setzt nur Klassen `newsletter-…` (`newsletter-innen`, `-kopf`, `-tag`, `-ueberschrift`, `-einleitung`, `-zeile`, `-feld`, `-haken`, `-fehlertext`, `-hp`, `-knopf`), damit weder `base.css` noch das Stylesheet der Seite hineinredet.
