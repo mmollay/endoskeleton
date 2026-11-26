@@ -1,13 +1,13 @@
 <?php
 /**
- * Dankesätze bei der Anmeldung ohne Bestätigungsmail (3.78.0, Martin 26.11.2026).
+ * Dankesätze bei der Anmeldung ohne Bestätigungsmail (3.79.0, Martin 26.11.2026).
  *
  * Anlass: Eine Liste mit „Anmeldung ohne Bestätigungsmail“ (Single-Opt-In) nimmt die Person sofort auf — die Seite sagte trotzdem „Bitte bestätige deine Anmeldung mit
  * dem Link in unserer E-Mail“, und die Mail kam nie. Das Panel hängt bei so einer Liste einen Grund an den Rücksprung: ?anmeldung=ok&grund=sofortmail (danach geht eine
  * E-Mail hinaus, z. B. die Zoom-Mail) oder ?anmeldung=ok&grund=sofort (es geht keine Mail hinaus). Die Seite zeigt dann den passenden Dankesatz; der Grund hängt nur an den
  * Einstellungen von Liste und Seite, nie an der Person. Ohne Grund (Liste mit Bestätigungsmail, ältere Weiterleitungsstelle) bleibt alles wie bisher.
  *
- *   SO01  Katalog: Felder danke_sofort und danke_sofortmail (Zeile, höchstens 200, kein Pflichtfeld), Klassen lp-anmeldung-sofort und lp-anmeldung-sofortmail — alles seit 3.78.0
+ *   SO01  Katalog: Felder danke_sofort und danke_sofortmail (Zeile, höchstens 200, kein Pflichtfeld), Klassen lp-anmeldung-sofort und lp-anmeldung-sofortmail — alles seit 3.79.0
  *   SO02  Baustein: zwei versteckte Absätze neben dem Dank (role=status, fokussierbar); ohne Feld der feste Satz (du/Sie), mit Feld der eigene Text — ohne Hinweis auf die Person
  *   SO03  Der Dank für die Bestätigungsmail bleibt, wie er war (ein Absatz lp-anmeldung-danke, Wortlaut unverändert) — ältere Seiten und Listen mit Mail ändern sich nicht
  *   SO04  Datenschutz: beide Sätze sagen für ALLE dasselbe und verraten nichts über eine Adresse; keiner nennt die Bestätigung als Pflicht; „keine Mail“ verspricht keine Mail
@@ -55,18 +55,18 @@ $quelle = static fn (string $pfad): string => (string) file_get_contents(H::wurz
 $meldungen = ['lp-anmeldung-sofort', 'lp-anmeldung-sofortmail'];
 
 return [
-    'SO01 Katalog: danke_sofort, danke_sofortmail und ihre Klassen seit 3.78.0' => static function () use ($k): void {
+    'SO01 Katalog: danke_sofort, danke_sofortmail und ihre Klassen seit 3.79.0' => static function () use ($k): void {
         $b = $k->baustein('anmeldung');
         foreach (['danke_sofort' => '~grund=sofort(?!mail)~', 'danke_sofortmail' => '~grund=sofortmail~'] as $feld => $muster) {
             $f = $b['felder'][$feld] ?? null;
             T::ok($f !== null, "Feld $feld im Baustein anmeldung");
-            T::eq([$f['typ'] ?? null, $f['max'] ?? null, $f['seit'] ?? null], ['zeile', 200, '3.78.0'], "$feld: Zeile, höchstens 200, seit 3.78.0");
+            T::eq([$f['typ'] ?? null, $f['max'] ?? null, $f['seit'] ?? null], ['zeile', 200, '3.79.0'], "$feld: Zeile, höchstens 200, seit 3.79.0");
             T::ok(!($f['pflicht'] ?? false), "$feld ist kein Pflichtfeld (bestehende Seiten bauen ohne Änderung)");
             T::ok(preg_match($muster, (string) ($f['fehlt'] ?? '')) === 1, "$feld/fehlt: sagt, was ohne das Feld steht, und nennt den Grund");
         }
-        T::eq($b['klassen']['lp-anmeldung-sofort'] ?? null, '3.78.0', 'Klasse lp-anmeldung-sofort seit 3.78.0');
-        T::eq($b['klassen']['lp-anmeldung-sofortmail'] ?? null, '3.78.0', 'Klasse lp-anmeldung-sofortmail seit 3.78.0');
-        T::eq($b['geaendert'], '3.78.0', 'Baustein anmeldung: geaendert 3.78.0');
+        T::eq($b['klassen']['lp-anmeldung-sofort'] ?? null, '3.79.0', 'Klasse lp-anmeldung-sofort seit 3.79.0');
+        T::eq($b['klassen']['lp-anmeldung-sofortmail'] ?? null, '3.79.0', 'Klasse lp-anmeldung-sofortmail seit 3.79.0');
+        T::eq($b['geaendert'], '3.79.0', 'Baustein anmeldung: geaendert 3.79.0');
     },
     'SO02 Baustein: zwei versteckte Absätze mit festem Satz (du/Sie) oder eigenem Text' => static function () use ($bau, $mit, $absatz, $text, $profilMit): void {
         [$b, $x] = $bau(H::seite());

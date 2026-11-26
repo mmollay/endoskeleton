@@ -22,7 +22,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  * und als einwilligung_kurz die Kurzsumme dieses Satzes. Das Newsletter-Häkchen bleibt unverändert freiwillig. Seit 3.77.0 trägt jedes Formular ein leeres
  * verstecktes Feld `fbclid` (lp.js füllt es aus der Adresse; das Panel meldet damit eine Anmeldung an Meta, ohne Adresse und Namen).
  *
- * Dankesätze ohne Bestätigungsmail (3.78.0, Martin 26.11.2026): Eine Liste mit „Anmeldung ohne Bestätigungsmail“ nimmt die Person sofort auf; der Satz „Bitte bestätige …“ wäre dort falsch.
+ * Dankesätze ohne Bestätigungsmail (3.79.0, Martin 26.11.2026): Eine Liste mit „Anmeldung ohne Bestätigungsmail“ nimmt die Person sofort auf; der Satz „Bitte bestätige …“ wäre dort falsch.
  * Das Panel hängt darum einen Grund an den Rücksprung: ?anmeldung=ok&grund=sofortmail (nach der Anmeldung geht eine E-Mail hinaus, z. B. die Zoom-Mail) oder &grund=sofort (es geht keine
  * Mail hinaus). Der Grund hängt nur an den Einstellungen von Liste und Seite — nie an der Person — und wird bei jeder Anmeldung neu gelesen; die Seite braucht nach einer geänderten Einstellung
  * keinen Neubau. Neben `.lp-anmeldung-danke` liegen dafür zwei Absätze bereit: `.lp-anmeldung-sofortmail` (`danke_sofortmail`, Vorgabe „Danke! Du bist angemeldet. Eine E-Mail mit den Details

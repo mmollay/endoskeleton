@@ -4,7 +4,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
-## [3.78.0] — 2026-11-26
+## [3.79.0] — 2026-11-26
 
 Dankesätze für Listen mit „Anmeldung ohne Bestätigungsmail“ (Single-Opt-In; Martin, 26.11.2026: Die Seite verlangte nach der Anmeldung eine Bestätigung, die nie kam).
 Es gibt jetzt drei Wege, jeder mit dem richtigen Satz: mit Bestätigungsmail (der bisherige Dank), ohne Bestätigung mit anschließender E-Mail (z. B. der Zoom-Mail) und
@@ -26,6 +26,33 @@ wer die Mail nach dem Bau ein- oder ausschaltet, braucht keinen Neubau.
 - `tests/sofort.test.php` neu (SO01–SO08); Browsertest „Anmeldung ohne Bestätigungsmail“ in `ci/browser.js` (neunzehn Rückmeldungsfälle, Optik und Wortlaut beider Sätze, 320 px, ohne JavaScript).
 
 ---
+
+## [3.78.0] — 2026-11-25
+
+Newsletter-Baustein für eigenständige Websites (Bahn NL, Zweig `newsletter/feld`; Martins Auftrag vom 25.11.2026: ein Newsletter-Feld für survivaltraining.at,
+dunkel-retreat.at und gastauferden.at, verknüpft mit dem Newsletter-Versand des Panels). **Vorgabe unverändert:** Ohne die neuen Schlüssel baut der Baustein
+wie in 3.77.0 (Sie, Stil der Vorlage mit `base.css`, `newsletter.css`).
+
+### Added — `modules/newsletter.js`, Schlüssel in `SITE_CONFIG.newsletter`
+- `pages/_newsletter.html`: Anleitung „NEUE SEITE ANBINDEN“ in drei Schritten (Liste im Panel mit Gruppe, Absender und allen Herkünften inkl. eigener Sprach-Domain; `SITE_CONFIG.newsletter` samt Positivliste/CSP; Datenschutz und Probe-Anmeldung) — Bahn NE, 26.11.2026.
+- `anrede: "du"` — Titel, Einleitung, Dank-/Fehlermeldung, Feldfehler und der feste Zusatzsatz in Du-Form („Falls du schon angemeldet warst, bekommst du keine neue E-Mail.“).
+- `sprache: "en"` — alle Texte englisch, auch der feste Zusatzsatz. Die Bestätigungsmail des Panels bleibt deutsch; eine englische Seite bekommt im Panel eine eigene Liste, die auf die englische Seite zurückleitet.
+- `stil: "eigen"` — für Seiten ohne `base.css`: der Baustein lädt `newsletter-eigen.css` (Stempel `?v=` der Skript-Adresse wird übernommen) und setzt nur Klassen `newsletter-…` (`newsletter-innen`, `-kopf`, `-tag`, `-ueberschrift`, `-einleitung`, `-zeile`, `-feld`, `-haken`, `-fehlertext`, `-hp`, `-knopf`), damit weder `base.css` noch das Stylesheet der Seite hineinredet.
+- `fuss` — Selektor des Fußes, vor den der Abschnitt gesetzt wird (Vorgabe `#site-footer, .site-footer`).
+
+### Changed — `modules/newsletter.js`, Rückleitung des Panels (`?anmeldung=ok|fehler`)
+- Die Meldung bekommt den Fokus mit `preventScroll`; ins Bild geholt wird der ganze Abschnitt (`scrollIntoView({ behavior: 'instant' })`, sofort statt sanft), so dass Überschrift und Meldung stehen und ein `scroll-margin-top` der Seite den festen Kopf berücksichtigt.
+  Vorher sprang der Fokus die Meldung an die Oberkante, die Überschrift verschwand hinter einem festen Kopf.
+- Das erste Fehlerfeld nach leerem Absenden bekommt den Fokus ebenfalls ohne eigenen Sprung und rückt mit `scrollIntoView({ block: 'center' })` in die Bildmitte: `focus()` allein scrollt nicht,
+  wenn das Feld schon halb im Bild steht, und es blieb unter einem festen Kopf (WCAG 2.2, 2.4.11 Fokus nicht verdeckt).
+
+### Added — `modules/newsletter-eigen.css` (neu)
+- Gestaltet nur über Tokens der Seite: `--nl-grund`, `-karte`, `-text`, `-text-leise`, `-linie`, `-feld`, `-feld-text`, `-feld-rand`, `-akzent`, `-akzent-text`, `-fokus`, `-tag`, `-fehler`, `-erfolg`, `-schrift-titel`, `-titel-gewicht`, `-radius`, `-radius-feld`, `-rand`, `-breite`. Ohne Tokens gelten die Systemfarben des Browsers (hell wie dunkel), keine festen Farbwerte im Modul.
+- Knöpfe und Felder mindestens 44 px hoch, sichtbarer Fokusring, Fehler mit Text (nicht nur Farbe), kein waagerechtes Scrollen bei 390 px.
+
+### Tests
+- `tests/newsletter.test.php`: 127 Prüfungen (neu: Du- und englische Fassung, Stil „eigen“ mit Klassenliste und Stylesheet-Stempel, Dokumentation der Schlüssel `stil`, `anrede`, `fuss`, `sprache`).
+- `ci/browser-newsletter.js` mit der Fixture `tests/fixtures/newsletter-seite-eigen.html/.css` (Seite ohne `base.css`, eigener Fuß `.fuss`): Du und Englisch, hell/dunkel, 1280 und 390 px, Kontrast mindestens 4,5 : 1, Fokusring, Kurzsumme des Einwilligungstexts, genau ein POST, keine fremde Anfrage. Gegenproben (Suffix, Doku, Fuß, Knopf-Klasse, Fokusring, Fehlerrand, Fehlertext) alle BESTANDEN.
 
 ## [3.77.0] — 2026-11-25
 

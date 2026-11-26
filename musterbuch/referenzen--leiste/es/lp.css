@@ -1,4 +1,4 @@
-/* SSI Endoskeleton 3.78.0 — Landingpage: base.css + Profil + lp.css */
+/* SSI Endoskeleton 3.79.0 — Landingpage: base.css + Profil + lp.css */
 /* ═══════════════════════════════════════════════════════════════════════════
    SSI WebGenerator Endoskeleton — base.css v3.12.0
    Core layout, grid, typography, responsive foundation.
@@ -3924,7 +3924,7 @@ section.lp-anmeldung {
   color: var(--error);
 }
 
-/* Danke nach der Anmeldung (3.54.4; seit 3.78.0 teilen sich die Dankesätze .lp-anmeldung-sofort und .lp-anmeldung-sofortmail — Anmeldung ohne Bestätigungsmail — alle Regeln; Martin, 19.10.2026: „bitte besser formatieren“): ein Haken in der Hauptfarbe, daneben der Dank als Überschrift und der Zusatzsatz klein darunter —
+/* Danke nach der Anmeldung (3.54.4; seit 3.79.0 teilen sich die Dankesätze .lp-anmeldung-sofort und .lp-anmeldung-sofortmail — Anmeldung ohne Bestätigungsmail — alle Regeln; Martin, 19.10.2026: „bitte besser formatieren“): ein Haken in der Hauptfarbe, daneben der Dank als Überschrift und der Zusatzsatz klein darunter —
    vorher stand beides als ein fetter Block im Kasten. --heading und --text auf --lp-akzent, --text-on-primary auf --primary prüft die Kontrast-Matrix. */
 /* :not([hidden]): „display: grid“ ist bei gleicher Spezifität sonst stärker als „.lp-seite [hidden]“ — die Meldung stünde schon beim Laden da (der Browsertest ci/browser.js zeigt es). */
 .lp-formular .lp-anmeldung-sofort,

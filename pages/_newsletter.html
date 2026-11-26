@@ -10,7 +10,7 @@ WAS ER TUT
   (doppelte Bestätigung) und leitet auf <Seite>?anmeldung=ok#anmeldung oder <Seite>?anmeldung=fehler#anmeldung
   zurück. Der Baustein zeigt dort die Meldung (ok: Danke, die Felder verschwinden; fehler: Hinweis, die Felder bleiben).
   Beide Meldungen tragen den festen Satz „Falls Sie schon angemeldet waren, bekommen Sie keine neue E-Mail.“ —
-  die Seite verrät nie, ob eine Adresse schon auf der Liste steht. Der Baustein spricht mit Sie an.
+  die Seite verrät nie, ob eine Adresse schon auf der Liste steht. Der Baustein spricht mit Sie an — außer mit anrede "du" oder sprache "en".
 
 EINBAU
   1. Im Skript der Seite (window.SITE_CONFIG) „newsletter“ in modules eintragen und den Schlüssel newsletter anlegen (Beispiel unten).
@@ -19,6 +19,19 @@ EINBAU
      Keine eigenen Formulare, keine Inline-Stile, keine Adresse einer API — alles Weitere steht im Baustein.
   3. Setzt die Seite eine Content-Security-Policy (.htaccess), muss form-action https://panel.ssi.at erlauben
      (z. B. form-action 'self' https://panel.ssi.at) — sonst blockt der Browser das Absenden, ohne dass die Seite es merkt.
+
+NEUE SEITE ANBINDEN (drei Schritte, für jede Marke gleich)
+  1. Liste im Panel anlegen lassen (config/landingpage-anmeldung.php, Eintrag je Liste und Sprache): Kennung, Konto (user_id),
+     eigene Gruppe („Newsletter <Marke>“), Absender der Marke (dieselbe Adresse wie ihre übrigen Mails, Absender-Prüfung),
+     anrede, einwilligung_kurz (Kurzsumme des Häkchen-Texts) und die erlaubten Herkünfte mit Rücksprung — live mit und ohne www,
+     die Vorschau, und jede eigene Domain einer Sprachfassung. Erst eingespielt, dann live: Ohne Gruppe und Absender endet jede
+     Anmeldung mit „fehler“. Die Sperrliste des Panels gilt für jede Liste von selbst.
+  2. In der Seite SITE_CONFIG.newsletter setzen (liste, einwilligung — Wortlaut genau wie im Panel; anrede/sprache/stil nach Bedarf,
+     datenschutz als absolute Adresse, wenn die Seite auf einer anderen Domain liegt als die Datenschutzerklärung) und
+     modules/newsletter.js laden. Lässt die Seite nur bestimmte Dateien durch (Positivliste in .htaccess), dort newsletter.js und
+     das Stylesheet (newsletter.css bzw. newsletter-eigen.css) erlauben; eine CSP braucht form-action für https://panel.ssi.at (siehe EINBAU 3)
+  3. Datenschutzerklärung um den Abschnitt id="newsletter" ergänzen (siehe DATENSCHUTZ unten), Fotos hell/dunkel ansehen,
+     einmal mit einer eigenen Adresse anmelden (Bestätigungsmail kommt, ?anmeldung=ok erscheint), dann live.
 
 SCHLÜSSEL in SITE_CONFIG.newsletter
   liste         Pflicht. Kennung der Liste im Panel (Kleinbuchstaben, Ziffern, Bindestriche). Ohne sie bleibt der Baustein aus.
@@ -29,6 +42,19 @@ SCHLÜSSEL in SITE_CONFIG.newsletter
   knopf         Beschriftung des Knopfs. Vorgabe: „Anmelden“.
   danke         Text der ok-Meldung. fehler: Text der fehler-Meldung. (Der feste Zusatzsatz kommt immer dazu.)
   datenschutz   Ziel des Links „Mehr dazu in der Datenschutzerklärung.“ Vorgabe: datenschutz.html#newsletter.
+  anrede        "sie" (Vorgabe) oder "du": Vorgaben für Titel, Einleitung, Meldungen, Feldfehler und den festen Zusatzsatz in Du-Form
+                („Falls du schon angemeldet warst, bekommst du keine neue E-Mail.“). Eigene Texte (titel, danke …) gehen immer vor.
+  sprache       "de" (Vorgabe) oder "en": alle Texte englisch („If you were already subscribed, you will not receive another email.“).
+                Die Bestätigungsmail des Panels bleibt deutsch (Du/Sie je Liste im Panel, anrede dort) — für eine englische Seite
+                eine eigene Liste anlegen, die auf die englische Seite zurückleitet.
+  stil          "eigen" für Seiten OHNE base.css (alte oder eigenständige Websites): der Baustein lädt newsletter-eigen.css statt
+                newsletter.css und setzt nur Klassen newsletter-… . Die Seite gestaltet dann mit Tokens in ihrem eigenen Stylesheet:
+                --nl-grund, --nl-karte, --nl-text, --nl-text-leise, --nl-linie, --nl-feld, --nl-feld-text, --nl-feld-rand, --nl-akzent,
+                --nl-akzent-text, --nl-fokus, --nl-tag, --nl-fehler, --nl-erfolg, --nl-schrift-titel, --nl-radius (Liste und
+                Rückfälle: Kopf von modules/newsletter-eigen.css). Ohne Tokens gelten die Systemfarben des Browsers.
+  fuss          Selektor des Fußes, vor den der Abschnitt gesetzt wird. Vorgabe: "#site-footer, .site-footer" (die Vorlage).
+                Bei einer eigenen Seite z. B. ".fuss". Der Fuß muss stehen, wenn das Skript läuft (Skript nach dem Fuß laden).
+  Liegt das Skript mit Stempel (newsletter.js?v=1.2.3), bekommt das Stylesheet denselben Stempel.
 
 DAS PANEL (nicht in der Seite)
   Gruppe und Absender stehen im Panel bei der Liste, nie in der Seite — die Seite kennt nur die Kennung (liste).

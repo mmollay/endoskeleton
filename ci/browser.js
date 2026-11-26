@@ -650,7 +650,7 @@ async function tastaturRundgang(page, hoechstens = 150) {
       await kontext.close();
     }
 
-    // Anmeldung ohne Bestätigungsmail (3.78.0): ?anmeldung=ok&grund=sofort (keine Mail) oder &grund=sofortmail (eine E-Mail ist unterwegs) zeigt „Du bist angemeldet“
+    // Anmeldung ohne Bestätigungsmail (3.79.0): ?anmeldung=ok&grund=sofort (keine Mail) oder &grund=sofortmail (eine E-Mail ist unterwegs) zeigt „Du bist angemeldet“
     // statt der Bitte um Bestätigung — nur zu ok und nur mit genau diesen Werten; jeder andere Fall zeigt den bisherigen Dank. Der Wert hängt an Liste und Seite,
     // nie an der Person: es gibt keine zweite Spielart pro Adresse.
     const SOFORT = [...RUECK, 'lp-anmeldung-sofort', 'lp-anmeldung-sofortmail'];

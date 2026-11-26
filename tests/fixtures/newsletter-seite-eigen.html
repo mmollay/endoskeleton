@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Beispiel — Newsletter-Baustein, eigenständiger Stil (Testseite)</title>
+  <link rel="stylesheet" href="newsletter-seite-eigen.css">
+</head>
+<body>
+  <main>
+    <h1>Eigene Seite ohne base.css</h1>
+    <p>Testseite für ci/browser-newsletter.js: eine Seite mit eigenem Fuß (.fuss) und eigenem Stylesheet. Der Baustein läuft im Stil „eigen“,
+       mit Du-Anrede; mit ?sprache=en in der englischen Fassung.</p>
+  </main>
+  <footer class="fuss"><p>Fuß der eigenen Seite</p></footer>
+  <script>
+    if (new URLSearchParams(location.search).get('hoch')) { document.body.className = 'hoch' }
+    var englisch = new URLSearchParams(location.search).get('sprache') === 'en';
+    window.SITE_CONFIG = {
+      newsletter: {
+        liste: "beispiel-eigen",
+        stil: "eigen",
+        fuss: ".fuss",
+        anrede: "du",
+        sprache: englisch ? "en" : "de",
+        datenschutz: "datenschutz.html#newsletter"
+      }
+    };
+  </script>
+  <script src="../../modules/newsletter.js?v=9.9.9"></script>
+</body>
+</html>

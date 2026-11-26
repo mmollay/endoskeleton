@@ -1,0 +1,230 @@
+/* ═══════════════════════════════════════════════════════════════════════════
+   SSI Endoskeleton Module — newsletter-eigen.css
+   Stile des Newsletter-Bausteins für Seiten OHNE base.css (SITE_CONFIG.newsletter.stil = "eigen"). Das Modul lädt diese
+   Datei selbst (statt newsletter.css) und setzt dann nur Klassen newsletter-…, die weder base.css noch das Stylesheet der Seite kennen.
+
+   Die Seite gestaltet den Abschnitt mit wenigen Tokens in IHREM Stylesheet, am besten auf .newsletter:
+     --nl-grund        Grund des Abschnitts            --nl-karte       Grund der Karte mit dem Formular
+     --nl-text         Schriftfarbe                    --nl-text-leise  gedämpfte Schrift (Einleitung, Nachsatz)
+     --nl-linie        Linien um Abschnitt und Karte   --nl-feld-rand   Rand der Eingabefelder (mind. 3 : 1 zum Grund)
+     --nl-feld         Grund der Felder                --nl-feld-text   Schrift in den Feldern
+     --nl-akzent       Knopf und Häkchen               --nl-akzent-text Schrift auf dem Knopf
+     --nl-fokus        Fokusring                       --nl-tag         Farbe der kleinen Zeile über der Überschrift
+     --nl-fehler       Fehlerrand und Fehlertext       --nl-erfolg      Rand der Dank-Meldung
+     --nl-schrift-titel / --nl-titel-gewicht           Schrift der Überschrift (sonst die der Seite)
+     --nl-radius / --nl-radius-feld                    Rundung von Karte und Feldern
+     --nl-rand / --nl-breite                           seitlicher Abstand und Breite des Inhalts
+   Ohne Tokens fällt alles auf Systemfarben zurück (Canvas, CanvasText …) und folgt dem Hell/Dunkel-Schema des Browsers.
+   Keine festen Farbwerte hier — Farben kommen nur aus den Tokens der Seite.
+   ═══════════════════════════════════════════════════════════════════════════ */
+
+.newsletter {
+  padding: clamp(3rem, 9vw, 5.5rem) var(--nl-rand, 1.25rem);
+  background: var(--nl-grund, Canvas);
+  border-top: 0.0625rem solid var(--nl-linie, color-mix(in srgb, CanvasText 22%, Canvas));
+  color: var(--nl-text, CanvasText);
+  font-size: 1rem;
+  line-height: 1.6;
+  text-align: left;
+}
+
+.newsletter *,
+.newsletter *::before,
+.newsletter *::after {
+  box-sizing: border-box;
+}
+
+.newsletter [hidden] {
+  display: none;
+}
+
+.newsletter-innen {
+  max-width: var(--nl-breite, 40rem);
+  margin: 0 auto;
+}
+
+.newsletter-kopf {
+  text-align: center;
+}
+
+.newsletter-tag {
+  margin: 0 0 0.75rem;
+  color: var(--nl-tag, var(--nl-text-leise, color-mix(in srgb, CanvasText 72%, Canvas)));
+  font-size: 0.78rem;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.newsletter-ueberschrift {
+  margin: 0;
+  color: var(--nl-text, CanvasText);
+  font-family: var(--nl-schrift-titel, inherit);
+  font-size: clamp(1.6rem, 4.5vw, 2.25rem);
+  font-weight: var(--nl-titel-gewicht, 600);
+  line-height: 1.2;
+}
+
+.newsletter-einleitung {
+  max-width: 32rem;
+  margin: 0.9rem auto 0;
+  color: var(--nl-text-leise, color-mix(in srgb, CanvasText 72%, Canvas));
+}
+
+.newsletter-karte {
+  margin: 2rem auto 0;
+  padding: clamp(1.25rem, 4vw, 2rem);
+  background: var(--nl-karte, color-mix(in srgb, CanvasText 4%, Canvas));
+  border: 0.0625rem solid var(--nl-linie, color-mix(in srgb, CanvasText 22%, Canvas));
+  border-radius: var(--nl-radius, 0.5rem);
+}
+
+.newsletter-felder {
+  display: grid;
+  gap: 1rem;
+}
+
+.newsletter-zeile {
+  display: grid;
+  gap: 1rem;
+}
+
+@media (min-width: 36rem) {
+  .newsletter-zeile {
+    grid-template-columns: 1fr 1fr;
+  }
+}
+
+.newsletter-feld label {
+  display: block;
+  margin-bottom: 0.4rem;
+  color: var(--nl-text, CanvasText);
+  font-size: 0.9rem;
+  font-weight: 500;
+}
+
+.newsletter-feld input {
+  width: 100%;
+  min-height: 3rem;
+  padding: 0.65rem 0.85rem;
+  background: var(--nl-feld, Field);
+  border: 0.0625rem solid var(--nl-feld-rand, color-mix(in srgb, CanvasText 55%, Canvas));
+  border-radius: var(--nl-radius-feld, 0.375rem);
+  color: var(--nl-feld-text, FieldText);
+  font: inherit;
+}
+
+.newsletter-feld input:focus-visible,
+.newsletter-haken input:focus-visible,
+.newsletter-knopf:focus-visible {
+  outline: 0.1875rem solid var(--nl-fokus, Highlight);
+  outline-offset: 0.125rem;
+}
+
+.newsletter [aria-invalid="true"] {
+  border-color: var(--nl-fehler, red);
+}
+
+/* Fehlertext: ein Stück zur Textfarbe hin, damit er auf Dunkel wie auf Hell lesbar bleibt. */
+.newsletter-fehlertext {
+  margin: 0.4rem 0 0;
+  color: color-mix(in srgb, var(--nl-fehler, red) 65%, var(--nl-text, CanvasText));
+  font-size: 0.875rem;
+}
+
+.newsletter-einwilligung .newsletter-fehlertext {
+  margin: 0.5rem 0 0 2rem;
+}
+
+.newsletter-haken {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.75rem;
+}
+
+.newsletter-haken input {
+  flex: none;
+  width: 1.25rem;
+  height: 1.25rem;
+  margin: 0.15rem 0 0;
+  accent-color: var(--nl-akzent, LinkText);
+}
+
+.newsletter-haken label {
+  color: var(--nl-text, CanvasText);
+  font-size: 0.92rem;
+}
+
+.newsletter-haken a {
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.15em;
+}
+
+.newsletter-haken a:hover {
+  text-decoration-thickness: 0.125rem;
+}
+
+/* Honigtopf: für Menschen unsichtbar und nicht per Tab erreichbar (Tabindex steht im Baustein), für Bots ein Feld wie jedes. */
+.newsletter-hp {
+  position: absolute;
+  left: -10000px;
+  width: 0.0625rem;
+  height: 0.0625rem;
+  overflow: hidden;
+}
+
+.newsletter-knopf {
+  width: 100%;
+  min-height: 3rem;
+  margin-top: 0.5rem;
+  padding: 0.75rem 2rem;
+  background: var(--nl-akzent, LinkText);
+  border: 0.0625rem solid var(--nl-akzent, LinkText);
+  border-radius: var(--nl-radius-feld, 0.375rem);
+  color: var(--nl-akzent-text, Canvas);
+  cursor: pointer;
+  font: inherit;
+  font-weight: 600;
+  letter-spacing: 0.02em;
+}
+
+.newsletter-knopf:hover {
+  background: color-mix(in srgb, var(--nl-akzent, LinkText) 85%, var(--nl-text, CanvasText));
+  border-color: color-mix(in srgb, var(--nl-akzent, LinkText) 85%, var(--nl-text, CanvasText));
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .newsletter-knopf {
+    transition: background-color 0.15s ease, border-color 0.15s ease;
+  }
+}
+
+/* Meldung nach der Rückleitung des Panels (ok / fehler). Die Bedeutung steht im Text, die Farbe unterstreicht sie nur. */
+.newsletter-meldung {
+  margin-bottom: 1.25rem;
+  padding: 1rem 1.25rem;
+  background: var(--nl-grund, Canvas);
+  border: 0.0625rem solid var(--nl-linie, color-mix(in srgb, CanvasText 22%, Canvas));
+  border-left-width: 0.3125rem;
+  border-radius: var(--nl-radius-feld, 0.375rem);
+  color: var(--nl-text, CanvasText);
+  scroll-margin-top: 6rem;
+}
+
+.newsletter-meldung p {
+  margin: 0;
+}
+
+.newsletter-meldung .newsletter-nachsatz {
+  margin-top: 0.5rem;
+  color: var(--nl-text-leise, color-mix(in srgb, CanvasText 72%, Canvas));
+  font-size: 0.875rem;
+}
+
+.newsletter-meldung--ok {
+  border-left-color: var(--nl-erfolg, green);
+}
+
+.newsletter-meldung--fehler {
+  border-left-color: var(--nl-fehler, red);
+}

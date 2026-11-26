@@ -106,7 +106,7 @@
   var adresse = new URL(location.href), zustand = adresse.searchParams.get('anmeldung');
   var rueckmeldung = Object.prototype.hasOwnProperty.call(meldungen, zustand);
   var geschlossen = zustand === 'fehler' && adresse.searchParams.get('grund') === 'geschlossen' && document.querySelector('.lp-anmeldung-geschlossen') !== null;
-  // „sofort“ und „sofortmail“ (3.78.0): Eine Liste mit Anmeldung ohne Bestätigungsmail schickt ?anmeldung=ok&grund=sofortmail (danach geht eine E-Mail hinaus) oder &grund=sofort (keine Mail) — dann steht
+  // „sofort“ und „sofortmail“ (3.79.0): Eine Liste mit Anmeldung ohne Bestätigungsmail schickt ?anmeldung=ok&grund=sofortmail (danach geht eine E-Mail hinaus) oder &grund=sofort (keine Mail) — dann steht
   // der passende Dankesatz („Du bist angemeldet …“) da statt der Bitte um Bestätigung. Nur zu ok (nie bei fehler, voll, bereits); fehlt der Absatz (Seite aus einer älteren Marke) oder kommt ein anderer
   // grund, bleibt es beim bisherigen Dank. Der Grund hängt an der Liste und an der Seite, nie an der Person.
   var sofortAbsaetze = { sofort: '.lp-anmeldung-sofort', sofortmail: '.lp-anmeldung-sofortmail' }, sofortGrund = adresse.searchParams.get('grund');
