@@ -10,6 +10,8 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  * Erfahrungen oder Video — und 3 zur Zoom-Aufzeichnung: aufzeichnung_kennung + aufzeichnung_bild ergeben unter dem Text ein YouTube-Video mit zwei Klicks
  * (Kontext::videoStart: lokales Startbild und Hinweis, keine Verbindung zu Google vor dem Tipp) und darunter einen zweiten Anmeldeknopf.
  * Der Knopf „Zoom ohne E-Mail“ (3.76.0) ist in 3.77.0 entfallen. data-lp-knopf meldet den Klick an die Statistik (anmelden|bericht|aufzeichnung).
+ * Mit countdown (3.80.0) steht unter dem Text der Beginn des nächsten Termins (aus dem ersten Baustein termin; je Termin ein <time>, ohne JavaScript ist der erste zu lesen) und
+ * eine verborgene Uhr mit vier leeren Kästchen (aria-hidden: nichts wird laufend vorgelesen), deren Ziffern lp.js setzt. bewertung_text (3.80.0) ist eine Zeile unter dem Knopf, mit bewertung_ziel ein Link.
  * @var array $b @var Endo\Lp\Kontext $k @var int $nr */
 $titelId = $k->id($nr, 'titel');
 $wahlA = $wahlB = $wahlC = null;
@@ -22,6 +24,7 @@ if (($b['schnellwahl'] ?? false) === true) {
     }
     $wahlC = isset($b['aufzeichnung_kennung'], $b['aufzeichnung_bild']) ? '#' . $k->id($nr, 'aufzeichnung') : null;
 }
+$zeiten = ($b['countdown'] ?? false) === true ? array_column($k->hat(['termin'])['b']['termine'] ?? [], 'beginn') : [];
 $textA = 'Jetzt zum nächsten Live-Zoom anmelden';
 $video = null;
 if ($b['variante'] === 'bild-rechts' && isset($b['bild'])) {
@@ -52,7 +55,17 @@ if ($b['variante'] === 'bild-rechts' && isset($b['bild'])) {
 <?php endif ?>
 <?= $k->absaetze($b['text'] ?? '', feld: $k->feld($nr, 'text')) ?>
 
+<?php if ($zeiten !== []): ?>
+<p class="lp-countdown">
+<span class="lp-countdown-datum">Beginn: <?php foreach ($zeiten as $i => $z): ?><time datetime="<?= $k->iso($z) ?>"<?= $i > 0 ? ' hidden' : '' ?>><?= $k->e($k->datum($z)) ?></time><?php endforeach ?></span>
+<span class="lp-countdown-uhr" aria-hidden="true" hidden><?php foreach (['Tage', 'Std.', 'Min.', 'Sek.'] as $einheit): ?><span class="lp-countdown-teil"><span class="lp-countdown-zahl"></span><span><?= $einheit ?></span></span><?php endforeach ?></span>
+</p>
+<?php endif ?>
 <?= isset($b['knopf']) && $wahlA === null ? $k->knopf($b['knopf'], $k->feld($nr, 'knopf.text')) : '' ?>
+
+<?php if (($b['bewertung_text'] ?? '') !== ''): ?>
+<p class="lp-bewertung"><span aria-hidden="true">★</span><?= isset($b['bewertung_ziel']) ? '<a href="' . $k->e($b['bewertung_ziel']) . '" rel="noopener"' . $k->feld($nr, 'bewertung_text') . '>' . $k->e($b['bewertung_text']) . '</a>' : '<span' . $k->feld($nr, 'bewertung_text') . '>' . $k->e($b['bewertung_text']) . '</span>' ?></p>
+<?php endif ?>
 <?php if ($wahlC !== null): ?>
 <div class="lp-aufzeichnung" id="<?= $k->id($nr, 'aufzeichnung') ?>">
 <p class="lp-aufzeichnung-titel">Zoom-Aufzeichnung</p>

@@ -66,6 +66,59 @@
     }
   });
 
+  // Zeit bis zum Termin im Kopfbereich (3.80.0): Der Bau schreibt je Termin ein <time> (das erste sichtbar) und eine leere, verborgene Uhr mit aria-hidden —
+  // vorgelesen wird nur das Datum, nie das Zählen. Hier wird der nächste Termin in der Zukunft gewählt und die Ziffern der vier Kästchen gesetzt (Tage, Stunden, Minuten, Sekunden);
+  // bei prefers-reduced-motion ohne Sekunden und nur jede halbe Minute. Ist kein Termin mehr offen, verschwindet die Zeile.
+  document.querySelectorAll('.lp-countdown').forEach(function (zeile) {
+    var uhr = zeile.querySelector('.lp-countdown-uhr'), zeiten = zeile.querySelectorAll('time'), ziel = null, takt = null;
+    var ruhig = !!window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    var zellen = Array.prototype.slice.call(uhr.querySelectorAll('.lp-countdown-teil'));
+    if (ruhig && zellen.length === 4) { zellen.pop().hidden = true; }
+    function zeigen() {
+      var nun = Date.now();
+      if (ziel === null || ziel <= nun) {
+        ziel = null;
+        zeiten.forEach(function (t) {
+          var beginn = Date.parse(t.dateTime);
+          t.hidden = ziel !== null || !(beginn > nun);
+          if (!t.hidden) { ziel = beginn; }
+        });
+      }
+      if (ziel === null) {
+        zeile.hidden = true;
+        if (takt !== null) { clearInterval(takt); }
+        return;
+      }
+      var s = Math.floor((ziel - nun) / 1000), werte = [Math.floor(s / 86400), Math.floor(s % 86400 / 3600), Math.floor(s % 3600 / 60), s % 60];
+      zellen.forEach(function (z, i) {
+        z.firstChild.textContent = i === 0 ? String(werte[0]) : ('0' + werte[i]).slice(-2);
+        if (i === 0) { z.lastChild.textContent = werte[0] === 1 ? 'Tag' : 'Tage'; }
+      });
+      uhr.hidden = false;
+    }
+    zeigen();
+    if (ziel !== null) { takt = setInterval(zeigen, ruhig ? 30000 : 1000); }
+  });
+
+  // Mitlaufender Anmeldeknopf (3.80.0): im HTML verborgen. Sichtbar nur, solange der Kopfbereich (mit seinem eigenen Knopf) aus dem Bild ist und der Abschnitt
+  // Anmeldung noch weiter unten liegt — ab dem Abschnitt und darunter nie (er verdeckt weder das Formular noch die Fußzeile). Ohne IntersectionObserver bleibt er weg.
+  document.querySelectorAll('.lp-mitlaufknopf').forEach(function (knopf) {
+    var abschnitt = knopf.closest('section'), kopf = document.querySelector('.lp-hero');
+    if (!abschnitt || !('IntersectionObserver' in window)) { return; }
+    var kopfImBild = true, erreicht = false;
+    function schalten() { knopf.hidden = kopfImBild || erreicht; }
+    new IntersectionObserver(function (e) {
+      var letzter = e[e.length - 1];
+      erreicht = letzter.isIntersecting || letzter.boundingClientRect.top < 0;
+      schalten();
+    }).observe(abschnitt);
+    if (kopf) {
+      new IntersectionObserver(function (e) { kopfImBild = e[e.length - 1].isIntersecting; schalten(); }).observe(kopf);
+    } else {
+      kopfImBild = false;
+    }
+  });
+
   // Knopf 2 der Schnellwahl (3.77.0): Die Adresse der Erfolgsberichte je Kampagne — passt utm_campaign der Einstiegsadresse (klein geschrieben) zu einem
   // Eintrag aus data-lp-ziele, nimmt der Knopf dessen Adresse, aber nur eine https-Adresse. Sonst bleibt die Vorgabe aus dem HTML. Gleiches Fenster.
   // fbclid (3.77.0): Kommt der Besucher über eine Meta-Anzeige, trägt das versteckte Formularfeld die Klick-Kennung aus der Adresse (nur erlaubte Zeichen,

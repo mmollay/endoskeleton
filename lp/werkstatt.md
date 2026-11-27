@@ -1,4 +1,4 @@
-# Landingpage bearbeiten (Endoskeleton 3.79.0)
+# Landingpage bearbeiten (Endoskeleton 3.80.0)
 
 _Erzeugt aus `lp/bausteine.json` mit `php ci/skill-bauen.php` — nicht von Hand ändern._
 
@@ -37,6 +37,9 @@ Varianten: `bild-rechts`, `bild-hinten`, `schlicht` · genau einmal, als erster 
 | `bericht_kampagnen[].ziel` | url | ja | `https://` auf erlaubte Hosts des Profils |
 | `aufzeichnung_kennung` | kennung | – | `^[A-Za-z0-9_-]{11}\z`; nur wenn `schnellwahl` = `1`; true braucht `aufzeichnung_bild`; seit 3.77.0; fehlt: kein Knopf 3; mit Kennung und Startbild steht unter dem Text die Aufzeichnung (erst der Tipp lädt sie von youtube-nocookie, vorher keine Verbindung zu Google) mit einem zweiten Anmeldeknopf darunter |
 | `aufzeichnung_bild` | bild | – | `{"datei": "bestand/…" | "img/…", "alt": …, "dekorativ": true}`; nur wenn `schnellwahl` = `1`; true braucht `aufzeichnung_kennung`; seit 3.77.0; fehlt: gehört zu aufzeichnung_kennung — liegt im Seitenordner, nie ein Vorschaubild von YouTube |
+| `countdown` | janein | – | `true` / `false`; seit 3.80.0; fehlt: kein Countdown; mit true steht unter dem Text des Kopfbereichs der Beginn des nächsten Termins aus dem ersten Baustein termin der Seite (ohne JavaScript nur das Datum, mit JavaScript darunter die Zeit bis dahin in Tagen, Stunden, Minuten und Sekunden — sie wird nicht vorgelesen; bei „weniger Bewegung“ ohne Sekunden). Ist der Termin vorbei, rückt der nächste nach, ohne Termin verschwindet die Zeile. Ohne Baustein termin geschieht nichts |
+| `bewertung_text` | zeile | – | eine Zeile, ≤ 80 Zeichen; seit 3.80.0; fehlt: keine Bewertungs-Zeile; mit Text steht unter dem Knopf des Kopfbereichs eine Zeile mit einem Stern als Schmuck, z. B. „5,0 von 5 aus 34 Bewertungen“ — nur belegbare Angaben |
+| `bewertung_ziel` | url | – | `https://` auf erlaubte Hosts des Profils; true braucht `bewertung_text`; seit 3.80.0; fehlt: die Bewertungs-Zeile ist reiner Text; mit Adresse (https auf link_hosts) ist sie ein Link dorthin |
 
 ```json
 {
@@ -210,6 +213,7 @@ Varianten: `karte`, `breit` · höchstens 1-mal
 | `einwilligung_hinweis` | janein | – | `true` / `false`; seit 3.77.0; fehlt: das Pflicht-Häkchen der Einwilligung wie bisher; mit true steht stattdessen ein Satz mit Link zur Datenschutzerklärung und das Formular schickt einwilligung=hinweis — das Panel nimmt das nur bei Listen mit Single-Opt-In an |
 | `freifeld` | janein | – | `true` / `false`; seit 3.72.0; fehlt: kein freies Feld; die Antwort steht nur in der Anmeldeliste des Betreibers, nie in Mails an andere |
 | `freifeld_frage` | zeile | – | eine Zeile, ≤ 100 Zeichen; seit 3.72.0; fehlt: „Worum geht es dir?“ (bei Anrede Sie: „Worum geht es Ihnen?“); gilt nur mit freifeld |
+| `mitlaufknopf` | zeile | – | eine Zeile, ≤ 40 Zeichen; seit 3.80.0; fehlt: kein mitlaufender Knopf; mit Text bleibt beim Rollen ein Knopf zur Anmeldung am unteren Rand stehen (am Handy über die Breite, sonst unten rechts). Er erscheint erst, wenn der Kopfbereich aus dem Bild ist, und verschwindet, sobald der Abschnitt Anmeldung erreicht ist. Ohne JavaScript gibt es ihn nicht |
 
 ```json
 {
@@ -564,5 +568,29 @@ Varianten: `standard` · höchstens 2-mal
     "kennzeichnung": "Wichtiger Hinweis",
     "titel": "Keine Heilversprechen",
     "text": "Der Vortrag gibt allgemeine Informationen und ersetzt keine ärztliche Beratung. Bei Beschwerden wende dich bitte an deine Ärztin oder deinen Arzt."
+}
+```
+
+### Kontakt (`kontakt`)
+
+Varianten: `standard` · höchstens 1-mal
+
+| Feld | Typ | Pflicht | Grenzen |
+|---|---|---|---|
+| `kennzeichnung` | zeile | – | eine Zeile, ≤ 40 Zeichen; fehlt: keine Kennzeichnung |
+| `titel` | zeile | ja | eine Zeile, ≤ 80 Zeichen |
+| `text` | absatz | – | ≤ 400 Zeichen, Leerzeile = Absatz, `**fett**`; fehlt: kein Text unter der Überschrift |
+| `telefon` | zeile | – | eine Zeile, ≤ 40 Zeichen; fehlt: kein Telefon; mit Nummer (Ziffern, +, Leerzeichen, Klammern, Schrägstrich, Bindestrich) ein Link zum Anrufen, alles andere bleibt Text ohne Link |
+| `email` | zeile | – | eine Zeile, ≤ 120 Zeichen; fehlt: keine E-Mail; mit Adresse ein Link zum Schreiben, alles andere bleibt Text ohne Link. Ohne Telefon und ohne E-Mail wird der Abschnitt nicht gebaut |
+
+```json
+{
+    "typ": "kontakt",
+    "variante": "standard",
+    "kennzeichnung": "Kontakt",
+    "titel": "Du erreichst uns persönlich",
+    "text": "Fragen vor dem Vortrag beantworten wir gern.",
+    "telefon": "+43 1 234 56 78",
+    "email": "post@example.org"
 }
 ```

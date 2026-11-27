@@ -1,0 +1,68 @@
+{
+    "format": 1,
+    "meta": {
+        "titel": "Musterbuch: Kopfbereich – Zeit bis zum Termin",
+        "beschreibung": "Beginn des nächsten Termins mit laufender Uhr, Bewertungs-Zeile unter dem Knopf und mitlaufender Anmeldeknopf."
+    },
+    "bausteine": [
+        {
+            "typ": "hero",
+            "variante": "schlicht",
+            "dachzeile": "Kostenloser Online-Abend",
+            "titel": "Gesund durch den Winter",
+            "text": "Was du selbst für dein Immunsystem tun kannst – verständlich erklärt.",
+            "knopf": {
+                "text": "Kostenlos anmelden",
+                "ziel": "#anmeldung"
+            },
+            "countdown": true,
+            "bewertung_text": "5,0 von 5 aus 34 Bewertungen",
+            "bewertung_ziel": "https://www.example.com/bewertungen"
+        },
+        {
+            "typ": "termin",
+            "variante": "karte",
+            "titel": "Nächster Termin",
+            "art": "online",
+            "termine": [
+                {
+                    "beginn": "2099-10-06T19:00",
+                    "dauer_min": 60
+                },
+                {
+                    "beginn": "2099-11-03T19:00",
+                    "dauer_min": 60
+                }
+            ],
+            "ort": "Online über Zoom – den Link bekommst du per E-Mail",
+            "wenn_leer": "Der nächste Termin steht bald fest."
+        },
+        {
+            "typ": "erfahrungen",
+            "variante": "karten",
+            "titel": "Das sagen Teilnehmer",
+            "eintraege": [
+                {
+                    "text": "Sehr verständlich erklärt, ich habe viel mitgenommen.",
+                    "name": "Anna B.",
+                    "ort": "Graz",
+                    "quelle": "https://www.example.com/erfahrungen/1"
+                }
+            ]
+        },
+        {
+            "typ": "anmeldung",
+            "variante": "karte",
+            "anker": "anmeldung",
+            "titel": "Jetzt kostenlos anmelden",
+            "felder": [
+                "vorname",
+                "email"
+            ],
+            "knopf_text": "Ich bin dabei",
+            "liste": "beispiel-abend",
+            "danke": "Danke! Den Zoom-Link bekommst du gleich per E-Mail.",
+            "mitlaufknopf": "Jetzt anmelden"
+        }
+    ]
+}

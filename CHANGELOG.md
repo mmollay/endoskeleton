@@ -4,6 +4,42 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
+## [3.80.0] — 2026-11-27
+
+Vier Dinge für Vortragsseiten, alle **Vorgabe AUS**: Eine Seite ohne die neuen Felder wird Byte für Byte gebaut wie mit 3.79.0.
+
+### Added — Kopfbereich (`hero`)
+- Feld `countdown` (ja/nein): Unter dem Text steht `p.lp-countdown` mit dem Beginn des nächsten Termins (`span.lp-countdown-datum`, je Termin des ersten
+  Bausteins `termin` ein `<time>`; ohne JavaScript ist der erste zu lesen) und einer Uhr (`span.lp-countdown-uhr`), die `lp.js` mit je einem Kästchen
+  (`span.lp-countdown-teil`, Ziffern in `span.lp-countdown-zahl`) für Tage, Stunden, Minuten und Sekunden füllt. Die Uhr trägt `aria-hidden` — vorgelesen wird das
+  Datum, nie das Zählen (kein `aria-live`, kein `role="timer"`). Bei „weniger Bewegung“ ohne Sekunden, Takt 30 s. Ist ein Termin vorbei, rückt der nächste nach;
+  ohne offenen Termin verschwindet die Zeile. Das Datum kommt aus dem Baustein `termin` — es gibt keine zweite Stelle, an der es stehen könnte.
+- Felder `bewertung_text` (Zeile, höchstens 80) und `bewertung_ziel` (https auf `link_hosts`, braucht den Text): `p.lp-bewertung` unter dem Knopf, ein Stern als
+  Schmuck (`aria-hidden`), mit Ziel ein Link (`rel="noopener"`), ohne Ziel reiner Text.
+
+### Added — Anmeldung (`anmeldung`)
+- Feld `mitlaufknopf` (Zeile, höchstens 40): `a.lp-mitlaufknopf` am Ende des Abschnitts, im HTML `hidden`. `lp.js` zeigt ihn am unteren Rand (Handy: über die
+  Breite, über der Gestenleiste; ab 48 rem unten rechts) nur, solange der Kopfbereich aus dem Bild ist und der Abschnitt Anmeldung noch darunter liegt. Ohne
+  JavaScript oder ohne `IntersectionObserver` gibt es ihn nicht. Klick zählt in der Statistik als `anmelden`. Im Druck entfällt er (wie die Uhr).
+
+### Added — neuer Baustein Kontakt (`kontakt`, Variante `standard`)
+- Überschrift, optional Kennzeichnung (`p.lp-kontakt-kennzeichnung`) und Text (`div.lp-kontakt-text`), darunter `ul.lp-kontakt-wege` mit je einem
+  `li.lp-kontakt-weg` für Telefon (`tel:`, nur Ziffern und führendes +) und E-Mail (`mailto:`). Ein Link entsteht nur aus dem, was nach Nummer bzw. Adresse
+  aussieht; alles andere bleibt maskierter Text. Ohne Telefon und ohne E-Mail wird der Abschnitt nicht gebaut. Höchstens einmal je Seite.
+  Neue Klassen: `lp-kontakt`, `lp-kontakt--standard`, `lp-kontakt-kennzeichnung`, `lp-kontakt-text`, `lp-kontakt-wege`, `lp-kontakt-weg`.
+
+### Neue Klassen und Prüfer
+- Kopfbereich: `lp-countdown`, `lp-countdown-datum`, `lp-countdown-uhr`, `lp-countdown-teil`, `lp-countdown-zahl`, `lp-bewertung`. Anmeldung: `lp-mitlaufknopf`.
+- Der Prüfer lässt `tel:`-Links zu, wenn sie nur aus einer Nummer bestehen (`tel:+431234…`, 5 bis 20 Ziffern); jede andere Adresse mit Schema bleibt gesperrt.
+
+### Feldmarkierung
+- Mit `--felder` tragen `bewertung_text`, `mitlaufknopf` und Kennzeichnung, Text, Telefon und E-Mail des Kontakts `data-lp-feld` (Bearbeiten im Bild).
+
+### Tests
+- `tests/mitlauf.test.php` neu (MK01–MK07); Musterseiten `hero--schlicht--countdown` und `kontakt--standard`.
+
+---
+
 ## [3.79.0] — 2026-11-26
 
 Dankesätze für Listen mit „Anmeldung ohne Bestätigungsmail“ (Single-Opt-In; Martin, 26.11.2026: Die Seite verlangte nach der Anmeldung eine Bestätigung, die nie kam).

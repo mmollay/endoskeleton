@@ -31,7 +31,8 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  *
  * Freies Feld (3.72.0): Mit `"freifeld": true` steht vor der Einwilligung ein freiwilliges Textfeld `anliegen` (höchstens 1000 Zeichen) mit der Frage
  * `freifeld_frage` (Vorgabe „Worum geht es dir?“), beschriftet als „(freiwillig)“, mit einem Hinweis auf die Grenze über aria-describedby. Ohne
- * `freifeld` ist das Formular Byte für Byte wie bisher. Im Text `danach` wird jede Mailadresse ein mailto:-Link (Kontext::absaetze, $mails).
+ * `freifeld` ist das Formular Byte für Byte wie bisher. Mitlaufender Knopf (3.80.0): Mit `mitlaufknopf` (Text) steht am Ende des Abschnitts ein verborgener Link zur Anmeldung, den lp.js beim
+ * Rollen am unteren Rand zeigt (nicht im Kopfbereich, nicht mehr ab dem Abschnitt Anmeldung); in der Reihenfolge der Tastatur steht er bei der Anmeldung. Im Text `danach` wird jede Mailadresse ein mailto:-Link (Kontext::absaetze, $mails).
  */
 $p = $k->profil->daten;
 $ziel = (string) $p['formularziel'];
@@ -123,4 +124,7 @@ $mail = static fn (string $t): string => str_replace('E-Mail', '<span class="lp-
 <p class="lp-anmeldung-sofort" role="status" tabindex="-1" hidden><span class="lp-anmeldung-danke-text"><?= $mail($sofort) ?></span></p>
 </form>
 </div>
+<?php if (trim((string) ($b['mitlaufknopf'] ?? '')) !== ''): ?>
+<a class="btn btn-primary lp-knopf lp-mitlaufknopf" href="<?= $k->e((string) $k->sprungziel(['anmeldung'])) ?>" data-lp-knopf="anmelden"<?= $k->feld($nr, 'mitlaufknopf') ?> hidden><?= $k->e(trim((string) $b['mitlaufknopf'])) ?></a>
+<?php endif ?>
 </section>

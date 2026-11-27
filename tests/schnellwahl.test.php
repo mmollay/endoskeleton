@@ -75,7 +75,7 @@ return [
         }
         T::ok(!str_contains((string) json_encode($f['schnellwahl']), 'ohne E-Mail beim Zoom'), 'der Zoom-Knopf ohne E-Mail ist aus der Beschreibung');
         T::ok(!isset($hero['beispiel']['schnellwahl']), 'das Katalog-Beispiel bleibt ohne Stapel');
-        T::eq($hero['geaendert'] ?? null, '3.77.0', 'Kopfbereich geändert 3.77.0');
+        T::eq($hero['geaendert'] ?? null, '3.80.0', 'Kopfbereich geändert 3.80.0 (Countdown, Bewertung)');
         T::eq(array_values(array_intersect(array_keys($hero['klassen']), ['lp-schnellwahl-zoom', 'lp-schnellwahl-wartet'])), [], 'die Klassen des Zoom-Platzes sind weg');
         foreach (['lp-schnellwahl' => '3.76.0', 'lp-schnellwahl-knopf' => '3.76.0', 'lp-aufzeichnung' => '3.77.0', 'lp-aufzeichnung-titel' => '3.77.0'] as $klasse => $seit) {
             T::eq($hero['klassen'][$klasse] ?? null, $seit, "Klasse $klasse seit $seit");

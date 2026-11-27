@@ -399,8 +399,8 @@ final class Pruefer
                 if (!isset($ids[substr($h, 1)])) {
                     $this->sperrend($datei, "$datei: Anker $h gibt es nicht", 'Ein Link auf der Seite führt ins Leere.');
                 }
-            } elseif (str_starts_with($h, 'mailto:')) {
-                continue;
+            } elseif (str_starts_with($h, 'mailto:') || preg_match('/^tel:\+?[0-9]{5,20}\z/', $h) === 1) {
+                continue;   // tel: nur als reine Nummer (3.80.0, Baustein kontakt)
             } elseif (str_contains($h, ':') || str_starts_with($h, '//')) {
                 if (!Text::https($h, $hosts)) {
                     $this->sperrend($datei, "$datei: Link auf nicht erlaubtes Ziel $h", 'Ein Link führt auf eine nicht freigegebene Website.');

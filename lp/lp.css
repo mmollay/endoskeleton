@@ -1377,6 +1377,136 @@ section.lp-zahlen--band {
   font-size: var(--fs-sm);
   color: var(--text-muted);
 }
+/* ─── ZEIT BIS ZUM TERMIN, BEWERTUNG (3.80.0, Kopfbereich) ───────────────── */
+/* Ohne JavaScript steht nur der Beginn da. Die Ziffern der Uhr setzt lp.js: je Einheit ein Kästchen in der Fläche der Karte (--heading und --text auf --card-bg prüft
+   die Kontrast-Matrix), Ziffern gleich breit, damit beim Zählen nichts springt. Vier Kästchen passen auf 320 px (4 × 4 rem + 3 Abstände wären zu breit,
+   darum teilen sie sich die Breite). */
+.lp-countdown {
+  display: grid;
+  gap: var(--space-sm);
+  margin-top: var(--space-md);
+}
+
+.lp-countdown-datum {
+  font-weight: 700;
+}
+
+.lp-countdown-uhr {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 5rem));
+  gap: var(--space-sm);
+}
+
+.lp-countdown-uhr[hidden],
+.lp-countdown-teil[hidden] {
+  display: none;
+}
+
+.lp-countdown-teil {
+  display: grid;
+  justify-items: center;
+  padding: var(--space-sm) var(--space-xs);
+  font-size: var(--fs-sm);
+  line-height: 1.3;
+  color: var(--text);
+  background: var(--card-bg);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-md);
+}
+
+.lp-countdown-zahl {
+  font-family: var(--font-heading);
+  font-size: var(--fs-xl);
+  font-variant-numeric: tabular-nums;
+  line-height: 1.2;
+  color: var(--heading);
+}
+
+.lp-hero-text .lp-bewertung {
+  display: flex; /* Stern und Text bleiben auch am Handy in einer Zeile */
+  align-items: baseline;
+  gap: 0.4em;
+  margin-top: var(--space-md);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+}
+
+.lp-bewertung > span[aria-hidden] {
+  color: var(--primary);
+}
+
+.lp-bewertung a {
+  display: inline-block;
+  padding: 0.625rem 0;
+  color: inherit;
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+
+/* ─── MITLAUFENDER ANMELDEKNOPF (3.80.0) ─────────────────────────────────── */
+/* Am Handy über die Breite am unteren Rand (über der Gestenleiste: safe-area-inset-bottom), ab 48 rem unten rechts. Im HTML verborgen; lp.js zeigt ihn nur
+   zwischen Kopfbereich und Anmeldung. Unter dem Hinweisband (.lp-banner, z-index 20), damit er es nie verdeckt. */
+.lp-mitlaufknopf {
+  position: fixed;
+  right: var(--space-md);
+  bottom: calc(var(--space-md) + env(safe-area-inset-bottom, 0px));
+  left: var(--space-md);
+  z-index: 19;
+  min-height: 3rem;
+  margin: 0;
+  justify-self: stretch; /* .lp-knopf setzt start: sonst bliebe der fest stehende Knopf am Handy schmal */
+  justify-content: center;
+  white-space: normal;
+  text-align: center;
+  box-shadow: var(--shadow-lg);
+}
+
+.lp-mitlaufknopf[hidden] {
+  display: none;
+}
+
+@media (min-width: 48rem) {
+  .lp-mitlaufknopf {
+    right: var(--space-lg);
+    bottom: var(--space-lg);
+    left: auto;
+    max-width: 24rem;
+  }
+}
+
+/* ─── KONTAKT (3.80.0) ───────────────────────────────────────────────────── */
+.lp-kontakt-kennzeichnung {
+  margin: 0 0 var(--space-xs);
+  font-size: var(--fs-sm);
+  font-weight: 700;
+  line-height: 1.4;
+  color: var(--primary-dark);
+}
+
+.lp-kontakt-text {
+  max-width: 46rem;
+}
+
+.lp-kontakt-wege {
+  display: grid;
+  gap: var(--space-xs);
+  margin: var(--space-md) 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.lp-kontakt-weg {
+  font-size: var(--fs-lg);
+  overflow-wrap: anywhere;
+}
+
+.lp-kontakt-weg a {
+  display: inline-block;
+  padding: 0.5rem 0;
+  font-weight: 700;
+  color: var(--primary-dark);
+}
+
 
 /* ─── HINWEIS-KASTEN (3.72.0) ───────────────────────────────────────────── */
 /* Ruhig abgesetzt, kein Alarmrot: Fläche der Karte mit feinem Rahmen und einer Kante in der Hauptfarbe. Die Kennzeichnung ist klein und fett
@@ -1548,6 +1678,11 @@ section.lp-zahlen--band {
    Plätze) bleiben als Text; Karten brechen nicht mitten durch; das Bild hinter dem Kopfbereich steht unter dem Text statt dahinter; die Leinwand
    der Bewegung behält ihren Grund (sonst verschwände die helle Figur). Die Fragen klappt lp.js für den Druck auf (beforeprint) und danach wieder zu. */
 @media print {
+  .lp-mitlaufknopf,
+  .lp-countdown-uhr {
+    display: none;
+  }
+
   .lp-seite {
     --bg: transparent;
     --bg-alt: transparent;

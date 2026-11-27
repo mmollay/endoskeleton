@@ -1,5 +1,5 @@
 {
-  "version": "3.79.0",
+  "version": "3.80.0",
   "seite": {
     "felder": {
       "titel":        { "typ": "zeile", "label": "Seitentitel", "max": 60, "pflicht": true },
@@ -34,12 +34,13 @@
   },
   "bausteine": {
     "hero": {
-      "name": "Kopfbereich", "seit": "3.51.0", "geaendert": "3.77.0",
+      "name": "Kopfbereich", "seit": "3.51.0", "geaendert": "3.80.0",
       "klassen": {
         "lp-hero": "3.51.0", "lp-hero--bild-rechts": "3.51.0", "lp-hero--bild-hinten": "3.51.0", "lp-hero--schlicht": "3.51.0",
         "lp-hero-text": "3.51.0", "lp-hero-dachzeile": "3.51.0", "lp-hero-titel": "3.51.0", "lp-hero-bild": "3.51.0", "lp-hero-medien": "3.61.0",
         "lp-video-ende": "3.75.0", "lp-video-ende-knopf": "3.75.0", "lp-video-nochmal": "3.75.0",
-        "lp-schnellwahl": "3.76.0", "lp-schnellwahl-knopf": "3.76.0", "lp-aufzeichnung": "3.77.0", "lp-aufzeichnung-titel": "3.77.0"
+        "lp-schnellwahl": "3.76.0", "lp-schnellwahl-knopf": "3.76.0", "lp-aufzeichnung": "3.77.0", "lp-aufzeichnung-titel": "3.77.0",
+        "lp-countdown": "3.80.0", "lp-countdown-datum": "3.80.0", "lp-countdown-uhr": "3.80.0", "lp-countdown-teil": "3.80.0", "lp-countdown-zahl": "3.80.0", "lp-bewertung": "3.80.0"
       },
       "varianten": ["bild-rechts", "bild-hinten", "schlicht"],
       "felder": {
@@ -65,7 +66,13 @@
         "aufzeichnung_kennung": { "typ": "kennung", "label": "Zoom-Aufzeichnung (YouTube-Kennung)", "muster": "^[A-Za-z0-9_-]{11}\\z", "seit": "3.77.0", "nur_wenn": { "schnellwahl": true }, "an_braucht": ["aufzeichnung_bild"],
                        "fehlt": "kein Knopf 3; mit Kennung und Startbild steht unter dem Text die Aufzeichnung (erst der Tipp lädt sie von youtube-nocookie, vorher keine Verbindung zu Google) mit einem zweiten Anmeldeknopf darunter" },
         "aufzeichnung_bild": { "typ": "bild", "label": "Startbild der Aufzeichnung", "seit": "3.77.0", "nur_wenn": { "schnellwahl": true }, "an_braucht": ["aufzeichnung_kennung"],
-                       "fehlt": "gehört zu aufzeichnung_kennung — liegt im Seitenordner, nie ein Vorschaubild von YouTube" }
+                       "fehlt": "gehört zu aufzeichnung_kennung — liegt im Seitenordner, nie ein Vorschaubild von YouTube" },
+        "countdown": { "typ": "janein", "label": "Zeit bis zum Termin zeigen", "seit": "3.80.0",
+          "fehlt": "kein Countdown; mit true steht unter dem Text des Kopfbereichs der Beginn des nächsten Termins aus dem ersten Baustein termin der Seite (ohne JavaScript nur das Datum, mit JavaScript darunter die Zeit bis dahin in Tagen, Stunden, Minuten und Sekunden — sie wird nicht vorgelesen; bei „weniger Bewegung“ ohne Sekunden). Ist der Termin vorbei, rückt der nächste nach, ohne Termin verschwindet die Zeile. Ohne Baustein termin geschieht nichts" },
+        "bewertung_text": { "typ": "zeile", "label": "Bewertung (ein Satz)", "max": 80, "seit": "3.80.0",
+          "fehlt": "keine Bewertungs-Zeile; mit Text steht unter dem Knopf des Kopfbereichs eine Zeile mit einem Stern als Schmuck, z. B. „5,0 von 5 aus 34 Bewertungen“ — nur belegbare Angaben" },
+        "bewertung_ziel": { "typ": "url", "label": "Adresse der Bewertungen", "seit": "3.80.0", "an_braucht": ["bewertung_text"],
+          "fehlt": "die Bewertungs-Zeile ist reiner Text; mit Adresse (https auf link_hosts) ist sie ein Link dorthin" }
       },
       "regeln": { "zuerst": true, "genau_einmal": true },
       "beispiel": {
@@ -183,12 +190,13 @@
       }
     },
     "anmeldung": {
-      "name": "Anmeldung", "seit": "3.51.0", "geaendert": "3.79.0",
+      "name": "Anmeldung", "seit": "3.51.0", "geaendert": "3.80.0",
       "klassen": {
         "lp-anmeldung": "3.51.0", "lp-anmeldung--karte": "3.51.0", "lp-anmeldung--breit": "3.51.0", "lp-formular": "3.51.0",
         "lp-feld": "3.51.0", "lp-feld-fehler": "3.51.0", "lp-einwilligung": "3.51.0", "lp-anmeldung-hinweis": "3.51.0",
         "lp-anmeldung-danke": "3.51.0", "lp-anmeldung-danke-text": "3.54.4", "lp-anmeldung-danke-nachsatz": "3.54.4", "lp-ohne-umbruch": "3.54.4", "lp-anmeldung-fehler": "3.51.0", "lp-anmeldung-danach": "3.52.0", "lp-anmeldung-plaetze": "3.52.0", "lp-anmeldung-voll": "3.52.0", "lp-anmeldung-geschlossen": "3.54.5",
-        "lp-einwilligung--freiwillig": "3.55.0", "lp-freiwillig": "3.55.0", "lp-freifeld": "3.72.0", "lp-freifeld-hinweis": "3.72.0", "lp-einwilligung-hinweis": "3.77.0", "lp-anmeldung-sofort": "3.79.0", "lp-anmeldung-sofortmail": "3.79.0"
+        "lp-einwilligung--freiwillig": "3.55.0", "lp-freiwillig": "3.55.0", "lp-freifeld": "3.72.0", "lp-freifeld-hinweis": "3.72.0", "lp-einwilligung-hinweis": "3.77.0", "lp-anmeldung-sofort": "3.79.0", "lp-anmeldung-sofortmail": "3.79.0",
+        "lp-mitlaufknopf": "3.80.0"
       },
       "varianten": ["karte", "breit"],
       "felder": {
@@ -211,7 +219,9 @@
         "freifeld":   { "typ": "janein", "label": "Freies Textfeld im Formular (freiwillig, höchstens 1000 Zeichen, Feldname anliegen)", "seit": "3.72.0",
                         "fehlt": "kein freies Feld; die Antwort steht nur in der Anmeldeliste des Betreibers, nie in Mails an andere" },
         "freifeld_frage": { "typ": "zeile", "label": "Frage über dem freien Textfeld", "max": 100, "seit": "3.72.0",
-                        "fehlt": "„Worum geht es dir?“ (bei Anrede Sie: „Worum geht es Ihnen?“); gilt nur mit freifeld" }
+                        "fehlt": "„Worum geht es dir?“ (bei Anrede Sie: „Worum geht es Ihnen?“); gilt nur mit freifeld" },
+        "mitlaufknopf": { "typ": "zeile", "label": "Mitlaufender Knopf (Text)", "max": 40, "seit": "3.80.0",
+          "fehlt": "kein mitlaufender Knopf; mit Text bleibt beim Rollen ein Knopf zur Anmeldung am unteren Rand stehen (am Handy über die Breite, sonst unten rechts). Er erscheint erst, wenn der Kopfbereich aus dem Bild ist, und verschwindet, sobald der Abschnitt Anmeldung erreicht ist. Ohne JavaScript gibt es ihn nicht" }
       },
       "regeln": { "hoechstens": 1 },
       "beispiel": {
@@ -460,6 +470,27 @@
       "beispiel": {
         "typ": "hinweis", "variante": "standard", "kennzeichnung": "Wichtiger Hinweis", "titel": "Keine Heilversprechen",
         "text": "Der Vortrag gibt allgemeine Informationen und ersetzt keine ärztliche Beratung. Bei Beschwerden wende dich bitte an deine Ärztin oder deinen Arzt."
+      }
+    },
+    "kontakt": {
+      "name": "Kontakt", "seit": "3.80.0", "geaendert": "3.80.0",
+      "klassen": {
+        "lp-kontakt": "3.80.0", "lp-kontakt--standard": "3.80.0", "lp-kontakt-kennzeichnung": "3.80.0", "lp-kontakt-text": "3.80.0", "lp-kontakt-wege": "3.80.0", "lp-kontakt-weg": "3.80.0"
+      },
+      "varianten": ["standard"],
+      "felder": {
+        "kennzeichnung": { "typ": "zeile", "label": "Kennzeichnung über der Überschrift", "max": 40, "fehlt": "keine Kennzeichnung" },
+        "titel":         { "typ": "zeile", "label": "Überschrift", "max": 80, "pflicht": true },
+        "text":          { "typ": "absatz", "label": "Text", "max": 400, "fehlt": "kein Text unter der Überschrift" },
+        "telefon":       { "typ": "zeile", "label": "Telefon", "max": 40,
+                           "fehlt": "kein Telefon; mit Nummer (Ziffern, +, Leerzeichen, Klammern, Schrägstrich, Bindestrich) ein Link zum Anrufen, alles andere bleibt Text ohne Link" },
+        "email":         { "typ": "zeile", "label": "E-Mail-Adresse", "max": 120,
+                           "fehlt": "keine E-Mail; mit Adresse ein Link zum Schreiben, alles andere bleibt Text ohne Link. Ohne Telefon und ohne E-Mail wird der Abschnitt nicht gebaut" }
+      },
+      "regeln": { "hoechstens": 1 },
+      "beispiel": {
+        "typ": "kontakt", "variante": "standard", "kennzeichnung": "Kontakt", "titel": "Du erreichst uns persönlich",
+        "text": "Fragen vor dem Vortrag beantworten wir gern.", "telefon": "+43 1 234 56 78", "email": "post@example.org"
       }
     }
   }

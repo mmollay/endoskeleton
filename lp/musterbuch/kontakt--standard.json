@@ -1,0 +1,26 @@
+{
+    "format": 1,
+    "meta": {
+        "titel": "Musterbuch: Kontakt – standard",
+        "beschreibung": "Musterseite des Endoskeleton-Bausteins „Kontakt“ in der Variante „standard“."
+    },
+    "bausteine": [
+        {
+            "typ": "hero",
+            "variante": "schlicht",
+            "anker": "start",
+            "dachzeile": "Musterbuch",
+            "titel": "Kontakt – standard",
+            "text": "Baustein „kontakt“ in der Variante „standard“ (seit 3.80.0, geändert 3.80.0)."
+        },
+        {
+            "typ": "kontakt",
+            "variante": "standard",
+            "kennzeichnung": "Kontakt",
+            "titel": "Du erreichst uns persönlich",
+            "text": "Fragen vor dem Vortrag beantworten wir gern.",
+            "telefon": "+43 1 234 56 78",
+            "email": "post@example.org"
+        }
+    ]
+}

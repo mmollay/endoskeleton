@@ -66,7 +66,7 @@ return [
         }
         T::eq($b['klassen']['lp-anmeldung-sofort'] ?? null, '3.79.0', 'Klasse lp-anmeldung-sofort seit 3.79.0');
         T::eq($b['klassen']['lp-anmeldung-sofortmail'] ?? null, '3.79.0', 'Klasse lp-anmeldung-sofortmail seit 3.79.0');
-        T::eq($b['geaendert'], '3.79.0', 'Baustein anmeldung: geaendert 3.79.0');
+        T::eq($b['geaendert'], '3.80.0', 'Baustein anmeldung: geaendert 3.80.0 (mitlaufender Knopf)');
     },
     'SO02 Baustein: zwei versteckte Absätze mit festem Satz (du/Sie) oder eigenem Text' => static function () use ($bau, $mit, $absatz, $text, $profilMit): void {
         [$b, $x] = $bau(H::seite());
