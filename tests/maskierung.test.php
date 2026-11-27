@@ -17,10 +17,13 @@ const ANGRIFF_KURZ = '<i>"x</i>&';
 
 $k = Katalog::laden();
 
-/** Füllt jedes zeile-/absatz-Feld (auch fehlende, optionale) und jeden Knopftext mit ANGRIFF, Listen eintragsweise; Felder, die nur eine andere Variante kennt (nur_bei), bleiben leer. */
+/** Füllt jedes zeile-/absatz-Feld (auch fehlende, optionale) und jeden Knopftext mit ANGRIFF, Listen eintragsweise; Felder, die nur eine andere Variante kennt (nur_bei) oder die ein anderes Feld voraussetzen, das im Beispiel nicht so steht (nur_wenn, 3.81.0: Knopf nach dem Video — dessen Maskierung prüft tests/videostart.test.php), bleiben leer. */
 $vergiften = static function (array $b, array $felder) use (&$vergiften): array {
     foreach ($felder as $name => $def) {
         if (isset($def['nur_bei'], $b['variante']) && !in_array($b['variante'], $def['nur_bei'], true)) {
+            continue;
+        }
+        if ($def['typ'] === 'knopf' && array_filter($def['nur_wenn'] ?? [], static fn ($soll, $f) => ($b[$f] ?? $felder[$f]['standard'] ?? null) !== $soll, ARRAY_FILTER_USE_BOTH) !== []) {
             continue;
         }
         if (in_array($def['typ'], ['zeile', 'absatz'], true)) {

@@ -496,7 +496,8 @@ section.lp-termin--band {
   object-fit: cover;
 }
 
-.lp-video-start::before {
+.lp-video-start::before,
+.lp-video-play::before {
   content: "";
   position: absolute;
   left: 50%;
@@ -509,7 +510,8 @@ section.lp-termin--band {
   box-shadow: var(--shadow-lg);
 }
 
-.lp-video-start::after {
+.lp-video-start::after,
+.lp-video-play::after {
   content: "";
   position: absolute;
   left: 50%;
@@ -523,6 +525,48 @@ section.lp-termin--band {
 .lp-video-start:focus-visible {
   outline: 0.1875rem solid var(--focus);
   outline-offset: -0.1875rem;
+}
+
+/* Abspielknopf des eigenen Videos (3.81.0): füllt den Rahmen, jede Stelle des Startbilds startet. Im HTML hidden — lp.js zeigt ihn und nimmt bis
+   zum Start die Bedienleiste des Browsers weg. Das Zeichen ist das des YouTube-Startbilds, größer und mit hellem Ring: so hebt es sich auch von
+   einem Bild in der Markenfarbe ab. Der Fokusring liegt doppelt (Seitenfarbe, Fokusfarbe) am Kreis und ist damit auf jedem Bild zu sehen. */
+.lp-video-play {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.lp-video-play[hidden] {
+  display: none;
+}
+
+.lp-video-play::before {
+  width: 5.5rem;
+  height: 5.5rem;
+  box-shadow: 0 0 0 0.25rem var(--bg), var(--shadow-lg);
+  transition: transform 0.2s ease;
+}
+
+.lp-video-play::after {
+  border-width: 1rem 0 1rem 1.6rem;
+}
+
+.lp-video-play:hover::before {
+  transform: translate(-50%, -50%) scale(1.08);
+}
+
+.lp-video-play:focus-visible {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: -0.1875rem;
+}
+
+.lp-video-play:focus-visible::before {
+  box-shadow: 0 0 0 0.25rem var(--bg), 0 0 0 0.5rem var(--focus), var(--shadow-lg);
 }
 
 .lp-video-rahmen iframe {
@@ -553,12 +597,15 @@ section.lp-termin--band {
   font-size: var(--fs-sm);
 }
 
-/* Knopf nach dem Video (3.75.0): Am Ende des eigenen Videos (lp.js nimmt hidden von der Überlagerung, :has() verwischt dann das Video — ohne
-   Klasse von JS) steht das letzte Bild verschwommen und abgedunkelt; scale schneidet den hellen Rand der Verwischung im Rahmen ab. Die Überlagerung dunkelt zusätzlich mit
-   der Überschriftenfarbe ab, ihre Schrift hat die Seitenfarbe — dieses Paar ist auf jeder Marke lesbar. Bei „weniger Bewegung“ blendet nichts ein. */
+/* Start und Ende des eigenen Videos (3.81.0, Ende seit 3.75.0): Solange der Abspielknopf oder die Überlagerung zu sehen ist (lp.js schaltet nur
+   hidden, :has() erledigt den Rest — keine Klasse von JS), ist das Startbild ganz leicht weich: ein Gesicht bleibt klar erkennbar, der Knopf hebt
+   sich ab. scale schneidet den dunklen Rand der Weichzeichnung im Rahmen ab. Bis 3.80.0 stand am Ende das letzte Bild, stark verschwommen und
+   abgedunkelt — das wirkte wie „lädt noch“. Die Überlagerung legt nur einen leichten Schleier in der Überschriftenfarbe darüber;
+   „Nochmal ansehen“ hat deshalb einen eigenen Grund (Seitenfarbe, Schrift in der Überschriftenfarbe — auf jeder Marke lesbar). */
+.lp-video-rahmen:has(.lp-video-play:not([hidden])) .lp-video-datei,
 .lp-video-rahmen:has(.lp-video-ende:not([hidden])) .lp-video-datei {
-  filter: blur(0.75rem) brightness(0.6);
-  transform: scale(1.1);
+  filter: blur(0.125rem);
+  transform: scale(1.02);
 }
 
 .lp-video-ende {
@@ -570,7 +617,7 @@ section.lp-termin--band {
   justify-content: center;
   gap: var(--space-sm);
   padding: var(--space-md);
-  background: color-mix(in srgb, var(--heading) 45%, transparent);
+  background: color-mix(in srgb, var(--heading) 20%, transparent);
   color: var(--bg);
   text-align: center;
   transition: opacity 0.4s ease;
@@ -593,10 +640,11 @@ section.lp-termin--band {
 
 .lp-video-nochmal {
   min-height: 2.75rem;
-  padding: var(--space-xs) var(--space-sm);
+  padding: var(--space-xs) var(--space-md);
   border: 0;
-  background: none;
-  color: inherit;
+  border-radius: var(--radius-full);
+  background: var(--bg);
+  color: var(--heading);
   font: inherit;
   font-size: var(--fs-sm);
   text-decoration: underline;
@@ -1728,6 +1776,7 @@ section.lp-zahlen--band {
   .lp-formular fieldset,
   .lp-video-start::before,
   .lp-video-start::after,
+  .lp-video-play,
   .lp-video-ende,
   .lp-bewegung-leiste,
   .lp-bewegung-kamera {
@@ -1744,6 +1793,7 @@ section.lp-zahlen--band {
     background: transparent;
   }
 
+  .lp-video-rahmen:has(.lp-video-play:not([hidden])) .lp-video-datei,
   .lp-video-rahmen:has(.lp-video-ende:not([hidden])) .lp-video-datei {
     filter: none;
     transform: none;

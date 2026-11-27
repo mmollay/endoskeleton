@@ -71,11 +71,11 @@ return [
         T::ok(!($f['pflicht'] ?? false) && !isset($f['pflicht_bei']) && !isset($f['pflicht_wenn']), 'freiwillig');
         T::ok(!isset($f['nur_bei']), 'ohne nur_bei: false bleibt in jeder Darstellung gültig (das Panel schreibt es nach einem Wechsel der Darstellung)');
         T::ok(!isset($hero['beispiel']['video_ende_knopf']), 'das Katalog-Beispiel bleibt ohne den Knopf');
-        T::eq($hero['geaendert'], '3.80.0', 'Kopfbereich geändert 3.80.0 (Countdown, Bewertung)');
+        T::eq($hero['geaendert'], '3.81.0', 'Kopfbereich geändert 3.81.0 (Abspielknopf, eigener Knopf nach dem Video)');
         foreach (['lp-video-ende', 'lp-video-ende-knopf', 'lp-video-nochmal'] as $klasse) {
             T::eq($hero['klassen'][$klasse] ?? null, '3.75.0', "Klasse $klasse seit 3.75.0");
         }
-        T::eq($k->baustein('video')['geaendert'], '3.62.0', 'Baustein video bleibt unverändert (die Marke gilt nur im Kopfbereich)');
+        T::eq($k->baustein('video')['geaendert'], '3.81.0', 'Baustein video: seit 3.81.0 mit eigenem Feld ende_knopf (tests/videostart.test.php)');
     },
     'VE02 Schema: false immer gültig; true nur mit eigenem Video und Knopf; nur ein Wahrheitswert' => static function () use ($schema, $seite, $datei, $mitDatei): void {
         $o = $mitDatei($seite($datei()));
@@ -160,7 +160,7 @@ return [
         foreach ($m[0] as $regel) {
             T::ok(!preg_match('/#[0-9a-fA-F]{3,8}\b|rgba?\(|\b\d+px\b/', $regel), 'nur Tokens, keine festen Farben oder px: ' . trim(substr($regel, 0, 50)));
         }
-        T::ok(preg_match('/:has\(\.lp-video-ende:not\(\[hidden\]\)\)\s+\.lp-video-datei\s*\{[^}]*filter:\s*blur\([^)]+\)\s*brightness\([^)]+\)/', $c) === 1, 'das Video wird verwischt (blur) und abgedunkelt (brightness), solange die Überlagerung nicht hidden ist (:has, keine Klasse von JS)');
+        T::ok(preg_match('/:has\(\.lp-video-ende:not\(\[hidden\]\)\)\s+\.lp-video-datei\s*\{[^}]*filter:\s*blur\([^)]+\);/', $c) === 1, 'das Startbild ist leicht weich (blur; seit 3.81.0 ohne Abdunkelung), solange die Überlagerung nicht hidden ist (:has, keine Klasse von JS)');
         T::ok(preg_match('/\.lp-video-ende\s*\{[^}]*position:\s*absolute;[^}]*inset:\s*0;/', $c) === 1, 'die Überlagerung füllt den Rahmen');
         T::ok(preg_match('/\.lp-video-ende\[hidden\]\s*\{[^}]*display:\s*none/', $c) === 1, 'hidden gewinnt gegen display: flex');
         T::ok(preg_match('/\.lp-video-ende-knopf:focus-visible|\.lp-video-nochmal:focus-visible/', $c) === 1, 'sichtbarer Fokus für Knopf und „Nochmal ansehen“');
@@ -173,15 +173,15 @@ return [
     },
     'VE07 lp.js: „ended“ zeigt die Überlagerung, das Video ist solange gesperrt, „Nochmal ansehen“ startet nur auf Klick, ohne autoplay' => static function () use ($js): void {
         $s = $js();
-        T::contains($s, "'.lp-video-rahmen[data-lp-videoende]'", 'nur Rahmen mit der Marke');
+        T::contains($s, "if (!ende) { return; }", 'nur Rahmen mit Überlagerung hören auf das Ende (3.81.0: jeder Rahmen hat den Abspielknopf)');
         T::contains($s, "addEventListener('ended'", 'wartet auf das Ende des Videos');
         T::contains($s, '.inert = ', 'das Video ist gesperrt, solange die Überlagerung steht (Tab und Zeiger erreichen die Bedienleiste dahinter nicht)');
         T::notContains($s, 'classList', 'keine Klasse von JS: die Verwischung hängt per :has() an der Überlagerung');
         T::contains($s, "addEventListener('click'", 'Klick auf „Nochmal ansehen“');
-        T::contains($s, 'currentTime = 0', 'beginnt von vorn');
+        T::contains($s, 'video.load()', 'zurück zum Startbild — „Nochmal ansehen“ beginnt damit von vorn (3.81.0, vorher currentTime = 0)');
         T::contains($s, 'exitFullscreen', 'aus dem Vollbild zurück, sonst bliebe die Überlagerung unsichtbar');
         T::contains($s, 'preventScroll: true', 'der Fokus auf den Knopf scrollt nicht selbst');
-        T::eq(substr_count($s, '.play()'), 1, 'genau ein play(): nur „Nochmal ansehen“');
+        T::eq(substr_count($s, '.play()'), 1, 'genau ein play(): Abspielknopf (3.81.0) und „Nochmal ansehen“ teilen sich den Weg');
     },
     'VE08 Musterbuch, Skill und Werkstatt-Text kennen das Feld' => static function (): void {
         $w = H::wurzel();

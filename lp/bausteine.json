@@ -1,5 +1,5 @@
 {
-  "version": "3.80.0",
+  "version": "3.81.0",
   "seite": {
     "felder": {
       "titel":        { "typ": "zeile", "label": "Seitentitel", "max": 60, "pflicht": true },
@@ -34,11 +34,11 @@
   },
   "bausteine": {
     "hero": {
-      "name": "Kopfbereich", "seit": "3.51.0", "geaendert": "3.80.0",
+      "name": "Kopfbereich", "seit": "3.51.0", "geaendert": "3.81.0",
       "klassen": {
         "lp-hero": "3.51.0", "lp-hero--bild-rechts": "3.51.0", "lp-hero--bild-hinten": "3.51.0", "lp-hero--schlicht": "3.51.0",
         "lp-hero-text": "3.51.0", "lp-hero-dachzeile": "3.51.0", "lp-hero-titel": "3.51.0", "lp-hero-bild": "3.51.0", "lp-hero-medien": "3.61.0",
-        "lp-video-ende": "3.75.0", "lp-video-ende-knopf": "3.75.0", "lp-video-nochmal": "3.75.0",
+        "lp-video-ende": "3.75.0", "lp-video-ende-knopf": "3.75.0", "lp-video-nochmal": "3.75.0", "lp-video-play": "3.81.0",
         "lp-schnellwahl": "3.76.0", "lp-schnellwahl-knopf": "3.76.0", "lp-aufzeichnung": "3.77.0", "lp-aufzeichnung-titel": "3.77.0",
         "lp-countdown": "3.80.0", "lp-countdown-datum": "3.80.0", "lp-countdown-uhr": "3.80.0", "lp-countdown-teil": "3.80.0", "lp-countdown-zahl": "3.80.0", "lp-bewertung": "3.80.0"
       },
@@ -51,9 +51,11 @@
         "video_kennung": { "typ": "kennung", "label": "YouTube-Video (Kennung)", "muster": "^[A-Za-z0-9_-]{11}\\z", "nur_bei": ["bild-rechts"], "seit": "3.61.0",
                        "fehlt": "das Bild bleibt ein gewöhnliches Bild; mit Kennung wird es zum Startbild mit Play-Knopf, erst der Klick lädt das Video von YouTube (youtube-nocookie)" },
         "video_datei": { "typ": "videodatei", "label": "Eigenes Video (Datei)", "nur_bei": ["bild-rechts"], "nicht_mit": ["video_kennung"], "seit": "3.62.0",
-                       "fehlt": "das Bild bleibt ein gewöhnliches Bild; mit Datei wird es zum Startbild eines eigenen Videos mit Bedienleiste (kein Drittanbieter, nichts lädt oder startet von selbst)" },
+                       "fehlt": "das Bild bleibt ein gewöhnliches Bild; mit Datei wird es zum Startbild eines eigenen Videos (kein Drittanbieter, nichts lädt oder startet von selbst); seit 3.81.0 liegt bis zum Start ein großer Abspielknopf über dem ganz leicht weichen Startbild, die Bedienleiste kommt erst beim Abspielen (ohne JavaScript von Anfang an)" },
         "video_ende_knopf": { "typ": "janein", "label": "Knopf nach dem Video", "an_braucht": ["video_datei", "knopf"], "seit": "3.75.0",
-                       "fehlt": "das eigene Video bleibt nach dem Ende stehen wie bisher; mit true zeigt es nach dem Ende das letzte Bild verschwommen und darüber den Knopf des Kopfbereichs (derselbe Text, dasselbe Ziel) mit „Nochmal ansehen“" },
+                       "fehlt": "das eigene Video bleibt nach dem Ende stehen wie bisher; mit true zeigt es nach dem Ende wieder das leicht weiche Startbild (bis 3.80.0: das letzte Bild, stark verschwommen) und darüber den Knopf des Kopfbereichs (derselbe Text, dasselbe Ziel; anders mit video_ende_eigen) mit „Nochmal ansehen“" },
+        "video_ende_eigen": { "typ": "knopf", "label": "Eigener Knopf nach dem Video", "nur_wenn": { "video_ende_knopf": true }, "seit": "3.81.0",
+                       "fehlt": "der Knopf nach dem Video hat Text und Ziel des Kopfbereich-Knopfs; mit dem Feld eigenen Text und eigenes Ziel (Sprungmarke der Seite oder https auf link_hosts)" },
         "knopf":     { "typ": "knopf", "label": "Knopf" },
         "schnellwahl": { "typ": "janein", "label": "Drei Knöpfe oben", "seit": "3.76.0",
                        "fehlt": "der Kopfbereich zeigt nur seinen Knopf; mit true stehen direkt unter der Überschrift untereinander in voller Breite „Jetzt zum nächsten Live-Zoom anmelden“ (zur Anmeldung, ersetzt den Knopf), „Echte Erfolgsberichte ansehen“ (bericht_ziel im selben Fenster, sonst zu Erfahrungen oder Video) und „Zoom-Aufzeichnung sofort ansehen“ (nur mit aufzeichnung_kennung und aufzeichnung_bild) — jeder nur, wenn sein Ziel da ist (seit 3.77.0; der Zoom-Knopf ohne E-Mail aus 3.76.0 ist entfallen)" },
@@ -127,10 +129,11 @@
       }
     },
     "video": {
-      "name": "Video", "seit": "3.51.0", "geaendert": "3.62.0",
+      "name": "Video", "seit": "3.51.0", "geaendert": "3.81.0",
       "klassen": {
         "lp-video": "3.51.0", "lp-video--breit": "3.51.0", "lp-video--mit-text": "3.51.0", "lp-video-rahmen": "3.51.0",
-        "lp-video-start": "3.51.0", "lp-video-bild": "3.51.0", "lp-video-link": "3.51.0", "lp-video-text": "3.51.0", "lp-video-datei": "3.62.0"
+        "lp-video-start": "3.51.0", "lp-video-bild": "3.51.0", "lp-video-link": "3.51.0", "lp-video-text": "3.51.0", "lp-video-datei": "3.62.0",
+        "lp-video-play": "3.81.0", "lp-video-ende": "3.81.0", "lp-video-ende-knopf": "3.81.0", "lp-video-nochmal": "3.81.0"
       },
       "varianten": ["breit", "mit-text"],
       "felder": {
@@ -140,6 +143,8 @@
                       "fehlt": "youtube; „datei“ (eigenes Video aus dem Seitenordner, kein Drittanbieter) gibt es seit 3.62.0" },
         "kennung":  { "typ": "kennung", "label": "Video-Kennung", "muster": "^[A-Za-z0-9_-]{11}$", "pflicht_wenn": { "anbieter": "youtube" }, "nur_wenn": { "anbieter": "youtube" } },
         "datei":    { "typ": "videodatei", "label": "Eigenes Video (Datei)", "pflicht_wenn": { "anbieter": "datei" }, "nur_wenn": { "anbieter": "datei" }, "seit": "3.62.0" },
+        "ende_knopf": { "typ": "knopf", "label": "Knopf nach dem Video", "nur_wenn": { "anbieter": "datei" }, "seit": "3.81.0",
+                      "fehlt": "das eigene Video bleibt nach dem Ende stehen wie bisher; mit dem Feld zeigt es nach dem Ende wieder das leicht weiche Startbild und darüber diesen Knopf (Sprungmarke der Seite oder https auf link_hosts) mit „Nochmal ansehen“ — wie video_ende_knopf im Kopfbereich" },
         "vorschau": { "typ": "bild", "label": "Vorschaubild", "pflicht": true }
       },
       "regeln": {},

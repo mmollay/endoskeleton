@@ -3,7 +3,8 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
 /**
  * Kopfbereich: einzige H1 der Seite, optional Bild (rechts oder dahinter) und Knopf. Bei bild-rechts wird das Bild zum Startbild eines Videos:
  * mit video_kennung (3.61.0) ein YouTube-Video mit zwei Klicks (Kontext::videoStart), mit video_datei (3.62.0) ein eigenes Video (Kontext::videoDatei);
- * mit video_ende_knopf (3.75.0) liegt nach dem Ende des eigenen Videos der Knopf des Kopfbereichs über dem verschwommenen letzten Bild.
+ * mit video_ende_knopf (3.75.0) liegt nach dem Ende des eigenen Videos der Knopf des Kopfbereichs über dem leicht weichen Startbild — mit
+ * video_ende_eigen (3.81.0) ein Knopf mit eigenem Text und Ziel.
  * Mit schnellwahl (3.76.0; 3.77.0 nach Alberts Zahlen: 95 % Handy, 89 % unter 30 s) stehen direkt unter der Überschrift bis zu drei Knöpfe
  * (nav.lp-schnellwahl), jeder nur, wenn sein Ziel da ist: 1 zur Anmeldung (ersetzt den Knopf), 2 zu den Erfolgsberichten — bericht_ziel (https, im selben
  * Fenster, damit die Zurück-Taste im Facebook-Browser zurückführt; je utm_campaign aus bericht_kampagnen, lp.js tauscht die Adresse), sonst der Sprung zu
@@ -30,7 +31,7 @@ $textA = 'Jetzt zum nächsten Live-Zoom anmelden';
 $video = null;
 if ($b['variante'] === 'bild-rechts' && isset($b['bild'])) {
     $video = isset($b['video_kennung']) ? $k->videoStart($b['video_kennung'], $b['titel'], $b['bild'], true, 'halb')
-        : (isset($b['video_datei']) ? $k->videoDatei($b['video_datei'], $b['titel'], $b['bild'], ($b['video_ende_knopf'] ?? false) === true ? $b['knopf'] : null) : null);
+        : (isset($b['video_datei']) ? $k->videoDatei($b['video_datei'], $b['titel'], $b['bild'], ($b['video_ende_knopf'] ?? false) === true ? ($b['video_ende_eigen'] ?? $b['knopf']) : null) : null);
 }
 ?>
 <?= $k->oeffnen($b, $nr) ?>

@@ -209,7 +209,10 @@ final class Kontext
      * Besucher startet; nichts startet von selbst (kein autoplay, kein muted, kein loop). Kein Drittanbieter — die Datei liegt im Seitenordner.
      * Die Datei wird hier noch einmal geprüft (Videodatei): ein Bauplan am Prüfer vorbei bekommt nie ein Video, das es nicht geben darf.
      * $endeKnopf (3.75.0, der Knopf des Kopfbereichs): Mit ihm liegt nach dem Ende des Videos eine Überlagerung über dem Rahmen (bis dahin hidden,
-     * lp.js zeigt sie bei „ended“): das letzte Bild verschwommen, darüber derselbe Knopf und „Nochmal ansehen“. Ohne ihn bleibt der Rahmen wie bisher.
+     * lp.js zeigt sie bei „ended“): das Startbild leicht weich, darüber der Knopf und „Nochmal ansehen“. Ohne ihn bleibt der Rahmen wie bisher.
+     * Seit 3.81.0 kommt $endeKnopf auch aus video_ende_eigen (Kopfbereich) oder ende_knopf (Baustein „video“), und jeder Rahmen trägt einen
+     * Abspielknopf (button.lp-video-play, im HTML hidden): lp.js zeigt ihn und nimmt bis zum Start die Bedienleiste weg. controls bleibt im HTML —
+     * ohne JavaScript ist die Bedienleiste des Browsers der Weg zum Video (der Prüfer verlangt sie).
      */
     public function videoDatei(string $datei, string $titel, array $poster, ?array $endeKnopf = null): string
     {
@@ -223,7 +226,8 @@ final class Kontext
         return '<div class="lp-video-rahmen"' . ($endeKnopf === null ? '' : ' data-lp-videoende') . '>' . "\n"
             . sprintf('<video class="lp-video-datei" controls preload="none" playsinline poster="%s" aria-label="%s">', $this->e($start), $this->e('Video: ' . $titel)) . "\n"
             . sprintf('<source src="%s" type="video/mp4">', $this->e($datei)) . "\n"
-            . "</video>$ende\n</div>\n"
+            . "</video>\n"
+            . '<button type="button" class="lp-video-play" hidden aria-label="' . $this->e('Video abspielen: ' . $titel) . '"></button>' . "$ende\n</div>\n"
             . '<p class="lp-video-link">' . $this->du('Lässt sich das Video nicht abspielen? Du kannst es auch', 'Lässt sich das Video nicht abspielen? Sie können es auch')
             . ' <a href="' . $this->e($datei) . '">als Datei öffnen</a>.</p>';
     }

@@ -878,8 +878,17 @@ async function tastaturRundgang(page, hoechstens = 150) {
     await kontext.close();
   }
 
-  // Eigene Videodatei (3.62.0): Startbild und Bedienleiste, kein Autoplay, vor dem Start keine Anfrage an die Datei, 16:9 im Rahmen, kein Seitwärts-Scrollen
-  // (Playwrights Chromium spielt kein H.264 ab — geprüft wird deshalb der Aufbau, nicht das Abspielen)
+  // Eigene Videodatei (3.62.0, Startzustand seit 3.81.0): Startbild ganz leicht weich, darüber der Abspielknopf, bis zum Start keine Bedienleiste; kein Autoplay,
+  // vor dem Start keine Anfrage an die Datei, 16:9 im Rahmen, kein Seitwärts-Scrollen; der Knopf ist mit der Tastatur zu erreichen und startet (Bedienleiste da,
+  // Bild scharf). Playwrights Chromium spielt kein H.264 ab — geprüft wird deshalb der Aufbau, nicht das Abspielen. ES_FOTOS=<Ordner> legt Fotos ab.
+  const videoStartMessen = (page) => page.evaluate(() => {
+    const e = document.querySelector('video.lp-video-datei'), k = e.parentElement.querySelector('.lp-video-play');
+    const r = e.parentElement.getBoundingClientRect(), kr = k.getBoundingClientRect(), kreis = getComputedStyle(k, '::before'), s = getComputedStyle(k);
+    const weich = /blur\(([\d.]+)px\)/.exec(getComputedStyle(e).filter);
+    return { controls: e.controls, anzeige: s.display, fuellt: Math.abs(kr.width - r.width) + Math.abs(kr.height - r.height) < 1, name: k.getAttribute('aria-label') || '', kreis: parseFloat(kreis.width),
+      kreisFarbe: kreis.backgroundColor, weich: weich ? parseFloat(weich[1]) : 0, aktiv: document.activeElement === k ? 'knopf' : (document.activeElement === e ? 'video' : document.activeElement.tagName),
+      ring: parseFloat(s.outlineWidth), ringArt: s.outlineStyle, zeiger: s.cursor };
+  });
   for (const [name, breite] of [['hero--bild-rechts--video-datei', 1440], ['hero--bild-rechts--video-datei', 390], ['video--breit--datei', 1440], ['video--breit--datei', 390]]) {
     const { page, fremd, kontext, angefragt } = await oeffnen(browser, name, breite);
     const id = `Videodatei ${name} (${breite})`;
@@ -889,54 +898,76 @@ async function tastaturRundgang(page, hoechstens = 150) {
       const r = e.getBoundingClientRect();
       const rahmen = e.parentElement.getBoundingClientRect();
       const link = document.querySelector('.lp-video-link a');
-      return { controls: e.controls, autoplay: e.autoplay, muted: e.defaultMuted, loop: e.loop, paused: e.paused, preload: e.getAttribute('preload'), poster: e.getAttribute('poster'), aria: e.getAttribute('aria-label'), quelle: e.querySelector('source').getAttribute('src'),
-        b: r.width, h: r.height, dx: Math.abs(r.left - rahmen.left) + Math.abs(r.right - rahmen.right), links: r.left, rechts: r.right, seite: document.documentElement.scrollWidth, fit: getComputedStyle(e).objectFit,
+      return { autoplay: e.autoplay, muted: e.defaultMuted, loop: e.loop, paused: e.paused, preload: e.getAttribute('preload'), poster: e.getAttribute('poster'), aria: e.getAttribute('aria-label'), quelle: e.querySelector('source').getAttribute('src'),
+        b: rahmen.width, h: rahmen.height, links: rahmen.left, rechts: rahmen.right, seite: document.documentElement.scrollWidth, fit: getComputedStyle(e).objectFit,
         iframes: document.querySelectorAll('iframe').length, startknoepfe: document.querySelectorAll('.lp-video-start').length, link: link ? link.getAttribute('href') : '', linkH: link ? link.getBoundingClientRect().height : 0 };
     });
-    pruefe(v.controls && !v.autoplay && !v.muted && !v.loop && v.paused && v.preload === 'none', `${id}: Bedienleiste da, kein Autoplay, kein muted, kein loop, pausiert, preload none (${JSON.stringify([v.controls, v.autoplay, v.muted, v.loop, v.paused, v.preload])})`);
+    const s = await videoStartMessen(page);
+    pruefe(!s.controls && s.anzeige !== 'none' && s.fuellt && s.zeiger === 'pointer', `${id}: vor dem Start keine Bedienleiste, der Abspielknopf füllt den Rahmen (${JSON.stringify([s.controls, s.anzeige, s.fuellt, s.zeiger])})`);
+    pruefe(s.name.startsWith('Video abspielen: ') && s.kreis >= 80 && s.kreisFarbe !== 'rgba(0, 0, 0, 0)', `${id}: Knopf beschriftet, Kreis groß und gefärbt (${s.name}, ${s.kreis}, ${s.kreisFarbe})`);
+    pruefe(s.weich > 0 && s.weich <= 4, `${id}: Startbild nur ganz leicht weich (blur ${s.weich}px)`);
+    pruefe(!v.autoplay && !v.muted && !v.loop && v.paused && v.preload === 'none', `${id}: kein Autoplay, kein muted, kein loop, pausiert, preload none (${JSON.stringify([v.autoplay, v.muted, v.loop, v.paused, v.preload])})`);
     pruefe(angefragt.some((p) => p.endsWith(v.poster)) && !angefragt.some((p) => p.endsWith('.mp4')), `${id}: Startbild geladen, vor dem Start keine Anfrage an die Videodatei (${angefragt.filter((p) => /\.(mp4|webp)$/.test(p))})`);
-    pruefe(Math.abs(v.b / v.h - 16 / 9) < 0.02 && v.dx < 1 && v.fit === 'contain', `${id}: füllt den 16:9-Rahmen, object-fit contain (${Math.round(v.b)} × ${Math.round(v.h)}, ${v.fit})`);
+    pruefe(Math.abs(v.b / v.h - 16 / 9) < 0.02 && v.fit === 'contain', `${id}: Rahmen 16:9, object-fit contain (${Math.round(v.b)} × ${Math.round(v.h)}, ${v.fit})`);
     pruefe(v.links >= 0 && v.rechts <= breite + 0.5 && v.seite <= breite, `${id}: im Fenster, kein Seitwärts-Scrollen (${Math.round(v.links)}–${Math.round(v.rechts)}, Seite ${v.seite})`);
     pruefe(/^vid\/eigen-[0-9a-f]{16}\.mp4$/.test(v.quelle) && v.link === v.quelle && v.linkH > 0 && v.aria.startsWith('Video: '), `${id}: Quelle = Ersatzlink, sichtbar, Textalternative (${v.quelle}, ${v.aria})`);
-    pruefe(v.iframes === 0 && v.startknoepfe === 0 && fremd.length === 0, `${id}: kein iframe, kein Startknopf, keine Fremdanfrage (${fremd})`);
+    pruefe(v.iframes === 0 && v.startknoepfe === 0 && fremd.length === 0, `${id}: kein iframe, kein YouTube-Startknopf, keine Fremdanfrage (${fremd})`);
+    if (process.env.ES_FOTOS) { await page.locator('.lp-video-rahmen').screenshot({ path: path.join(process.env.ES_FOTOS, `video-start-${name}-${breite}.png`) }); }
     await page.keyboard.press('Tab');
-    await page.focus('video.lp-video-datei');
+    await page.focus('.lp-video-play');
     await page.keyboard.press('Shift+Tab');
     await page.keyboard.press('Tab');
-    const fokus = await page.evaluate(() => { const e = document.querySelector('video.lp-video-datei'); const s = getComputedStyle(e); return { auf: document.activeElement === e, breite: parseFloat(s.outlineWidth), art: s.outlineStyle }; });
-    pruefe(fokus.auf && fokus.breite >= 2 && fokus.art !== 'none', `${id}: per Tastatur erreichbar, sichtbarer Fokusring (${JSON.stringify(fokus)})`);
+    const fokus = await videoStartMessen(page);
+    pruefe(fokus.aktiv === 'knopf' && fokus.ring >= 2 && fokus.ringArt !== 'none', `${id}: Abspielknopf per Tastatur erreichbar, sichtbarer Fokusring (${JSON.stringify([fokus.aktiv, fokus.ring, fokus.ringArt])})`);
+    if (process.env.ES_FOTOS) { await page.locator('.lp-video-rahmen').screenshot({ path: path.join(process.env.ES_FOTOS, `video-start-fokus-${name}-${breite}.png`) }); }
+    await page.keyboard.press('Enter');
+    const laeuft = await videoStartMessen(page);
+    pruefe(laeuft.controls && laeuft.anzeige === 'none' && laeuft.weich === 0 && laeuft.aktiv === 'video', `${id}: Enter startet — Bedienleiste da, Knopf weg, Bild scharf, Fokus im Video (${JSON.stringify([laeuft.controls, laeuft.anzeige, laeuft.weich, laeuft.aktiv])})`);
+    await kontext.close();
+  }
+  {
+    const { page, kontext } = await oeffnen(browser, 'video--breit--datei', 1440, { ohneJs: true });
+    const o = await videoStartMessen(page);
+    pruefe(o.controls && o.anzeige === 'none' && o.weich === 0, `Videodatei ohne JavaScript: Bedienleiste von Anfang an, kein Abspielknopf, Bild scharf (${JSON.stringify([o.controls, o.anzeige, o.weich])})`);
     await kontext.close();
   }
 
-  // Knopf nach dem Video (3.75.0): vorher verborgen; nach dem Ende das Video verschwommen und gesperrt, darüber der Knopf des Kopfbereichs und „Nochmal ansehen“
-  // (groß genug, im Rahmen, Fokus auf dem Knopf); der Klick springt ins erste Feld des Formulars; „Nochmal ansehen“ gibt das Video wieder frei. Playwrights
-  // Chromium spielt kein H.264 ab — das Ende wird deshalb als Ereignis ausgelöst. Mit ES_FOTOS=<Ordner> legt der Test dort Fotos des Endzustands ab.
+  // Knopf nach dem Video (3.75.0; 3.81.0: wieder das leicht weiche Startbild, eigener Knopf, auch im Baustein „video“): vorher verborgen; nach dem Ende das
+  // Video gesperrt und ohne Bedienleiste, darüber der Knopf und „Nochmal ansehen“ (groß genug, im Rahmen, Fokus auf dem Knopf); der Klick springt ins erste Feld
+  // des Formulars; „Nochmal ansehen“ gibt das Video wieder frei. Playwrights Chromium spielt kein H.264 ab — das Ende wird deshalb als Ereignis ausgelöst.
+  // Mit ES_FOTOS=<Ordner> legt der Test dort Fotos des Endzustands ab.
   const videoEndeMessen = (page) => page.evaluate(() => {
     const v = document.querySelector('video.lp-video-datei'), e = document.querySelector('.lp-video-ende'), rahmen = v.parentElement.getBoundingClientRect();
     const k = e.querySelector('.lp-video-ende-knopf'), n = e.querySelector('.lp-video-nochmal');
     const innen = (b) => b.width > 0 && b.left >= rahmen.left - 0.5 && b.right <= rahmen.right + 0.5 && b.top >= rahmen.top - 0.5 && b.bottom <= rahmen.bottom + 0.5;
-    return { anzeige: getComputedStyle(e).display, inert: v.inert, filter: getComputedStyle(v).filter, uebergang: parseFloat(getComputedStyle(e).transitionDuration), aktiv: document.activeElement.className,
+    const weich = /blur\(([\d.]+)px\)/.exec(getComputedStyle(v).filter);
+    return { anzeige: getComputedStyle(e).display, inert: v.inert, filter: getComputedStyle(v).filter, weich: weich ? parseFloat(weich[1]) : 0, controls: v.controls, play: getComputedStyle(v.parentElement.querySelector('.lp-video-play')).display,
+      uebergang: parseFloat(getComputedStyle(e).transitionDuration), aktiv: document.activeElement.className,
       text: k.textContent.trim(), ziel: k.getAttribute('href'), kh: k.getBoundingClientRect().height, nh: n.getBoundingClientRect().height, kInnen: innen(k.getBoundingClientRect()), nInnen: innen(n.getBoundingClientRect()),
       seite: document.documentElement.scrollWidth, zeit: v.currentTime };
   });
   const videoEnde = (page) => page.evaluate(() => document.querySelector('video.lp-video-datei').dispatchEvent(new Event('ended')));
-  for (const [ton, adresse] of TOENE) {
+  for (const [ton, adresse] of [...TOENE.map(([t, a]) => [`Kopfbereich ${t}`, a('hero--bild-rechts--video-ende')]), ['Abschnitt', 'video--breit--datei-ende']]) {
     for (const breite of [1440, 390]) {
-      const { page, fremd, kontext } = await oeffnen(browser, adresse('hero--bild-rechts--video-ende'), breite);
+      const { page, fremd, kontext } = await oeffnen(browser, adresse, breite);
       const id = `Knopf nach dem Video ${ton} (${breite})`;
       await page.waitForLoadState('load');
       const vorher = await videoEndeMessen(page);
-      pruefe(vorher.anzeige === 'none' && !vorher.inert && vorher.filter === 'none', `${id}: vor dem Ende verborgen, Video frei und scharf (${JSON.stringify(vorher)})`);
+      pruefe(vorher.anzeige === 'none' && !vorher.inert && !vorher.controls && vorher.play !== 'none', `${id}: vor dem Start Überlagerung verborgen, Abspielknopf da (${JSON.stringify(vorher)})`);
+      await page.click('.lp-video-play');
+      const laeuft = await videoEndeMessen(page);
+      pruefe(laeuft.anzeige === 'none' && laeuft.controls && laeuft.play === 'none' && laeuft.filter === 'none', `${id}: nach dem Klick läuft das Video scharf mit Bedienleiste (${JSON.stringify([laeuft.anzeige, laeuft.controls, laeuft.play, laeuft.filter])})`);
       await page.focus('video.lp-video-datei');
       await videoEnde(page);
       await page.waitForTimeout(600);
       const m = await videoEndeMessen(page);
-      pruefe(m.anzeige === 'flex' && m.inert && /blur\(/.test(m.filter), `${id}: nach dem Ende Überlagerung da, Video gesperrt und verschwommen (${m.anzeige}, inert ${m.inert}, ${m.filter})`);
-      pruefe(m.text === 'Kostenlos anmelden' && m.ziel === '#anmeldung', `${id}: Knopf = Knopf des Kopfbereichs (${m.text}, ${m.ziel})`);
+      pruefe(m.anzeige === 'flex' && m.inert && !m.controls && m.play === 'none', `${id}: nach dem Ende Überlagerung da, Video gesperrt, keine Bedienleiste, kein Abspielknopf (${m.anzeige}, inert ${m.inert}, ${m.controls}, ${m.play})`);
+      pruefe(m.weich > 0 && m.weich <= 4 && !/brightness/.test(m.filter), `${id}: Startbild nur leicht weich, nicht abgedunkelt (${m.filter})`);
+      pruefe(m.text === 'Jetzt Platz sichern' && m.ziel === '#anmeldung', `${id}: eigener Text und eigenes Ziel (${m.text}, ${m.ziel})`);
       pruefe(m.kh >= 44 && m.nh >= 44 && m.kInnen && m.nInnen, `${id}: Knopf und „Nochmal ansehen“ mindestens 44 hoch und im Rahmen (${Math.round(m.kh)}, ${Math.round(m.nh)}, ${m.kInnen}, ${m.nInnen})`);
       pruefe(m.aktiv.includes('lp-video-ende-knopf'), `${id}: der Fokus liegt auf dem Knopf (${m.aktiv})`);
       pruefe(m.seite <= breite && fremd.length === 0, `${id}: kein Seitwärts-Scrollen, keine Fremdanfrage (${m.seite}, ${fremd})`);
-      if (process.env.ES_FOTOS) { await page.screenshot({ path: path.join(process.env.ES_FOTOS, `video-ende-${ton}-${breite}.png`) }); }
+      if (process.env.ES_FOTOS) { await page.screenshot({ path: path.join(process.env.ES_FOTOS, `video-ende-${ton.replace(/\s+/g, '-')}-${breite}.png`) }); }
       await page.keyboard.press('Tab');
       pruefe(await page.evaluate(() => document.activeElement.classList.contains('lp-video-nochmal')), `${id}: Tab führt vom Knopf zu „Nochmal ansehen“`);
       await page.click('.lp-video-ende-knopf');
@@ -946,7 +977,8 @@ async function tastaturRundgang(page, hoechstens = 150) {
       pruefe(sprung.hash === '#anmeldung' && /^(INPUT|SELECT|TEXTAREA)$/.test(sprung.feld) && sprung.im && sprung.erstes, `${id}: Klick springt zum Formular, Fokus im ersten Feld (${JSON.stringify(sprung)})`);
       await page.click('.lp-video-nochmal');
       const nochmal = await videoEndeMessen(page);
-      pruefe(nochmal.anzeige === 'none' && !nochmal.inert && nochmal.filter === 'none' && nochmal.zeit === 0, `${id}: „Nochmal ansehen“ gibt das Video wieder frei, von vorn (${JSON.stringify([nochmal.anzeige, nochmal.inert, nochmal.filter, nochmal.zeit])})`);
+      pruefe(nochmal.anzeige === 'none' && !nochmal.inert && nochmal.filter === 'none' && nochmal.controls && nochmal.zeit < 1,   // die Probedatei läuft schon an, deshalb nicht === 0
+        `${id}: „Nochmal ansehen“ gibt das Video wieder frei, von vorn, mit Bedienleiste (${JSON.stringify([nochmal.anzeige, nochmal.inert, nochmal.filter, nochmal.controls, nochmal.zeit])})`);
       await kontext.close();
     }
   }
@@ -960,15 +992,16 @@ async function tastaturRundgang(page, hoechstens = 150) {
   {
     const { page, kontext } = await oeffnen(browser, 'hero--bild-rechts--video-ende', 1440, { ohneJs: true });
     const o = await videoEndeMessen(page);
-    pruefe(o.anzeige === 'none' && !o.inert, `Knopf nach dem Video ohne JavaScript: Überlagerung bleibt verborgen, das Video bleibt wie es war (${o.anzeige})`);
+    pruefe(o.anzeige === 'none' && !o.inert && o.controls && o.play === 'none' && o.filter === 'none', `Knopf nach dem Video ohne JavaScript: Überlagerung und Abspielknopf bleiben verborgen, das Video hat seine Bedienleiste (${JSON.stringify([o.anzeige, o.controls, o.play, o.filter])})`);
     await kontext.close();
   }
   {
     const { page, kontext } = await oeffnen(browser, 'hero--bild-rechts--video-datei', 1440);
     await page.waitForLoadState('load');
+    await page.click('.lp-video-play');
     await videoEnde(page);
-    const a = await page.evaluate(() => { const v = document.querySelector('video.lp-video-datei'); return { teile: document.querySelectorAll('.lp-video-ende, .lp-video-nochmal, [data-lp-videoende]').length, inert: v.inert, filter: getComputedStyle(v).filter }; });
-    pruefe(a.teile === 0 && !a.inert && a.filter === 'none', `Vorgabe aus (Musterseite ohne das Feld): keine Überlagerung, das Video bleibt nach dem Ende wie es war (${JSON.stringify(a)})`);
+    const a = await page.evaluate(() => { const v = document.querySelector('video.lp-video-datei'); return { teile: document.querySelectorAll('.lp-video-ende, .lp-video-nochmal, [data-lp-videoende]').length, inert: v.inert, filter: getComputedStyle(v).filter, controls: v.controls }; });
+    pruefe(a.teile === 0 && !a.inert && a.filter === 'none' && a.controls, `Vorgabe aus (Musterseite ohne das Feld): keine Überlagerung, das Video bleibt nach dem Ende stehen wie bisher, mit Bedienleiste (${JSON.stringify(a)})`);
     await kontext.close();
   }
 

@@ -120,7 +120,7 @@ der Breite ihrer Verwendung (`Kontext::GROESSEN`) — dann bekommen breite Bilde
 | `indexieren` | janein | – | `true` / `false` |
 | `meta_pixel_id` | kennung | – | `^[0-9]{10,20}\z`; seit 3.73.0; fehlt: kein Meta-Pixel und kein Einwilligungsbanner; mit ID zeigt die Seite ein Banner (Zustimmen oder Ablehnen) und lädt das Meta-Pixel erst nach der Zustimmung; die Datenschutzerklärung im Profil muss Meta nennen; nur eintragen, wenn der Inhaber der Seite die ID nennt — nie erfinden |
 
-## Bausteine (Katalog 3.80.0)
+## Bausteine (Katalog 3.81.0)
 
 _Erzeugt aus `lp/bausteine.json` mit `php ci/skill-bauen.php` — nicht von Hand ändern._
 
@@ -128,7 +128,7 @@ Jeder Baustein kennt zusätzlich `typ` (Pflicht), `variante` (ohne Angabe die er
 
 ### `hero` — Kopfbereich
 
-Varianten: `bild-rechts`, `bild-hinten`, `schlicht` · seit 3.51.0, geändert 3.80.0 · genau einmal, als erster Abschnitt
+Varianten: `bild-rechts`, `bild-hinten`, `schlicht` · seit 3.51.0, geändert 3.81.0 · genau einmal, als erster Abschnitt
 
 | Feld | Typ | Pflicht | Grenzen |
 |---|---|---|---|
@@ -137,8 +137,9 @@ Varianten: `bild-rechts`, `bild-hinten`, `schlicht` · seit 3.51.0, geändert 3.
 | `text` | absatz | – | ≤ 400 Zeichen, Leerzeile = Absatz, `**fett**` |
 | `bild` | bild | bei bild-rechts, bild-hinten | `{"datei": "bestand/…" | "img/…", "alt": …, "dekorativ": true}` |
 | `video_kennung` | kennung | – | `^[A-Za-z0-9_-]{11}\z`; nur bei bild-rechts; seit 3.61.0; fehlt: das Bild bleibt ein gewöhnliches Bild; mit Kennung wird es zum Startbild mit Play-Knopf, erst der Klick lädt das Video von YouTube (youtube-nocookie) |
-| `video_datei` | videodatei | – | `vid/eigen-<16 Hexzeichen>.mp4`: ein MP4 im Seitenordner, ≤ 200 MB; nur bei bild-rechts; nicht zusammen mit `video_kennung`; seit 3.62.0; fehlt: das Bild bleibt ein gewöhnliches Bild; mit Datei wird es zum Startbild eines eigenen Videos mit Bedienleiste (kein Drittanbieter, nichts lädt oder startet von selbst) |
-| `video_ende_knopf` | janein | – | `true` / `false`; true braucht `video_datei`, `knopf`; seit 3.75.0; fehlt: das eigene Video bleibt nach dem Ende stehen wie bisher; mit true zeigt es nach dem Ende das letzte Bild verschwommen und darüber den Knopf des Kopfbereichs (derselbe Text, dasselbe Ziel) mit „Nochmal ansehen“ |
+| `video_datei` | videodatei | – | `vid/eigen-<16 Hexzeichen>.mp4`: ein MP4 im Seitenordner, ≤ 200 MB; nur bei bild-rechts; nicht zusammen mit `video_kennung`; seit 3.62.0; fehlt: das Bild bleibt ein gewöhnliches Bild; mit Datei wird es zum Startbild eines eigenen Videos (kein Drittanbieter, nichts lädt oder startet von selbst); seit 3.81.0 liegt bis zum Start ein großer Abspielknopf über dem ganz leicht weichen Startbild, die Bedienleiste kommt erst beim Abspielen (ohne JavaScript von Anfang an) |
+| `video_ende_knopf` | janein | – | `true` / `false`; true braucht `video_datei`, `knopf`; seit 3.75.0; fehlt: das eigene Video bleibt nach dem Ende stehen wie bisher; mit true zeigt es nach dem Ende wieder das leicht weiche Startbild (bis 3.80.0: das letzte Bild, stark verschwommen) und darüber den Knopf des Kopfbereichs (derselbe Text, dasselbe Ziel; anders mit video_ende_eigen) mit „Nochmal ansehen“ |
+| `video_ende_eigen` | knopf | – | `{"text": ≤ 40 Zeichen, "ziel": "#anker" | "https://…"}`; nur wenn `video_ende_knopf` = `1`; seit 3.81.0; fehlt: der Knopf nach dem Video hat Text und Ziel des Kopfbereich-Knopfs; mit dem Feld eigenen Text und eigenes Ziel (Sprungmarke der Seite oder https auf link_hosts) |
 | `knopf` | knopf | – | `{"text": ≤ 40 Zeichen, "ziel": "#anker" | "https://…"}` |
 | `schnellwahl` | janein | – | `true` / `false`; seit 3.76.0; fehlt: der Kopfbereich zeigt nur seinen Knopf; mit true stehen direkt unter der Überschrift untereinander in voller Breite „Jetzt zum nächsten Live-Zoom anmelden“ (zur Anmeldung, ersetzt den Knopf), „Echte Erfolgsberichte ansehen“ (bericht_ziel im selben Fenster, sonst zu Erfahrungen oder Video) und „Zoom-Aufzeichnung sofort ansehen“ (nur mit aufzeichnung_kennung und aufzeichnung_bild) — jeder nur, wenn sein Ziel da ist (seit 3.77.0; der Zoom-Knopf ohne E-Mail aus 3.76.0 ist entfallen) |
 | `bericht_ziel` | url | – | `https://` auf erlaubte Hosts des Profils; nur wenn `schnellwahl` = `1`; seit 3.77.0; fehlt: Knopf 2 springt zu den Erfahrungen, sonst zum Video der Seite, sonst gibt es ihn nicht; mit Adresse (https auf link_hosts) öffnet er sie im selben Fenster |
@@ -226,7 +227,7 @@ Varianten: `haken`, `zwei-spalten` · seit 3.51.0, geändert 3.72.0
 
 ### `video` — Video
 
-Varianten: `breit`, `mit-text` · seit 3.51.0, geändert 3.62.0
+Varianten: `breit`, `mit-text` · seit 3.51.0, geändert 3.81.0
 
 | Feld | Typ | Pflicht | Grenzen |
 |---|---|---|---|
@@ -235,6 +236,7 @@ Varianten: `breit`, `mit-text` · seit 3.51.0, geändert 3.62.0
 | `anbieter` | auswahl | – | eines von `youtube`, `datei`; Standard `youtube`; fehlt: youtube; „datei“ (eigenes Video aus dem Seitenordner, kein Drittanbieter) gibt es seit 3.62.0 |
 | `kennung` | kennung | wenn `anbieter` = `youtube` | `^[A-Za-z0-9_-]{11}$`; nur wenn `anbieter` = `youtube` |
 | `datei` | videodatei | wenn `anbieter` = `datei` | `vid/eigen-<16 Hexzeichen>.mp4`: ein MP4 im Seitenordner, ≤ 200 MB; nur wenn `anbieter` = `datei`; seit 3.62.0 |
+| `ende_knopf` | knopf | – | `{"text": ≤ 40 Zeichen, "ziel": "#anker" | "https://…"}`; nur wenn `anbieter` = `datei`; seit 3.81.0; fehlt: das eigene Video bleibt nach dem Ende stehen wie bisher; mit dem Feld zeigt es nach dem Ende wieder das leicht weiche Startbild und darüber diesen Knopf (Sprungmarke der Seite oder https auf link_hosts) mit „Nochmal ansehen“ — wie video_ende_knopf im Kopfbereich |
 | `vorschau` | bild | ja | `{"datei": "bestand/…" | "img/…", "alt": …, "dekorativ": true}` |
 
 ```json

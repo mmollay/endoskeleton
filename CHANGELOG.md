@@ -4,6 +4,36 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
+## [3.81.0] — 2026-11-27
+
+Start und Ende des eigenen Videos (Kopfbereich mit `video_datei`, Baustein `video` mit `anbieter: datei`). Der neue Startzustand gilt für **jede** Seite mit
+eigenem Video, sobald sie mit diesem Stand gebaut wird; alles andere ist **Vorgabe AUS**. YouTube-Videos und Seiten ohne eigenes Video bauen Byte für Byte wie mit 3.80.0.
+
+### Changed — Startzustand jedes eigenen Videos
+- Neue Klasse `lp-video-play`: Im Rahmen steht ein `<button>` mit ihr (im HTML `hidden`, `aria-label` „Video abspielen: <Titel>“). `lp.js` zeigt ihn und nimmt bis zum Start die
+  Bedienleiste des Browsers weg — vorher lag sie grau unter dem Startbild und wirkte wie „lädt noch“. Der Knopf füllt den Rahmen (jede Stelle des Bilds
+  startet), sein Zeichen ist ein großer Kreis in der Markenfarbe mit hellem Ring; mit der Tastatur erreichbar, Fokusring am Rahmen und am Kreis.
+  Beim Abspielen kommt die Bedienleiste zurück. Ohne JavaScript bleibt alles wie bisher: Bedienleiste von Anfang an, kein Knopf (`controls` steht weiter im HTML).
+- Das Startbild ist, solange der Knopf zu sehen ist, per CSS ganz leicht weich (`blur(0.125rem)`): Ein Gesicht bleibt klar erkennbar. Eigens
+  weichgezeichnete Bilddateien sind damit unnötig.
+
+### Changed — Endzustand („Knopf nach dem Video“, seit 3.75.0)
+- Nach dem Ende steht wieder das Startbild, genauso leicht weich wie am Anfang (vorher: das letzte Bild, stark verschwommen und abgedunkelt). Die
+  Überlagerung legt nur noch einen leichten Schleier darüber; „Nochmal ansehen“ hat einen eigenen hellen Grund und bleibt so auf jedem Bild lesbar.
+
+### Added — Kopfbereich (`hero`)
+- Feld `video_ende_eigen` (Knopf `{text, ziel}`, nur mit `video_ende_knopf: true`): eigener Text und eigenes Ziel für den Knopf nach dem Video. Es gelten
+  die Regeln jedes Knopfs — Text höchstens 40 Zeichen, Ziel eine Sprungmarke der Seite oder https auf `link_hosts`. Ohne das Feld wie bisher Text und Ziel
+  des Knopfs im Kopfbereich.
+
+### Added — Video (`video`)
+- Feld `ende_knopf` (Knopf `{text, ziel}`, nur bei `anbieter: datei`): derselbe Endzustand wie im Kopfbereich (`lp-video-ende` mit
+  `lp-video-ende-knopf` und `lp-video-nochmal`, jetzt auch Klassen dieses Bausteins). Ohne das Feld bleibt das Video nach dem Ende stehen wie bisher.
+
+### Tests
+- `tests/videostart.test.php` (VS01–VS08), `ci/browser.js`: Start (Knopf, keine Bedienleiste, leicht weich, Tastatur), Ende im Kopfbereich und im Abschnitt.
+  Musterbuch: neue Seite `video--breit--datei-ende`; `hero--bild-rechts--video-ende` zeigt den eigenen Knopf.
+
 ## [3.80.0] — 2026-11-27
 
 Vier Dinge für Vortragsseiten, alle **Vorgabe AUS**: Eine Seite ohne die neuen Felder wird gebaut wie mit 3.79.0 (einzige Abweichung: eine Leerzeile im Kopfbereich). Abnahme (Fable): tel:-Link nur nach der Regel des Prüfers (5–20 Ziffern), „+43 (0) …“ wählt ohne die (0), E-Mail ohne „%“, Countdown zählt auf den frühesten Termin, Bewertung nur mit echtem Text.

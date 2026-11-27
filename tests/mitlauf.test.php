@@ -53,7 +53,7 @@ return [
         T::eq([$h['felder']['bewertung_text']['typ'] ?? null, $h['felder']['bewertung_text']['max'] ?? null, $h['felder']['bewertung_text']['seit'] ?? null], ['zeile', 80, '3.80.0'], 'bewertung_text');
         T::eq([$h['felder']['bewertung_ziel']['typ'] ?? null, $h['felder']['bewertung_ziel']['an_braucht'] ?? null], ['url', ['bewertung_text']], 'bewertung_ziel: Adresse, braucht den Text');
         T::eq([$a['felder']['mitlaufknopf']['typ'] ?? null, $a['felder']['mitlaufknopf']['max'] ?? null, $a['felder']['mitlaufknopf']['seit'] ?? null], ['zeile', 40, '3.80.0'], 'mitlaufknopf');
-        T::eq([$h['geaendert'], $a['geaendert']], ['3.80.0', '3.80.0'], 'hero und anmeldung geändert 3.80.0');
+        T::eq([$h['geaendert'], $a['geaendert']], ['3.81.0', '3.80.0'], 'hero geändert 3.81.0 (Abspielknopf), anmeldung 3.80.0');
         T::ok($c !== null && $c['seit'] === '3.80.0', 'Baustein kontakt seit 3.80.0');
         T::eq([$c['felder']['titel']['pflicht'] ?? null, $c['felder']['telefon']['typ'] ?? null, $c['felder']['email']['typ'] ?? null, $c['felder']['text']['typ'] ?? null],
             [true, 'zeile', 'zeile', 'absatz'], 'kontakt: Titel Pflicht, Telefon und E-Mail als Zeile (im Bild bearbeitbar), Text als Absatz');

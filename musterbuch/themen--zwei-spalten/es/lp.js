@@ -15,31 +15,42 @@
     });
   });
 
-  // Knopf nach dem Video (3.75.0): nur Rahmen mit data-lp-videoende (Kopfbereich mit video_ende_knopf). Am Ende des eigenen Videos steht das letzte Bild
-  // verschwommen, darüber der Anmelde-Knopf (ein Link zu #anmeldung — den Sprung ins erste Feld macht der Handler „Sprung zum Formular“ weiter unten)
-  // und „Nochmal ansehen“. Solange die Überlagerung steht, ist das Video gesperrt (inert): Tab und Zeiger erreichen die Bedienleiste dahinter nicht.
-  // Nichts startet von selbst: Das Video läuft nur nach dem Klick auf „Nochmal ansehen“ oder auf seine eigene Bedienleiste.
-  document.querySelectorAll('.lp-video-rahmen[data-lp-videoende]').forEach(function (rahmen) {
-    var video = rahmen.querySelector('video'), ende = rahmen.querySelector('.lp-video-ende');
-    if (!video || !ende) { return; }
-    function schalten(sichtbar) {
-      ende.hidden = !sichtbar;
-      video.inert = sichtbar;
+  // Knopf nach dem Video (3.75.0) und Abspielknopf (3.81.0): Jeder Rahmen eines eigenen Videos trägt einen Abspielknopf (im HTML hidden). Bis zum Start
+  // zeigt ihn das Skript und nimmt die Bedienleiste des Browsers weg (ohne JavaScript bleibt sie der Weg zum Video); das Startbild zeichnet das CSS dann ganz
+  // leicht weich (:has() auf den sichtbaren Knopf, keine Klasse von JS). Rahmen mit Überlagerung (video_ende_knopf im Kopfbereich, ende_knopf im Baustein
+  // „video“) zeigen am Ende wieder das Startbild (load() mit preload="none" lädt nichts nach), darüber den Knopf (ein Link — den Sprung ins erste Feld macht
+  // der Handler „Sprung zum Formular“ weiter unten) und „Nochmal ansehen“. Solange die Überlagerung steht, ist das Video gesperrt (inert).
+  // Nichts startet von selbst: Das Video läuft nur nach dem Klick auf den Abspielknopf, auf „Nochmal ansehen“ oder auf seine eigene Bedienleiste.
+  document.querySelectorAll('.lp-video-rahmen').forEach(function (rahmen) {
+    var video = rahmen.querySelector('video'), start = rahmen.querySelector('.lp-video-play'), ende = rahmen.querySelector('.lp-video-ende');
+    if (!video || !start) { return; }
+    // zustand: 'start' (Abspielknopf), 'laeuft' (Bedienleiste) oder 'ende' (Überlagerung)
+    function schalten(zustand) {
+      start.hidden = zustand !== 'start';
+      video.controls = zustand === 'laeuft';
+      if (ende) {
+        ende.hidden = zustand !== 'ende';
+        video.inert = zustand === 'ende';
+      }
     }
+    function abspielen() {
+      schalten('laeuft');
+      video.play().catch(function () {});
+      video.focus({ preventScroll: true });
+    }
+    schalten('start');
+    start.addEventListener('click', abspielen);
+    video.addEventListener('play', function () { schalten('laeuft'); });
+    if (!ende) { return; }
     video.addEventListener('ended', function () {
       var hatteFokus = rahmen.contains(document.activeElement);
       // Im Vollbild liegt nur das Video obenauf, die Überlagerung wäre unsichtbar: zuerst zurück ins Fenster.
       if (document.fullscreenElement) { document.exitFullscreen().catch(function () {}); } else if (video.webkitDisplayingFullscreen) { video.webkitExitFullscreen(); }
-      schalten(true);
+      video.load();
+      schalten('ende');
       if (hatteFokus) { ende.querySelector('.lp-video-ende-knopf').focus({ preventScroll: true }); }
     });
-    video.addEventListener('play', function () { schalten(false); });
-    ende.querySelector('.lp-video-nochmal').addEventListener('click', function () {
-      schalten(false);
-      video.currentTime = 0;
-      video.play().catch(function () {});
-      video.focus({ preventScroll: true });
-    });
+    ende.querySelector('.lp-video-nochmal').addEventListener('click', abspielen);
   });
 
   // Druck (3.70.0): Auf Papier lässt sich nichts aufklappen — für den Druck sind alle Fragen offen, danach wieder wie vorher.
