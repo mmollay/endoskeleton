@@ -6,7 +6,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ## [3.80.0] — 2026-11-27
 
-Vier Dinge für Vortragsseiten, alle **Vorgabe AUS**: Eine Seite ohne die neuen Felder wird Byte für Byte gebaut wie mit 3.79.0.
+Vier Dinge für Vortragsseiten, alle **Vorgabe AUS**: Eine Seite ohne die neuen Felder wird gebaut wie mit 3.79.0 (einzige Abweichung: eine Leerzeile im Kopfbereich). Abnahme (Fable): tel:-Link nur nach der Regel des Prüfers (5–20 Ziffern), „+43 (0) …“ wählt ohne die (0), E-Mail ohne „%“, Countdown zählt auf den frühesten Termin, Bewertung nur mit echtem Text.
 
 ### Added — Kopfbereich (`hero`)
 - Feld `countdown` (ja/nein): Unter dem Text steht `p.lp-countdown` mit dem Beginn des nächsten Termins (`span.lp-countdown-datum`, je Termin des ersten

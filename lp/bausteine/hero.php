@@ -25,6 +25,7 @@ if (($b['schnellwahl'] ?? false) === true) {
     $wahlC = isset($b['aufzeichnung_kennung'], $b['aufzeichnung_bild']) ? '#' . $k->id($nr, 'aufzeichnung') : null;
 }
 $zeiten = ($b['countdown'] ?? false) === true ? array_column($k->hat(['termin'])['b']['termine'] ?? [], 'beginn') : [];
+sort($zeiten);   // der früheste Termin zuerst (Format JJJJ-MM-TTTHH:MM sortiert als Text richtig)
 $textA = 'Jetzt zum nächsten Live-Zoom anmelden';
 $video = null;
 if ($b['variante'] === 'bild-rechts' && isset($b['bild'])) {
@@ -63,7 +64,7 @@ if ($b['variante'] === 'bild-rechts' && isset($b['bild'])) {
 <?php endif ?>
 <?= isset($b['knopf']) && $wahlA === null ? $k->knopf($b['knopf'], $k->feld($nr, 'knopf.text')) : '' ?>
 
-<?php if (($b['bewertung_text'] ?? '') !== ''): ?>
+<?php if (trim((string) ($b['bewertung_text'] ?? '')) !== ''): ?>
 <p class="lp-bewertung"><span aria-hidden="true">★</span><?= isset($b['bewertung_ziel']) ? '<a href="' . $k->e($b['bewertung_ziel']) . '" rel="noopener"' . $k->feld($nr, 'bewertung_text') . '>' . $k->e($b['bewertung_text']) . '</a>' : '<span' . $k->feld($nr, 'bewertung_text') . '>' . $k->e($b['bewertung_text']) . '</span>' ?></p>
 <?php endif ?>
 <?php if ($wahlC !== null): ?>

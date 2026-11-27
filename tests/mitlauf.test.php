@@ -145,6 +145,12 @@ return [
         T::eq(H::texte(H::sperrend($b2)), '', 'Unpassendes: baut');
         T::eq($x2->query('//section[contains(@class,"lp-kontakt")]//a')->length, 0, 'kein Link aus Unpassendem');
         T::ok(!str_contains($html2, '<script>x'), 'maskiert');
+        [, $x4] = $bau($seite([$kontakt(['telefon' => '+43 (0) 664 / 123-45-67', 'email' => 'a%0Abcc%3Ab@example.org'])]));
+        T::eq($x4->query('//section[contains(@class,"lp-kontakt")]//a[@href="tel:+436641234567"]')->length, 1, '+43 (0) 664 …: die (0) wird nicht mitgewählt');
+        T::eq($x4->query('//section[contains(@class,"lp-kontakt")]//a[starts-with(@href,"mailto:")]')->length, 0, '% in der Adresse: kein mailto-Link');
+        [$b5, $x5] = $bau($seite([$kontakt(['telefon' => '1 ( ) /'])]));
+        T::eq(H::texte(H::sperrend($b5)), '', 'zu kurze Nummer: baut ohne Sperre');
+        T::eq($x5->query('//section[contains(@class,"lp-kontakt")]//a[starts-with(@href,"tel:")]')->length, 0, 'zu kurze Nummer: kein tel:-Link');
         $nur = $kontakt();
         unset($nur['telefon'], $nur['text'], $nur['kennzeichnung']);
         [$b3, $x3] = $bau($seite([$nur]));

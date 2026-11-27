@@ -11,8 +11,9 @@ $email = trim((string) ($b['email'] ?? ''));
 if ($telefon === '' && $email === '') {
     return;
 }
-$nummer = preg_match('~^\+?[0-9][0-9 ()/-]{4,38}\z~', $telefon) === 1 ? preg_replace('/(?!^\+)[^0-9]/', '', $telefon) : '';
-$adresse = preg_match('/^[A-Za-z0-9._%+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\z/', $email) === 1 ? $email : '';
+$nummer = preg_match('~^\+?[0-9][0-9 ()/-]{4,38}\z~', $telefon) === 1 ? (string) preg_replace('/(?!^\+)[^0-9]/', '', str_starts_with($telefon, '+') ? str_replace('(0)', '', $telefon) : $telefon) : '';
+$nummer = preg_match('/^\+?[0-9]{5,20}\z/', $nummer) === 1 ? $nummer : '';   // dieselbe Regel wie der Prüfer; „+43 (0) 664“ wählt ohne die (0)
+$adresse = preg_match('/^[A-Za-z0-9._+-]+@[A-Za-z0-9-]+(\.[A-Za-z0-9-]+)*\.[A-Za-z]{2,}\z/', $email) === 1 ? $email : '';
 ?>
 <?= $k->oeffnen($b, $nr) ?>
 
