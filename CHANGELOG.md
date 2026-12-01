@@ -4,6 +4,36 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
+## [3.82.0] — 2026-12-01
+
+Zwei neue, kleine Skripte für Webseiten (nicht für Landingpages): eine Frage an Besucher und „Wo steigen Besucher aus“. Beide sind **Vorgabe AUS** — ohne die
+Einbindungszeile ändert sich nichts; bestehende Seiten und Landingpages bauen Byte für Byte wie mit 3.81.0. `statistik.js`, `shared.js` und `base.css` sind unverändert.
+
+### Added — Eine Frage an Besucher (`frage.js`, `frage.css`)
+- Einbau: `<script src="frage.js" data-quelle="web:beispiel.at" defer></script>` vor `</body>`. Das Skript holt die eine aktive Frage der Webseite beim Panel
+  (`GET panel.ssi.at/lp/frage`, zwei bis drei Antworten) und zeigt sie als kleine Karte unten rechts, am Handy als flaches Band am unteren Rand.
+- Dezent: frühestens nach 12 Sekunden oder 40 % Rollweg, nie solange ein Formularfeld den Fokus hat, nie im versteckten Tab, nie über einem offenen Hinweis der
+  Seite (`data-nicht-bei="<Selektor>"`, z. B. Cookie-Hinweis). Kein Fenster, das die Seite sperrt: benannter Bereich (`role="region"`), echte Knöpfe (mindestens 44 px),
+  kein Fokusraub, Schließen per Kreuz oder Escape, Folgesatz mit `aria-live`, ohne Bewegung bei „weniger Bewegung“.
+- Nach dem Klick: der Satz und der Knopf, die im Panel zu dieser Antwort stehen. Das Ziel ist nur ein Anker (`#kalender`) oder ein Pfad der eigenen Webseite
+  (`/gutschein.html`); alles andere bekommt keinen Link. Texte werden nie als HTML gesetzt.
+- Nach Antwort oder Schließen kommt dieselbe Frage nicht wieder (Web-Speicher: `frage-<Nummer>` = 1, sonst nichts). Kein Cookie, keine Kennung.
+  Gezählt wird beim Panel nur „gezeigt“, „zu“ und die Nummer der Antwort (`POST /lp/frage/antwort` als Formularfelder).
+- Abschalter: Do Not Track, Global Privacy Control, `data-frage="aus"` am `<body>`; nur auf der Domain selbst (oder `www.`), nie in Vorschau oder Kopie.
+- `frage.css` wird von `frage.js` selbst geladen (liegt daneben). Klassen `bf`, `bf-frage`, `bf-knoepfe`, `bf-knopf`, `bf-folge`, `bf-satz`, `bf-weiter`, `bf-zu`,
+  am `<html>` `bf-offen`. Farben der Marke über `--bf-grund`, `--bf-text`, `--bf-linie`, `--bf-knopf`, `--bf-knopf-text`, `--bf-radius`.
+
+### Added — Wo steigen Besucher aus (`abschnitte.js`)
+- Einbau: `<script src="abschnitte.js" data-quelle="web:beispiel.at" defer></script>`. Merkt sich je Seitenaufruf, welche Abschnitte (`<section>`, nicht ineinander,
+  dazu Kopf und Fuß der Seite; höchstens 16) in der Mitte des Fensters waren und welcher der letzte war, und meldet das beim ersten Verlassen einmal
+  (`POST /lp/abschnitte` als Formularfelder, jedes höchstens 400 Zeichen). Name = `id`, sonst erste Überschrift, sonst `abschnitt-<Platz>`.
+- Ohne Cookie, ohne Web-Speicher, ohne Mausspur, ohne Aufzeichnung. Abschalter wie beim Besucherzähler (`data-statistik="aus"`).
+
+### Tests
+- `tests/frage.test.php` mit `tests/frage-lauf.mjs` (Attrappe der Seite in Node), `ci/browser-frage.js` (Chromium: Lage, Fokus, Tastatur, Meldungen, Fotos auf Wunsch).
+
+---
+
 ## [3.81.0] — 2026-11-27
 
 Start und Ende des eigenen Videos (Kopfbereich mit `video_datei`, Baustein `video` mit `anbieter: datei`). Der neue Startzustand gilt für **jede** Seite mit

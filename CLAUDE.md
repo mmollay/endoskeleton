@@ -54,6 +54,22 @@ Das Panel zählt nur, wenn der Schalter „Besucher zählen“ der Webseite an i
 nur wer den Zähler dort einsetzt, muss sie ergänzen). Ein Google Tag oder Cookie-Banner ersetzt der Zähler nicht; die Datenschutzerklärung der Webseite nennt ihn, sobald er live ist. Tests: `tests/statistik.test.php`,
 Browser: `ci/browser-statistik.js`.
 
+## Eine Frage an Besucher und „Wo steigen Besucher aus“ (frage.js + frage.css, abschnitte.js, seit 3.82.0)
+
+Zwei weitere kleine Skripte für Webseiten, beide anonym ans Panel und unabhängig von `statistik.js`. Einbau wie dort, je eine Zeile unmittelbar vor `</body>`:
+
+    <script src="frage.js" data-quelle="web:beispiel.at" defer></script>
+    <script src="abschnitte.js" data-quelle="web:beispiel.at" defer></script>
+
+`frage.js` holt die eine aktive Frage der Webseite beim Panel (`GET /lp/frage`, gepflegt unter „Meine Webseite → Frage an Besucher“) und zeigt sie als kleine Karte unten:
+frühestens nach 12 Sekunden oder 40 % Rollweg, nie im Formularfeld, nie über einem offenen Hinweis der Seite (`data-nicht-bei="<Selektor>"`, z. B. der Cookie-Hinweis).
+Nach dem Klick stehen der Satz und der Knopf dieser Antwort (Ziel nur `#anker` oder `/pfad`). `frage.css` liegt daneben und wird von `frage.js` selbst geladen; die Seite
+färbt die Karte über `--bf-grund`, `--bf-text`, `--bf-linie`, `--bf-knopf`, `--bf-knopf-text`, `--bf-radius`. Im Web-Speicher steht nur `frage-<Nummer>` = 1 (damit die
+Frage nicht wiederkommt) — die Datenschutzerklärung der Webseite nennt das. `abschnitte.js` meldet beim ersten Verlassen einmal, welche Abschnitte (`<section>`, Kopf, Fuß)
+in der Fenstermitte waren und welcher der letzte war; ohne Web-Speicher. Abschalter wie beim Zähler (Do Not Track, Global Privacy Control, `data-frage="aus"` bzw.
+`data-statistik="aus"` am `<body>`); gesendet wird nur auf der Domain selbst. Meldungen gehen als Formularfelder (jedes höchstens 400 Zeichen). Das Panel muss die drei
+Adressen kennen, bevor die Dateien ausgeliefert werden. Tests: `tests/frage.test.php` (+ `tests/frage-lauf.mjs`), Browser: `ci/browser-frage.js`.
+
 ## Preset hinzufügen (Checkliste)
 
 1. CSS-Datei in der richtigen Kategorie erstellen (z.B. colors/magenta.css)
