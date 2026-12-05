@@ -1,7 +1,7 @@
 /* SSI Endoskeleton — Jahreszeiten (jahreszeiten.js lädt diese Datei selbst, seit 3.83.0).
    Die Ebene liegt fest über der Seite, fängt keinen Klick (pointer-events: none) und verschiebt nichts. Der Schalter „Bewegung“ sitzt unten links.
    Die Seite stimmt alles über Variablen ab (am besten auf :root); ohne Variablen gelten die Vorgaben unten, hell wie dunkel (data-theme="dark").
-   Ebene:    --jz-ebene (z-index, 40), --jz-deckkraft (1), --jz-dichte (0 bis 2, 1), --jz-tempo (0,2 bis 3, 1), --jz-schnee-hoehe (8vh, 0 = kein liegender Schnee), --jz-schnee-deckkraft (0,8), --jz-ein (Einblenden, 1.2s)
+   Ebene:    --jz-ebene (z-index, 40), --jz-deckkraft (1), --jz-dichte (0 bis 2, 1), --jz-tempo (0,2 bis 3, 1), --jz-schnee-hoehe (8vh, am Handy 4vh, 0 = kein liegender Schnee), --jz-schnee-deckkraft (0,8), --jz-ein (Einblenden, 1.2s)
    Farben:   --jz-fruehling-1 / -2 (Blütenblätter) / -3 (Pollen), --jz-sommer-1 (Staub) / -2 (Glühwürmchen), --jz-herbst-1 / -2 / -3 (Blätter), --jz-winter-1 (Flocke),
              --jz-<zeit>-rand (feine Kontur, hält helle Teilchen auf hellem Grund sichtbar; im dunklen Thema aus; beim Winter das Glühen um die Flocken), --jz-schnee, --jz-schnee-schatten (liegender Schnee)
    Schalter: --jz-schalter-links (1rem), --jz-schalter-unten (1rem), --jz-schalter-ebene (800), --jz-schalter-grund, --jz-schalter-text, --jz-schalter-linie */
@@ -24,7 +24,7 @@
 .jz-ebene[data-jz="herbst"] { --jz-f1: var(--jz-herbst-1, #c2571a); --jz-f2: var(--jz-herbst-2, #d98c1f); --jz-f3: var(--jz-herbst-3, #8c4a22); --jz-rand: var(--jz-herbst-rand, rgba(70, 32, 10, 0.35)); --jz-rand-breite: 0.7; }
 [data-theme="dark"] .jz-ebene[data-jz="herbst"] { --jz-f1: var(--jz-herbst-1, #e0701f); --jz-f2: var(--jz-herbst-2, #f0a830); --jz-f3: var(--jz-herbst-3, #b8672f); --jz-rand: var(--jz-herbst-rand, transparent); --jz-rand-breite: 0; }
 /* Winter: weiche, gefüllte Flocken (Kern --jz-winter-1) mit einem Glühen in --jz-winter-rand: auf hellem Grund blaugrau, auf dunklem weiß. Dazu liegender Schnee: ein hügeliger Streifen
-   am unteren Rand, nur aus Farbverläufen gezeichnet (--jz-schnee-hoehe, 0 = aus). Er liegt halbdurchsichtig über der Seite (--jz-schnee-deckkraft), fängt keinen Klick und liegt unter dem Schalter,
+   am unteren Rand, nur aus Farbverläufen gezeichnet (--jz-schnee-hoehe, 0 = aus). Er liegt höchstens zur Hälfte deckend (--jz-schnee-deckkraft, 0,5) über der Seite und läuft nach oben weich aus (Maske), damit Text und Knöpfe darunter lesbar bleiben, fängt keinen Klick und liegt unter dem Schalter,
    dem Cookie-Hinweis und der Frage der Seite. */
 .jz-ebene[data-jz="winter"] {
   --jz-f1: var(--jz-winter-1, #f4f8ff); --jz-rand: var(--jz-winter-rand, rgba(62, 92, 135, 0.6));
@@ -37,7 +37,8 @@
   --jz-hang-filter: drop-shadow(0 -1px 3px rgba(255, 255, 255, 0.25));
 }
 .jz-ebene[data-jz="winter"]::after {
-  content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: var(--jz-schnee-hoehe, 8vh); pointer-events: none; opacity: var(--jz-schnee-deckkraft, 0.8); filter: var(--jz-hang-filter);
+  content: ""; position: absolute; right: 0; bottom: 0; left: 0; height: var(--jz-schnee-hoehe, 8vh); pointer-events: none; opacity: var(--jz-schnee-deckkraft, 0.5); filter: var(--jz-hang-filter);
+  -webkit-mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.35) 100%); mask-image: linear-gradient(to top, #000 0%, rgba(0, 0, 0, 0.35) 100%);
   background:
     radial-gradient(ellipse 26% 95% at 6% 100%, var(--jz-hang)), radial-gradient(ellipse 22% 70% at 24% 100%, var(--jz-hang)), radial-gradient(ellipse 28% 100% at 44% 100%, var(--jz-hang)),
     radial-gradient(ellipse 24% 75% at 64% 100%, var(--jz-hang)), radial-gradient(ellipse 27% 90% at 84% 100%, var(--jz-hang)), radial-gradient(ellipse 20% 65% at 100% 100%, var(--jz-hang));
@@ -54,5 +55,6 @@
 .jz-schalter:hover { filter: brightness(0.96); }
 .jz-schalter:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
 
+@media (max-width: 700px) { .jz-ebene[data-jz="winter"]::after { height: var(--jz-schnee-hoehe, 4vh); } }
 @media (prefers-reduced-motion: reduce) { .jz-ebene { transition: none; } }
 @media print { .jz-ebene, .jz-schalter { display: none; } }

@@ -28,7 +28,7 @@ nichts; bestehende Seiten und Landingpages bauen Byte für Byte wie mit 3.82.0. 
   die gemerkte Wahl des Besuchers geht immer vor. Die Datenschutzerklärung der Webseite nennt den Web-Speicher.
 - Klassen: `jz-ebene` (die feste Ebene; `jz-an` = sichtbar), `jz-leinwand`, `jz-schalter`, `jz-zustand`; Attribut `data-jz` an der Ebene (die Jahreszeit); am `:root` das Merkmal `--jz-geladen`.
 - Variablen zum Abstimmen (am besten auf `:root`; hell und dunkel über `data-theme="dark"`, helle Teilchen bekommen auf hellem Grund eine feine Kontur): `--jz-ebene` (z-index, 40),
-  `--jz-deckkraft`, `--jz-dichte` (0 bis 2), `--jz-tempo` (0,2 bis 3), `--jz-ein`, `--jz-schnee-hoehe` (8vh, `0px` = kein liegender Schnee), `--jz-schnee-deckkraft` (0,8), `--jz-schnee`, `--jz-schnee-schatten`, Farben `--jz-fruehling-1`, `--jz-fruehling-2`, `--jz-fruehling-3`,
+  `--jz-deckkraft`, `--jz-dichte` (0 bis 2), `--jz-tempo` (0,2 bis 3), `--jz-ein`, `--jz-schnee-hoehe` (8vh, am Handy 4vh, `0px` = kein liegender Schnee), `--jz-schnee-deckkraft` (höchstens 0,5; der Streifen läuft nach oben weich aus, damit Inhalt darunter lesbar bleibt), `--jz-schnee`, `--jz-schnee-schatten`, Farben `--jz-fruehling-1`, `--jz-fruehling-2`, `--jz-fruehling-3`,
   `--jz-sommer-1`, `--jz-sommer-2`, `--jz-herbst-1`, `--jz-herbst-2`, `--jz-herbst-3`, `--jz-winter-1`, Konturen `--jz-fruehling-rand`, `--jz-sommer-rand`, `--jz-herbst-rand`,
   `--jz-winter-rand`, Schalter `--jz-schalter-links`, `--jz-schalter-unten`, `--jz-schalter-ebene`, `--jz-schalter-grund`, `--jz-schalter-text`, `--jz-schalter-linie`. Nur intern (nicht abstimmen): `--jz-hang`, `--jz-hang-filter`, `--jz-f1`, `--jz-f2`, `--jz-f3`, `--jz-rand`, `--jz-rand-breite`.
 

@@ -141,6 +141,9 @@ return (static function (): array {
             T::contains($code, 'createRadialGradient', 'weicher Kern und Glühen aus radialen Verläufen');
             T::eq(preg_match_all('/radial-gradient\(ellipse/', $css), 6, 'sechs Hügel aus Verläufen');
             T::contains($css, 'height: var(--jz-schnee-hoehe, 8vh)', 'Höhe des liegenden Schnees einstellbar (0 = aus), Vorgabe 8 % der Höhe');
+            T::ok(preg_match('/--jz-schnee-deckkraft, (0?\.\d+)\)/', $css, $dk) === 1 && (float) $dk[1] <= 0.5, 'liegender Schnee: Deckkraft höchstens 0,5, damit Inhalt lesbar bleibt');
+            T::ok(preg_match('/max-width: 700px\)\s*\{[^}]*::after\s*\{[^}]*--jz-schnee-hoehe, (\d+)vh/', $css, $mh) === 1 && (int) $mh[1] <= 5, 'liegender Schnee am Handy: Höhe höchstens 5vh');
+            T::ok(preg_match('/data-jz="winter"\]::after\s*\{[^}]*mask-image: linear-gradient\(to top/s', $css) === 1, 'der liegende Schnee läuft nach oben weich aus (Maske)');
             T::ok(preg_match('/data-jz="winter"\]::after\s*\{[^}]*pointer-events: none/s', $css) === 1, 'der liegende Schnee fängt keine Klicks');
             T::ok(!preg_match('/url\(|data:|\.(png|jpe?g|webp|gif|svg)\b/i', $css . $code), 'Bilddatei in CSS oder Skript');
         },

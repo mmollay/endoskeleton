@@ -134,6 +134,8 @@ const gemalt = (page) => page.evaluate(() => {
     ok(fps <= 31.5 && fps >= 12, `${was}: ${fps.toFixed(1)} Bilder pro Sekunde (höchstens 30)`);
     ok(mass > 0 && mass <= grenze, `${was}: höchstens ${grenze} Teilchen, gezeichnet bis zu ${mass}`);
     messung += `${was}: ${fps.toFixed(1)} B/s, ${mass} Teilchen, Hauptfaden ${cpu.toFixed(1)} %; `;
+    const sch = await page.evaluate(() => { const x = getComputedStyle(document.querySelector('.jz-ebene'), '::after'); return { h: parseFloat(x.height), d: parseFloat(x.opacity), maske: /gradient/.test(x.maskImage || x.webkitMaskImage || '') }; });
+    ok(sch.d <= 0.5 && sch.maske && (breite > 700 || sch.h <= 0.05 * hoehe + 1), `${was}: liegender Schnee höchstens Deckkraft 0,5 (${sch.d}), weicher Auslauf nach oben, am Handy höchstens 5 % Höhe (${sch.h} px)`);
     await kontext.close();
   }
 
@@ -221,6 +223,7 @@ const gemalt = (page) => page.evaluate(() => {
     const schnee = () => page.evaluate(() => { const s = getComputedStyle(document.querySelector('.jz-ebene'), '::after'); return { h: parseFloat(s.height), klick: s.pointerEvents, deckkraft: s.opacity, bg: s.backgroundImage.split('radial-gradient').length - 1 }; });
     let sn = await schnee();
     ok(Math.abs(sn.h - 72) < 2 && sn.klick === 'none' && sn.bg === 6, `liegender Schnee: 8 % der Höhe (${sn.h} px), ohne Klicks, sechs Hügel (${JSON.stringify(sn)})`);
+    ok(parseFloat(sn.deckkraft) <= 0.5, `liegender Schnee: Deckkraft höchstens 0,5 (${sn.deckkraft}), Inhalt darunter bleibt lesbar`);
     await page.addStyleTag({ content: ':root { --jz-schnee-hoehe: 0px; }' });
     sn = await schnee();
     ok(sn.h === 0, `--jz-schnee-hoehe: 0px schaltet den liegenden Schnee ab (${sn.h})`);
