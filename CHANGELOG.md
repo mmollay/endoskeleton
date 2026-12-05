@@ -4,6 +4,38 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
+## [3.83.0] — 2026-12-05
+
+Ein neuer, kleiner Baustein für Webseiten (nicht für Landingpages): **Jahreszeiten**. Eine feste, durchsichtige Ebene zeigt je nach Datum leise bewegte Teilchen —
+Schneeflocken im Winter, fallende Blätter im Herbst, Blütenblätter im Frühling, Staub und Glühwürmchen im Sommer. Er ist **Vorgabe AUS**: ohne die Einbindungszeile ändert sich
+nichts; bestehende Seiten und Landingpages bauen Byte für Byte wie mit 3.82.0. `base.css`, `shared.js`, `statistik.js`, `frage.js` und alle Presets sind unverändert.
+
+### Added — Jahreszeiten (`jahreszeiten.js`, `jahreszeiten.css`)
+- Einbau: `<script src="jahreszeiten.js" defer></script>` unmittelbar vor `</body>`. `jahreszeiten.css` liegt daneben und wird vom Skript selbst geladen; die Ebene kommt erst, wenn der Stil
+  da ist — es gibt keinen Layout-Sprung. Kein Netzwerk, kein Cookie, keine Messung, kein Ton, keine Bibliothek, keine Bilddatei.
+- Jahreszeit nach dem Monat in Wien (meteorologisch): Frühling 1.3.–31.5., Sommer 1.6.–31.8., Herbst 1.9.–30.11., Winter 1.12.–28./29.2. Die Regel ist eine reine Funktion
+  (`window.EndoJahreszeit.fuer(datum)`) und mit allen Grenztagen geprüft.
+- Steuerung am `<body>`: `data-jahreszeit="auto"` (Vorgabe) | `fruehling` | `sommer` | `herbst` | `winter` | `aus` (`aus` schaltet alles ab, auch den Schalter). Zum Ansehen:
+  `?jahreszeit=winter` in der Adresse (geht vor dem Attribut, wird nicht gespeichert; Unsinn gilt als `auto`).
+- Frühling: Blütenblätter und Pollen; Sommer: Staubkörner und wenige Glühwürmchen (sehr sparsam); Herbst: drehende, schwingende Blätter in Braun, Orange, Ocker; Winter: Flocken in
+  drei Tiefen mit sanftem Schwanken und ein leiser Schimmer am unteren Rand (nur ein Farbverlauf).
+- Leise und sparsam: höchstens 90 Teilchen am Rechner, 40 am Handy (Seite ≤ 700 px); fester Zufall, dieselbe Seite sieht immer gleich aus; `requestAnimationFrame` mit höchstens 30 Bildern
+  pro Sekunde; Ruhe im verdeckten Tab; sanftes Ein- und Ausblenden; fängt keinen Klick und kein Scrollen (`pointer-events: none`, `aria-hidden="true"`).
+- Schalter „Bewegung“ (echter Knopf mit `aria-pressed`, Tastatur, sichtbarer Fokus, mindestens 44 px) unten links; die Wahl steht nur nach einem Klick im Web-Speicher
+  (`es.jahreszeit` = `an` | `aus`), ohne Speicher gilt sie bis zum Neuladen. Bei `prefers-reduced-motion: reduce` und „Daten sparen“ bleibt es still, bis der Besucher es einschaltet;
+  die gemerkte Wahl des Besuchers geht immer vor. Die Datenschutzerklärung der Webseite nennt den Web-Speicher.
+- Klassen: `jz-ebene` (die feste Ebene; `jz-an` = sichtbar), `jz-leinwand`, `jz-schalter`, `jz-zustand`; Attribut `data-jz` an der Ebene (die Jahreszeit); am `:root` das Merkmal `--jz-geladen`.
+- Variablen zum Abstimmen (am besten auf `:root`; hell und dunkel über `data-theme="dark"`, helle Teilchen bekommen auf hellem Grund eine feine Kontur): `--jz-ebene` (z-index, 40),
+  `--jz-deckkraft`, `--jz-dichte` (0 bis 2), `--jz-tempo` (0,2 bis 3), `--jz-ein`, `--jz-schimmer-hoehe`, `--jz-schimmer`, Farben `--jz-fruehling-1`, `--jz-fruehling-2`, `--jz-fruehling-3`,
+  `--jz-sommer-1`, `--jz-sommer-2`, `--jz-herbst-1`, `--jz-herbst-2`, `--jz-herbst-3`, `--jz-winter-1`, Konturen `--jz-fruehling-rand`, `--jz-sommer-rand`, `--jz-herbst-rand`,
+  `--jz-winter-rand`, Schalter `--jz-schalter-links`, `--jz-schalter-unten`, `--jz-schalter-ebene`, `--jz-schalter-grund`, `--jz-schalter-text`, `--jz-schalter-linie`. Nur intern (nicht abstimmen): `--jz-boden`, `--jz-f1`, `--jz-f2`, `--jz-f3`, `--jz-rand`, `--jz-rand-breite`.
+
+### Tests
+`tests/jahreszeiten.test.php` (+ `tests/jahreszeiten-lauf.mjs`, Datumsregel mit allen Grenztagen und Schaltjahr), Browser: `ci/browser-jahreszeiten.js` (vier Jahreszeiten, weniger Bewegung, Schalter,
+Abschalter, hell/dunkel, Takt, Obergrenzen, verdeckter Tab, kein Netzwerk, kein Cookie; mit `ES_JZ_FOTOS` auch Fotos).
+
+---
+
 ## [3.82.0] — 2026-12-01
 
 Zwei neue, kleine Skripte für Webseiten (nicht für Landingpages): eine Frage an Besucher und „Wo steigen Besucher aus“. Beide sind **Vorgabe AUS** — ohne die

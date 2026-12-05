@@ -70,6 +70,20 @@ in der Fenstermitte waren und welcher der letzte war; ohne Web-Speicher. Abschal
 `data-statistik="aus"` am `<body>`); gesendet wird nur auf der Domain selbst. Meldungen gehen als Formularfelder (jedes höchstens 400 Zeichen). Das Panel muss die drei
 Adressen kennen, bevor die Dateien ausgeliefert werden. Tests: `tests/frage.test.php` (+ `tests/frage-lauf.mjs`), Browser: `ci/browser-frage.js`.
 
+## Jahreszeiten (jahreszeiten.js + jahreszeiten.css, seit 3.83.0)
+
+Ein kleiner Baustein für Webseiten (nicht für Landingpages), Vorgabe AUS — eine Zeile unmittelbar vor `</body>`:
+
+    <script src="jahreszeiten.js" defer></script>
+
+Je nach Monat in Wien (meteorologisch) liegt eine feste, durchsichtige Ebene über der Seite: Frühling Blütenblätter und Pollen, Sommer Staub und Glühwürmchen, Herbst fallende Blätter, Winter
+Schneeflocken mit leisem Schimmer am unteren Rand. Gezeichnet wird auf einer Leinwand (höchstens 90 Teilchen am Rechner, 40 am Handy, höchstens 30 Bilder pro Sekunde, Ruhe im verdeckten Tab),
+ohne Bibliothek, Bilddatei, Netzwerk und Cookie. `jahreszeiten.css` liegt daneben und wird vom Skript selbst geladen. Steuerung am `<body>`: `data-jahreszeit="auto"` (Vorgabe) | `fruehling` |
+`sommer` | `herbst` | `winter` | `aus`; zum Ansehen `?jahreszeit=winter` in der Adresse. Ein Schalter „Bewegung“ (unten links, `--jz-schalter-links/-unten`) lässt Besucher ausschalten; die Wahl
+steht nur nach dem Klick im Web-Speicher (`es.jahreszeit`) — die Datenschutzerklärung der Webseite nennt das. Bei „weniger Bewegung“ und „Daten sparen“ bleibt es still. Farben, Dichte, Tempo über
+`--jz-…` (Liste im CHANGELOG und im Kopf von `jahreszeiten.css`), hell und dunkel über `data-theme="dark"`. Tests: `tests/jahreszeiten.test.php` (+ `tests/jahreszeiten-lauf.mjs`), Browser:
+`ci/browser-jahreszeiten.js`.
+
 ## Preset hinzufügen (Checkliste)
 
 1. CSS-Datei in der richtigen Kategorie erstellen (z.B. colors/magenta.css)
