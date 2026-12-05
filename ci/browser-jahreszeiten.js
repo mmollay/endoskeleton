@@ -8,7 +8,7 @@
  *
  * Aufruf (kein npm install im Endoskeleton — Playwright kommt von außen):
  *   ES_PLAYWRIGHT=/home/pawbot/projects/panel/node_modules/playwright node ci/browser-jahreszeiten.js
- * Für Fotos auf einer eigenen Seite (alles freiwillig): ES_JZ_FOTOS=<Zielordner> ES_JZ_SEITE=<Ordner mit index.html, heller Grund> ES_JZ_SEITE_DUNKEL=<Ordner mit index.html, dunkler Grund>
+ * Für Fotos auf einer eigenen Seite (alles freiwillig; ES_JZ_ZEITEN=winter nur für diese Jahreszeit): ES_JZ_FOTOS=<Zielordner> ES_JZ_SEITE=<Ordner mit index.html, heller Grund> ES_JZ_SEITE_DUNKEL=<Ordner mit index.html, dunkler Grund>
  *   → je Jahreszeit, hell und dunkel, 1440 und 390 Pixel breit: <zeit>-<hell|dunkel>-<breite>.png. Die Seite bekommt data-theme="dark", wenn sie dunkel ist.
  */
 'use strict';
@@ -27,13 +27,13 @@ const problem = [];
 let pruefungen = 0;
 const ok = (bedingung, was) => { pruefungen++; if (!bedingung) { problem.push(was); } };
 
-// Spion in jeder Seite: zählt Bilder (clearRect), Teilchen je Bild (arc, ellipse) und Zugriffe auf Cookies.
+// Spion in jeder Seite: zählt Bilder (clearRect), Teilchen je Bild (arc, ellipse, drawImage) und Zugriffe auf Cookies.
 const SPION = `(() => {
   const s = window.__jz = { bilder: 0, teilchen: 0, hoechst: 0, cookie: 0 };
   const c = CanvasRenderingContext2D.prototype;
   const klar = c.clearRect;
   c.clearRect = function (...a) { s.bilder++; s.hoechst = Math.max(s.hoechst, s.teilchen); s.teilchen = 0; return klar.apply(this, a); };
-  for (const m of ['arc', 'ellipse']) { const alt = c[m]; c[m] = function (...a) { s.teilchen++; return alt.apply(this, a); }; }
+  for (const m of ['arc', 'ellipse', 'drawImage']) { const alt = c[m]; c[m] = function (...a) { s.teilchen++; return alt.apply(this, a); }; }
   const k = Object.getOwnPropertyDescriptor(Document.prototype, 'cookie');
   Object.defineProperty(Document.prototype, 'cookie', { configurable: true, get() { s.cookie++; return k.get.call(this); }, set(v) { s.cookie++; k.set.call(this, v); } });
 })();`;
@@ -211,12 +211,19 @@ const gemalt = (page) => page.evaluate(() => {
   {
     const { page, kontext } = await laden(browser, { suche: '?jahreszeit=winter' });
     await an(page);
-    const stil = () => page.evaluate(() => { const s = getComputedStyle(document.querySelector('.jz-ebene')), k = getComputedStyle(document.querySelector('.jz-schalter')); return { breite: s.getPropertyValue('--jz-rand-breite').trim(), boden: s.getPropertyValue('--jz-boden').trim(), schalterGrund: k.backgroundColor, schalterText: k.color }; });
+    const stil = () => page.evaluate(() => { const s = getComputedStyle(document.querySelector('.jz-ebene')), k = getComputedStyle(document.querySelector('.jz-schalter')); return { glow: s.getPropertyValue('--jz-rand').trim(), hang: s.getPropertyValue('--jz-hang').trim(), kern: s.getPropertyValue('--jz-f1').trim(), schalterGrund: k.backgroundColor, schalterText: k.color }; });
     const hell = await stil();
     await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
     const dunkel = await stil();
-    ok(hell.breite === '1' && dunkel.breite === '0', `Flocken: hell mit Kontur, dunkel ohne (${hell.breite} / ${dunkel.breite})`);
-    ok(hell.boden !== dunkel.boden && hell.schalterGrund !== dunkel.schalterGrund && hell.schalterText !== dunkel.schalterText, 'Schimmer und Schalter haben je eine helle und eine dunkle Fassung');
+    ok(hell.glow !== dunkel.glow && hell.kern !== dunkel.kern, `Flocken: je ein Glühen für hell und dunkel (${hell.glow} / ${dunkel.glow})`);
+    ok(hell.hang !== dunkel.hang && hell.schalterGrund !== dunkel.schalterGrund && hell.schalterText !== dunkel.schalterText, 'Schimmer und Schalter haben je eine helle und eine dunkle Fassung');
+    // Liegender Schnee: etwa 8 % der Höhe, fängt keine Klicks, einstellbar und abschaltbar.
+    const schnee = () => page.evaluate(() => { const s = getComputedStyle(document.querySelector('.jz-ebene'), '::after'); return { h: parseFloat(s.height), klick: s.pointerEvents, deckkraft: s.opacity, bg: s.backgroundImage.split('radial-gradient').length - 1 }; });
+    let sn = await schnee();
+    ok(Math.abs(sn.h - 72) < 2 && sn.klick === 'none' && sn.bg === 6, `liegender Schnee: 8 % der Höhe (${sn.h} px), ohne Klicks, sechs Hügel (${JSON.stringify(sn)})`);
+    await page.addStyleTag({ content: ':root { --jz-schnee-hoehe: 0px; }' });
+    sn = await schnee();
+    ok(sn.h === 0, `--jz-schnee-hoehe: 0px schaltet den liegenden Schnee ab (${sn.h})`);
     // Eine Seite darf Farben und Dichte über Variablen abstimmen (hier: Dichte 0 = keine Teilchen).
     await page.addStyleTag({ content: ':root { --jz-dichte: 0; --jz-winter-1: #ff0000; }' });
     await page.waitForTimeout(100);
@@ -228,7 +235,7 @@ const gemalt = (page) => page.evaluate(() => {
   // 9. Fotos (nur mit ES_JZ_FOTOS): je Jahreszeit, hell und dunkel, 1440 und 390 Pixel breit.
   if (FOTOS !== '') {
     fs.mkdirSync(FOTOS, { recursive: true });
-    for (const zeit of ZEITEN) {
+    for (const zeit of (process.env.ES_JZ_ZEITEN ? process.env.ES_JZ_ZEITEN.split(',') : ZEITEN)) {
       for (const ton of ['hell', 'dunkel']) {
         for (const [breite, hoehe] of [[1440, 900], [390, 844]]) {
           const { page, kontext } = await laden(browser, { suche: `?jahreszeit=${zeit}`, breite, hoehe, ordner: SEITEN[ton] || undefined, thema: ton === 'dunkel' ? 'dark' : undefined });

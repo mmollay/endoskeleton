@@ -17,8 +17,10 @@ nichts; bestehende Seiten und Landingpages bauen Byte für Byte wie mit 3.82.0. 
   (`window.EndoJahreszeit.fuer(datum)`) und mit allen Grenztagen geprüft.
 - Steuerung am `<body>`: `data-jahreszeit="auto"` (Vorgabe) | `fruehling` | `sommer` | `herbst` | `winter` | `aus` (`aus` schaltet alles ab, auch den Schalter). Zum Ansehen:
   `?jahreszeit=winter` in der Adresse (geht vor dem Attribut, wird nicht gespeichert; Unsinn gilt als `auto`).
-- Frühling: Blütenblätter und Pollen; Sommer: Staubkörner und wenige Glühwürmchen (sehr sparsam); Herbst: drehende, schwingende Blätter in Braun, Orange, Ocker; Winter: Flocken in
-  drei Tiefen mit sanftem Schwanken und ein leiser Schimmer am unteren Rand (nur ein Farbverlauf).
+- Frühling: Blütenblätter und Pollen; Sommer: Staubkörner und wenige Glühwürmchen (sehr sparsam); Herbst: drehende, schwingende Blätter in Braun, Orange, Ocker; Winter: weiche, gefüllte Flocken in drei
+  Tiefen (fern klein, blass und langsam, nah größer, weicher und schneller; sanftes Schwanken; jede Tiefe einmal aus radialen Verläufen gemalt und dann gestempelt) mit einem Glühen, das auf hellem Grund
+  blaugrau und auf dunklem weiß ist, und liegender Schnee: ein hügeliger Streifen am unteren Rand (8 % der Höhe, nur sechs Farbverläufe mit zarter blauer Schattierung, keine Bilddatei), halbdurchsichtig,
+  ohne Klicks und unter dem Schalter, dem Cookie-Hinweis und der Frage der Seite.
 - Leise und sparsam: höchstens 90 Teilchen am Rechner, 40 am Handy (Seite ≤ 700 px); fester Zufall, dieselbe Seite sieht immer gleich aus; `requestAnimationFrame` mit höchstens 30 Bildern
   pro Sekunde; Ruhe im verdeckten Tab; sanftes Ein- und Ausblenden; fängt keinen Klick und kein Scrollen (`pointer-events: none`, `aria-hidden="true"`).
 - Schalter „Bewegung“ (echter Knopf mit `aria-pressed`, Tastatur, sichtbarer Fokus, mindestens 44 px) unten links; die Wahl steht nur nach einem Klick im Web-Speicher
@@ -26,9 +28,9 @@ nichts; bestehende Seiten und Landingpages bauen Byte für Byte wie mit 3.82.0. 
   die gemerkte Wahl des Besuchers geht immer vor. Die Datenschutzerklärung der Webseite nennt den Web-Speicher.
 - Klassen: `jz-ebene` (die feste Ebene; `jz-an` = sichtbar), `jz-leinwand`, `jz-schalter`, `jz-zustand`; Attribut `data-jz` an der Ebene (die Jahreszeit); am `:root` das Merkmal `--jz-geladen`.
 - Variablen zum Abstimmen (am besten auf `:root`; hell und dunkel über `data-theme="dark"`, helle Teilchen bekommen auf hellem Grund eine feine Kontur): `--jz-ebene` (z-index, 40),
-  `--jz-deckkraft`, `--jz-dichte` (0 bis 2), `--jz-tempo` (0,2 bis 3), `--jz-ein`, `--jz-schimmer-hoehe`, `--jz-schimmer`, Farben `--jz-fruehling-1`, `--jz-fruehling-2`, `--jz-fruehling-3`,
+  `--jz-deckkraft`, `--jz-dichte` (0 bis 2), `--jz-tempo` (0,2 bis 3), `--jz-ein`, `--jz-schnee-hoehe` (8vh, `0px` = kein liegender Schnee), `--jz-schnee-deckkraft` (0,8), `--jz-schnee`, `--jz-schnee-schatten`, Farben `--jz-fruehling-1`, `--jz-fruehling-2`, `--jz-fruehling-3`,
   `--jz-sommer-1`, `--jz-sommer-2`, `--jz-herbst-1`, `--jz-herbst-2`, `--jz-herbst-3`, `--jz-winter-1`, Konturen `--jz-fruehling-rand`, `--jz-sommer-rand`, `--jz-herbst-rand`,
-  `--jz-winter-rand`, Schalter `--jz-schalter-links`, `--jz-schalter-unten`, `--jz-schalter-ebene`, `--jz-schalter-grund`, `--jz-schalter-text`, `--jz-schalter-linie`. Nur intern (nicht abstimmen): `--jz-boden`, `--jz-f1`, `--jz-f2`, `--jz-f3`, `--jz-rand`, `--jz-rand-breite`.
+  `--jz-winter-rand`, Schalter `--jz-schalter-links`, `--jz-schalter-unten`, `--jz-schalter-ebene`, `--jz-schalter-grund`, `--jz-schalter-text`, `--jz-schalter-linie`. Nur intern (nicht abstimmen): `--jz-hang`, `--jz-hang-filter`, `--jz-f1`, `--jz-f2`, `--jz-f3`, `--jz-rand`, `--jz-rand-breite`.
 
 ### Tests
 `tests/jahreszeiten.test.php` (+ `tests/jahreszeiten-lauf.mjs`, Datumsregel mit allen Grenztagen und Schaltjahr), Browser: `ci/browser-jahreszeiten.js` (vier Jahreszeiten, weniger Bewegung, Schalter,

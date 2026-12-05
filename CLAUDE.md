@@ -77,7 +77,7 @@ Ein kleiner Baustein für Webseiten (nicht für Landingpages), Vorgabe AUS — e
     <script src="jahreszeiten.js" defer></script>
 
 Je nach Monat in Wien (meteorologisch) liegt eine feste, durchsichtige Ebene über der Seite: Frühling Blütenblätter und Pollen, Sommer Staub und Glühwürmchen, Herbst fallende Blätter, Winter
-Schneeflocken mit leisem Schimmer am unteren Rand. Gezeichnet wird auf einer Leinwand (höchstens 90 Teilchen am Rechner, 40 am Handy, höchstens 30 Bilder pro Sekunde, Ruhe im verdeckten Tab),
+weiche Schneeflocken und liegender Schnee am unteren Rand (`--jz-schnee-hoehe`, `0px` = aus). Gezeichnet wird auf einer Leinwand (höchstens 90 Teilchen am Rechner, 40 am Handy, höchstens 30 Bilder pro Sekunde, Ruhe im verdeckten Tab),
 ohne Bibliothek, Bilddatei, Netzwerk und Cookie. `jahreszeiten.css` liegt daneben und wird vom Skript selbst geladen. Steuerung am `<body>`: `data-jahreszeit="auto"` (Vorgabe) | `fruehling` |
 `sommer` | `herbst` | `winter` | `aus`; zum Ansehen `?jahreszeit=winter` in der Adresse. Ein Schalter „Bewegung“ (unten links, `--jz-schalter-links/-unten`) lässt Besucher ausschalten; die Wahl
 steht nur nach dem Klick im Web-Speicher (`es.jahreszeit`) — die Datenschutzerklärung der Webseite nennt das. Bei „weniger Bewegung“ und „Daten sparen“ bleibt es still. Farben, Dichte, Tempo über

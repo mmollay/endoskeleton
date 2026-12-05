@@ -127,18 +127,22 @@ return (static function (): array {
                 T::contains($css, '[data-theme="dark"] .jz-ebene[data-jz="' . $z . '"] {', "$z: Farben für dunklen Grund");
                 T::contains($css, "var(--jz-$z-rand,", "$z: Kontur über --jz-$z-rand abstimmbar");
             }
-            T::ok(preg_match('/data-jz="winter"\]\s*\{[^}]*--jz-rand-breite: 1;/', $css) === 1, 'Winter hell: Flocken mit feiner Kontur (weiß auf hellem Grund wäre unsichtbar)');
-            T::ok(preg_match('/data-theme="dark"\] \.jz-ebene\[data-jz="winter"\]\s*\{[^}]*--jz-rand-breite: 0/', $css) === 1, 'Winter dunkel: ohne Kontur');
-            foreach (['--jz-ebene', '--jz-deckkraft', '--jz-dichte', '--jz-tempo', '--jz-schimmer', '--jz-winter-1', '--jz-fruehling-1', '--jz-sommer-1', '--jz-herbst-1'] as $v) {
+            T::ok(preg_match('/data-jz="winter"\]\s*\{[^}]*--jz-winter-rand, rgba\(62, 92, 135/', $css) === 1, 'Winter hell: Flocken mit blaugrauem Glühen (weiß auf hellem Grund wäre unsichtbar)');
+            T::ok(preg_match('/data-theme="dark"\] \.jz-ebene\[data-jz="winter"\]\s*\{[^}]*--jz-winter-rand, rgba\(255, 255, 255/', $css) === 1, 'Winter dunkel: weißes Glühen');
+            foreach (['--jz-ebene', '--jz-deckkraft', '--jz-dichte', '--jz-tempo', '--jz-schnee', '--jz-schnee-hoehe', '--jz-schnee-deckkraft', '--jz-winter-1', '--jz-fruehling-1', '--jz-sommer-1', '--jz-herbst-1'] as $v) {
                 T::contains($css, $v, "Variable $v");
             }
             T::contains($css, '--jz-geladen: 1', 'Merkmal „Stil ist geladen“ (das Skript baut die Ebene erst dann)');
             T::ok(!preg_match('/!important/', $css), '!important in jahreszeiten.css');
             T::ok(!preg_match('/\b(img|a|p|body|html|h[1-6])\s*\{/', $css), 'der Stil trifft nur eigene jz-Klassen, nie ein Element der Seite');
         },
-        'der Winter hat liegenden Schnee als reine Zeichnung (Verlauf, keine Bilddatei)' => static function () use ($css, $code): void {
-            T::contains($css, 'linear-gradient(to top, var(--jz-boden), transparent)', 'Verlauf am unteren Rand');
-            T::ok(!preg_match('/url\(|\.(png|jpe?g|webp|gif|svg)\b/i', $css . $code), 'Bilddatei in CSS oder Skript');
+        'der Winter hat weiche, gefüllte Flocken (gestempelt, kein Ring) und liegenden Schnee als reine Zeichnung (Hügel aus Verläufen, keine Bilddatei)' => static function () use ($css, $code): void {
+            T::contains($code, 'ctx.drawImage(k.bild, x - k.r, y - k.r, 2 * k.r, 2 * k.r)', 'Flocken werden als weiche Bilder aus Verläufen gestempelt');
+            T::contains($code, 'createRadialGradient', 'weicher Kern und Glühen aus radialen Verläufen');
+            T::eq(preg_match_all('/radial-gradient\(ellipse/', $css), 6, 'sechs Hügel aus Verläufen');
+            T::contains($css, 'height: var(--jz-schnee-hoehe, 8vh)', 'Höhe des liegenden Schnees einstellbar (0 = aus), Vorgabe 8 % der Höhe');
+            T::ok(preg_match('/data-jz="winter"\]::after\s*\{[^}]*pointer-events: none/s', $css) === 1, 'der liegende Schnee fängt keine Klicks');
+            T::ok(!preg_match('/url\(|data:|\.(png|jpe?g|webp|gif|svg)\b/i', $css . $code), 'Bilddatei in CSS oder Skript');
         },
         'Skript baut die Ebene erst, wenn jahreszeiten.css da ist, und lädt sie von neben dem Skript (mit demselben ?v=)' => static function () use ($code): void {
             T::contains($code, "replace(/jahreszeiten\\.js(\\?[^#]*)?$/, 'jahreszeiten.css\$1')", 'jahreszeiten.css kommt von dort, wo jahreszeiten.js liegt');
