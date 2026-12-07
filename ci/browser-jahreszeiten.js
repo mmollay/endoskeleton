@@ -3,7 +3,7 @@
  * Browsertest von jahreszeiten.js + jahreszeiten.css (Jahreszeiten für Webseiten, seit 3.83.0) in echtem Chromium.
  * Die Seite kommt über eine Scheinadresse (https://beispiel.test/) von einer Attrappe, die die zwei Dateien aus dem Kit ausliefert; jede andere Adresse wird abgebrochen und gezählt.
  * Geprüft wird, was nur ein echter Browser zeigt: alle vier Jahreszeiten per ?jahreszeit=, die Ebene zeichnet wirklich, ist für Klicks und Scrollen durchsichtig und verschiebt nichts,
- * bei „weniger Bewegung“ bleibt es still, der Schalter (Maus und Tastatur) schaltet und merkt sich die Wahl, die Abschalter, hell und dunkel, höchstens 30 Bilder pro Sekunde,
+ * bei „weniger Bewegung“ bleibt es still (auch beim Wechsel zur Laufzeit), kein Schalter, eine alte Wahl im Web-Speicher gilt nicht mehr, die Abschalter, hell und dunkel, höchstens 30 Bilder pro Sekunde,
  * Obergrenze der Teilchen am Rechner und am Handy, Ruhe im verdeckten Tab, kein Netzwerk, kein Cookie, keine Konsolenfehler. Die Datumsregel prüft tests/jahreszeiten.test.php.
  *
  * Aufruf (kein npm install im Endoskeleton — Playwright kommt von außen):
@@ -74,7 +74,7 @@ async function laden(browser, o = {}) {
     return r.fulfill({ status: 404, body: '' });
   });
   const page = await kontext.newPage();
-  page.on('console', (m) => { if (['error', 'warning'].includes(m.type())) { stand.fehler.push(m.text()); } });
+  page.on('console', (m) => { if (['error', 'warning'].includes(m.type()) && !/willReadFrequently/.test(m.text())) { stand.fehler.push(m.text()); } });   // der Hinweis kommt vom Auslesen in gemalt(), nicht vom Skript
   page.on('pageerror', (e) => stand.fehler.push(String(e)));
   await page.goto('https://beispiel.test/' + (o.suche || ''));
   return { page, kontext, stand };
@@ -93,13 +93,13 @@ const gemalt = (page) => page.evaluate(() => {
   const browser = await pw.chromium.launch({ args: ['--autoplay-policy=no-user-gesture-required'] });
   let messung = '';
 
-  // 1. Alle vier Jahreszeiten per Adresse: die Ebene erscheint, zeichnet, ist durchsichtig für Klicks und Scrollen, der Schalter steht da; keine Konsolenfehler, nichts nach außen, kein Cookie.
+  // 1. Alle vier Jahreszeiten per Adresse: die Ebene erscheint, zeichnet, ist durchsichtig für Klicks und Scrollen, kein Schalter (seit 3.84.0); keine Konsolenfehler, nichts nach außen, kein Cookie.
   for (const zeit of ZEITEN) {
     const { page, kontext, stand } = await laden(browser, { suche: `?jahreszeit=${zeit}` });
     ok(await an(page), `${zeit}: die Ebene blendet ein`);
     await page.waitForTimeout(1500);
-    const e = await page.evaluate(() => { const z = document.querySelector('.jz-ebene'), s = getComputedStyle(z), l = getComputedStyle(document.querySelector('.jz-leinwand')); return { zeit: z.dataset.jz, aria: z.getAttribute('aria-hidden'), pos: s.position, klick: s.pointerEvents, klickL: l.pointerEvents, ebenen: document.querySelectorAll('.jz-ebene').length, schalter: document.querySelectorAll('.jz-schalter').length }; });
-    ok(e.zeit === zeit && e.aria === 'true' && e.pos === 'fixed' && e.klick === 'none' && e.klickL === 'none' && e.ebenen === 1 && e.schalter === 1, `${zeit}: Ebene fest, aria-hidden, ohne Klicks (${JSON.stringify(e)})`);
+    const e = await page.evaluate(() => { const z = document.querySelector('.jz-ebene'), s = getComputedStyle(z), l = getComputedStyle(document.querySelector('.jz-leinwand')); return { zeit: z.dataset.jz, aria: z.getAttribute('aria-hidden'), pos: s.position, klick: s.pointerEvents, klickL: l.pointerEvents, ebenen: document.querySelectorAll('.jz-ebene').length, schalter: document.querySelectorAll('.jz-schalter, .jz-ebene ~ button').length }; });
+    ok(e.zeit === zeit && e.aria === 'true' && e.pos === 'fixed' && e.klick === 'none' && e.klickL === 'none' && e.ebenen === 1 && e.schalter === 0, `${zeit}: Ebene fest, aria-hidden, ohne Klicks, kein Schalter (${JSON.stringify(e)})`);
     const n = await gemalt(page);
     ok(n > 40, `${zeit}: es wird gezeichnet (${n} Bildpunkte)`);
     // Klick auf den Knopf und Link unter der Ebene, Scrollen mit dem Rad
@@ -152,48 +152,40 @@ const gemalt = (page) => page.evaluate(() => {
     await kontext.close();
   }
 
-  // 5. „Weniger Bewegung“: still. Der Schalter lädt zum Einschalten ein (Maus), die Wahl bleibt nach dem Neuladen, mit der Tastatur wieder aus.
+  // 5. „Weniger Bewegung“: still, auch mit einer alten Wahl „an“ im Web-Speicher (bis 3.83.0); wechselt die Systemeinstellung zur Laufzeit, folgt die Ebene.
   {
-    const { page, kontext, stand } = await laden(browser, { suche: '?jahreszeit=winter', still: true });
-    await page.waitForSelector('.jz-schalter', { timeout: 4000 }); await page.waitForTimeout(1500);
-    ok(await page.locator('.jz-ebene.jz-an').count() === 0 && await bilder(page) === 0 && await gemalt(page) === 0, 'weniger Bewegung: nichts wird gezeichnet');
-    ok(await page.getAttribute('.jz-schalter', 'aria-pressed') === 'false', 'weniger Bewegung: der Schalter steht auf „aus“ (aria-pressed=false)');
-    ok(await page.evaluate(() => localStorage.getItem('es.jahreszeit')) === null, 'ohne Klick wird nichts gespeichert');
-    await page.click('.jz-schalter');
-    ok(await an(page) && await page.getAttribute('.jz-schalter', 'aria-pressed') === 'true', 'ein Klick schaltet auch bei weniger Bewegung ein');
-    ok(await page.evaluate(() => localStorage.getItem('es.jahreszeit')) === 'an', 'die Wahl „an“ steht im Web-Speicher');
-    await page.reload(); await page.waitForSelector('.jz-schalter');
-    ok(await an(page), 'nach dem Neuladen gilt die gemerkte Wahl vor „weniger Bewegung“');
-    await page.focus('.jz-schalter'); await page.keyboard.press('Space');
-    await page.waitForFunction(() => !document.querySelector('.jz-ebene').classList.contains('jz-an'));
-    ok(await page.getAttribute('.jz-schalter', 'aria-pressed') === 'false' && await page.evaluate(() => localStorage.getItem('es.jahreszeit')) === 'aus', 'Leertaste schaltet aus und merkt es');
-    await page.keyboard.press('Enter');
-    ok(await an(page) && await page.getAttribute('.jz-schalter', 'aria-pressed') === 'true', 'Enter schaltet wieder ein');
-    const fokus = await page.evaluate(() => { const s = getComputedStyle(document.querySelector('.jz-schalter')); return { w: s.outlineWidth, st: s.outlineStyle, h: document.querySelector('.jz-schalter').getBoundingClientRect().height }; });
-    ok(fokus.st === 'solid' && fokus.w === '2px' && fokus.h >= 44, `sichtbarer Fokus und mindestens 44 px hoch (${JSON.stringify(fokus)})`);
+    const alt = `try { localStorage.setItem('es.jahreszeit', 'an'); } catch (e) {}`;
+    const { page, kontext, stand } = await laden(browser, { suche: '?jahreszeit=winter', still: true, init: [alt] });
+    await page.waitForSelector('.jz-ebene', { state: 'attached', timeout: 4000 }); await page.waitForTimeout(1500);
+    ok(await page.locator('.jz-ebene.jz-an').count() === 0 && await bilder(page) === 0 && await gemalt(page) === 0, 'weniger Bewegung: nichts wird gezeichnet, auch mit alter Wahl „an“');
+    ok(await page.locator('.jz-schalter, button:not(#knopf)').count() === 0, 'weniger Bewegung: kein Schalter');
+    await page.emulateMedia({ reducedMotion: 'no-preference' });
+    ok(await an(page), 'Systemeinstellung wechselt auf „Bewegung erlaubt“: die Ebene blendet ein');
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+    ok(await page.waitForFunction(() => !document.querySelector('.jz-ebene').classList.contains('jz-an'), null, { timeout: 4000 }).then(() => true, () => false), 'zurück auf „weniger Bewegung“: die Ebene blendet aus');
+    await page.waitForTimeout(1700);
+    const b0 = await bilder(page); await page.waitForTimeout(400);
+    ok(await bilder(page) === b0 && await gemalt(page) === 0, 'danach ruht die Ebene und die Leinwand ist leer');
     ok(stand.fehler.length === 0, `weniger Bewegung: keine Konsolenfehler (${stand.fehler.join(' | ')})`);
     await kontext.close();
   }
 
-  // 6. Ohne Bewegungswunsch: ausschalten per Klick, nach dem Neuladen bleibt es aus; bei gesperrtem Web-Speicher gilt es bis zum Neuladen, ohne Fehler.
+  // 6. Eine alte Wahl „aus“ im Web-Speicher (bis 3.83.0) gilt nicht mehr: die Ebene erscheint, nichts wird geschrieben; gesperrter Web-Speicher stört nicht.
   {
-    const { page, kontext } = await laden(browser, { suche: '?jahreszeit=sommer' });
-    await an(page); await page.click('.jz-schalter');
-    await page.waitForFunction(() => !document.querySelector('.jz-ebene').classList.contains('jz-an'));
-    await page.waitForTimeout(1700);
-    const b0 = await bilder(page); await page.waitForTimeout(400);
-    ok(await bilder(page) === b0 && await gemalt(page) === 0, 'nach „aus“ ruht die Ebene und die Leinwand ist leer');
-    await page.reload(); await page.waitForSelector('.jz-schalter'); await page.waitForTimeout(1200);
-    ok(await page.locator('.jz-ebene.jz-an').count() === 0, 'nach dem Neuladen bleibt es aus (gemerkte Wahl)');
+    const alt = `try { if (!sessionStorage.getItem('jz-test')) { sessionStorage.setItem('jz-test', '1'); localStorage.setItem('es.jahreszeit', 'aus'); } } catch (e) {}`;
+    const { page, kontext } = await laden(browser, { suche: '?jahreszeit=sommer', init: [alt] });
+    ok(await an(page), 'alte Wahl „aus“ im Web-Speicher: die Ebene erscheint trotzdem');
+    ok(await page.evaluate(() => localStorage.length === 1 && localStorage.getItem('es.jahreszeit') === 'aus'), 'das Skript schreibt nichts in den Web-Speicher');
+    await page.reload();
+    ok(await an(page), 'nach dem Neuladen erscheint die Ebene wieder');
     await kontext.close();
     const sperre = `Object.defineProperty(window, 'localStorage', { configurable: true, get() { throw new DOMException('gesperrt', 'SecurityError'); } });`;
     const z = await laden(browser, { suche: '?jahreszeit=sommer', init: [sperre] });
-    await an(z.page); await z.page.click('.jz-schalter'); await z.page.waitForFunction(() => !document.querySelector('.jz-ebene').classList.contains('jz-an'));
-    ok(z.stand.fehler.length === 0 && await z.page.getAttribute('.jz-schalter', 'aria-pressed') === 'false', `ohne Web-Speicher: Schalter geht, kein Fehler (${z.stand.fehler.join(' | ')})`);
+    ok(await an(z.page) && z.stand.fehler.length === 0, `ohne Web-Speicher: die Ebene erscheint, kein Fehler (${z.stand.fehler.join(' | ')})`);
     await z.kontext.close();
   }
 
-  // 7. Abschalter und Steuerung: data-jahreszeit am body, die Adresse geht vor, Unsinn = auto, „aus“ = nichts, auch kein Schalter.
+  // 7. Abschalter und Steuerung: data-jahreszeit am body, die Adresse geht vor, Unsinn = auto, „aus“ = nichts; nie ein Schalter.
   {
     for (const [was, o, erwartet] of [
       ['data-jahreszeit="aus"', { body: ' data-jahreszeit="aus"' }, null], ['?jahreszeit=aus', { suche: '?jahreszeit=aus' }, null], ['data-jahreszeit="herbst"', { body: ' data-jahreszeit="herbst"' }, 'herbst'],
@@ -203,22 +195,22 @@ const gemalt = (page) => page.evaluate(() => {
       await page.waitForTimeout(1500);
       const ist = await page.evaluate(() => { const z = document.querySelector('.jz-ebene'); return { zeit: z ? z.dataset.jz : null, schalter: document.querySelectorAll('.jz-schalter').length, heute: window.EndoJahreszeit.fuer(new Date()) }; });
       const soll = erwartet === 'auto' ? ist.heute : erwartet;
-      ok(ist.zeit === soll && ist.schalter === (soll === null ? 0 : 1), `${was}: ${soll === null ? 'nichts, auch kein Schalter' : soll} (ist ${JSON.stringify(ist)})`);
+      ok(ist.zeit === soll && ist.schalter === 0, `${was}: ${soll === null ? 'nichts' : soll}, kein Schalter (ist ${JSON.stringify(ist)})`);
       ok(stand.fehler.length === 0, `${was}: keine Konsolenfehler`);
       await kontext.close();
     }
   }
 
-  // 8. Hell und dunkel: im dunklen Thema (data-theme) keine Kontur um die Flocken, im hellen eine feine; der Schalter ist in beiden lesbar.
+  // 8. Hell und dunkel: im dunklen Thema (data-theme) keine Kontur um die Flocken, im hellen eine feine.
   {
     const { page, kontext } = await laden(browser, { suche: '?jahreszeit=winter' });
     await an(page);
-    const stil = () => page.evaluate(() => { const s = getComputedStyle(document.querySelector('.jz-ebene')), k = getComputedStyle(document.querySelector('.jz-schalter')); return { glow: s.getPropertyValue('--jz-rand').trim(), hang: s.getPropertyValue('--jz-hang').trim(), kern: s.getPropertyValue('--jz-f1').trim(), schalterGrund: k.backgroundColor, schalterText: k.color }; });
+    const stil = () => page.evaluate(() => { const s = getComputedStyle(document.querySelector('.jz-ebene')); return { glow: s.getPropertyValue('--jz-rand').trim(), hang: s.getPropertyValue('--jz-hang').trim(), kern: s.getPropertyValue('--jz-f1').trim() }; });
     const hell = await stil();
     await page.evaluate(() => { document.documentElement.dataset.theme = 'dark'; });
     const dunkel = await stil();
     ok(hell.glow !== dunkel.glow && hell.kern !== dunkel.kern, `Flocken: je ein Glühen für hell und dunkel (${hell.glow} / ${dunkel.glow})`);
-    ok(hell.hang !== dunkel.hang && hell.schalterGrund !== dunkel.schalterGrund && hell.schalterText !== dunkel.schalterText, 'Schimmer und Schalter haben je eine helle und eine dunkle Fassung');
+    ok(hell.hang !== dunkel.hang, 'der liegende Schnee hat eine helle und eine dunkle Fassung');
     // Liegender Schnee: etwa 8 % der Höhe, fängt keine Klicks, einstellbar und abschaltbar.
     const schnee = () => page.evaluate(() => { const s = getComputedStyle(document.querySelector('.jz-ebene'), '::after'); return { h: parseFloat(s.height), klick: s.pointerEvents, deckkraft: s.opacity, bg: s.backgroundImage.split('radial-gradient').length - 1 }; });
     let sn = await schnee();

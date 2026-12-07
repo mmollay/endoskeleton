@@ -4,6 +4,28 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
+## [3.84.0] — 2026-12-07
+
+Jahreszeiten (`jahreszeiten.js`, `jahreszeiten.css`) **ohne Schalter „Bewegung“**: Die Bewegung ist ruhig und passt zur Seite, einen Aus-Schalter gibt es nicht mehr.
+Seiten ohne die Einbindungszeile, Landingpages, `base.css`, `shared.js`, `statistik.js`, `frage.js` und alle Presets sind unverändert.
+
+### Removed — Schalter „Bewegung“
+- Der Knopf `jz-schalter` mit `jz-zustand` (und `aria-pressed`) entfällt samt seinen Regeln und Variablen `--jz-schalter-links`, `--jz-schalter-unten`, `--jz-schalter-ebene`,
+  `--jz-schalter-grund`, `--jz-schalter-text`, `--jz-schalter-linie`; im Druck verschwindet nur noch `jz-ebene`.
+- Kein Web-Speicher mehr: eine früher gespeicherte Wahl `es.jahreszeit` (`an` | `aus`) wird nicht mehr gelesen — sonst sähe ein Besucher, der einmal „aus“ gewählt hat, nie wieder
+  Bewegung, ohne sie zurückholen zu können. Die Datenschutzerklärung einer Webseite braucht dazu keinen Absatz mehr.
+- „Daten sparen“ (`navigator.connection.saveData`) steuert nicht mehr.
+
+### Changed
+- Es steuern nur noch `prefers-reduced-motion: reduce` (still; ändert der Besucher die Einstellung, folgt die Ebene) und `data-jahreszeit` am `<body>` bzw. `?jahreszeit=` in der Adresse.
+
+### Tests
+- `tests/jahreszeiten.test.php`: kein Schalter in Skript und Stil, kein Web-Speicher, kein „Daten sparen“, Druckregel nur für die Ebene; CHANGELOG und CLAUDE.md beschreiben das.
+- `ci/browser-jahreszeiten.js`: in keiner Jahreszeit und bei keinem Wert ein Schalter; eine alte Wahl „aus“ im Web-Speicher blendet die Ebene nicht aus und nichts wird geschrieben;
+  „weniger Bewegung“ bleibt still, auch mit einer alten Wahl „an“; Wechsel der Systemeinstellung zur Laufzeit blendet aus und wieder ein.
+
+---
+
 ## [3.83.0] — 2026-12-05
 
 Ein neuer, kleiner Baustein für Webseiten (nicht für Landingpages): **Jahreszeiten**. Eine feste, durchsichtige Ebene zeigt je nach Datum leise bewegte Teilchen —

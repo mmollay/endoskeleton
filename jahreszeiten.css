@@ -1,10 +1,9 @@
 /* SSI Endoskeleton — Jahreszeiten (jahreszeiten.js lädt diese Datei selbst, seit 3.83.0).
-   Die Ebene liegt fest über der Seite, fängt keinen Klick (pointer-events: none) und verschiebt nichts. Der Schalter „Bewegung“ sitzt unten links.
+   Die Ebene liegt fest über der Seite, fängt keinen Klick (pointer-events: none) und verschiebt nichts. Einen Schalter gibt es seit 3.84.0 nicht mehr.
    Die Seite stimmt alles über Variablen ab (am besten auf :root); ohne Variablen gelten die Vorgaben unten, hell wie dunkel (data-theme="dark").
    Ebene:    --jz-ebene (z-index, 40), --jz-deckkraft (1), --jz-dichte (0 bis 2, 1), --jz-tempo (0,2 bis 3, 1), --jz-schnee-hoehe (8vh, am Handy 4vh, 0 = kein liegender Schnee), --jz-schnee-deckkraft (0,8), --jz-ein (Einblenden, 1.2s)
    Farben:   --jz-fruehling-1 / -2 (Blütenblätter) / -3 (Pollen), --jz-sommer-1 (Staub) / -2 (Glühwürmchen), --jz-herbst-1 / -2 / -3 (Blätter), --jz-winter-1 (Flocke),
-             --jz-<zeit>-rand (feine Kontur, hält helle Teilchen auf hellem Grund sichtbar; im dunklen Thema aus; beim Winter das Glühen um die Flocken), --jz-schnee, --jz-schnee-schatten (liegender Schnee)
-   Schalter: --jz-schalter-links (1rem), --jz-schalter-unten (1rem), --jz-schalter-ebene (800), --jz-schalter-grund, --jz-schalter-text, --jz-schalter-linie */
+             --jz-<zeit>-rand (feine Kontur, hält helle Teilchen auf hellem Grund sichtbar; im dunklen Thema aus; beim Winter das Glühen um die Flocken), --jz-schnee, --jz-schnee-schatten (liegender Schnee) */
 :root { --jz-geladen: 1; }
 
 .jz-ebene {
@@ -24,7 +23,7 @@
 .jz-ebene[data-jz="herbst"] { --jz-f1: var(--jz-herbst-1, #c2571a); --jz-f2: var(--jz-herbst-2, #d98c1f); --jz-f3: var(--jz-herbst-3, #8c4a22); --jz-rand: var(--jz-herbst-rand, rgba(70, 32, 10, 0.35)); --jz-rand-breite: 0.7; }
 [data-theme="dark"] .jz-ebene[data-jz="herbst"] { --jz-f1: var(--jz-herbst-1, #e0701f); --jz-f2: var(--jz-herbst-2, #f0a830); --jz-f3: var(--jz-herbst-3, #b8672f); --jz-rand: var(--jz-herbst-rand, transparent); --jz-rand-breite: 0; }
 /* Winter: weiche, gefüllte Flocken (Kern --jz-winter-1) mit einem Glühen in --jz-winter-rand: auf hellem Grund blaugrau, auf dunklem weiß. Dazu liegender Schnee: ein hügeliger Streifen
-   am unteren Rand, nur aus Farbverläufen gezeichnet (--jz-schnee-hoehe, 0 = aus). Er liegt höchstens zur Hälfte deckend (--jz-schnee-deckkraft, 0,5) über der Seite und läuft nach oben weich aus (Maske), damit Text und Knöpfe darunter lesbar bleiben, fängt keinen Klick und liegt unter dem Schalter,
+   am unteren Rand, nur aus Farbverläufen gezeichnet (--jz-schnee-hoehe, 0 = aus). Er liegt höchstens zur Hälfte deckend (--jz-schnee-deckkraft, 0,5) über der Seite und läuft nach oben weich aus (Maske), damit Text und Knöpfe darunter lesbar bleiben, fängt keinen Klick und liegt unter
    dem Cookie-Hinweis und der Frage der Seite. */
 .jz-ebene[data-jz="winter"] {
   --jz-f1: var(--jz-winter-1, #f4f8ff); --jz-rand: var(--jz-winter-rand, rgba(62, 92, 135, 0.6));
@@ -44,17 +43,6 @@
     radial-gradient(ellipse 24% 75% at 64% 100%, var(--jz-hang)), radial-gradient(ellipse 27% 90% at 84% 100%, var(--jz-hang)), radial-gradient(ellipse 20% 65% at 100% 100%, var(--jz-hang));
 }
 
-.jz-schalter {
-  position: fixed; left: var(--jz-schalter-links, 1rem); bottom: var(--jz-schalter-unten, 1rem); z-index: var(--jz-schalter-ebene, 800); box-sizing: border-box;
-  display: inline-flex; align-items: center; gap: 0.25rem; min-height: 2.75rem; padding: 0.375rem 0.875rem; margin: 0; font: inherit; font-size: 0.8125rem; line-height: 1.2; cursor: pointer;
-  color: var(--jz-schalter-text, #1c1b1a); background: var(--jz-schalter-grund, rgba(255, 255, 255, 0.9)); border: 1px solid var(--jz-schalter-linie, rgba(28, 27, 26, 0.25)); border-radius: 999px;
-}
-[data-theme="dark"] .jz-schalter { color: var(--jz-schalter-text, #f2f1ef); background: var(--jz-schalter-grund, rgba(24, 24, 26, 0.9)); border-color: var(--jz-schalter-linie, rgba(255, 255, 255, 0.28)); }
-.jz-zustand { font-weight: 700; }
-.jz-schalter[aria-pressed="false"] .jz-zustand { opacity: 0.7; font-weight: 400; }
-.jz-schalter:hover { filter: brightness(0.96); }
-.jz-schalter:focus-visible { outline: 2px solid currentColor; outline-offset: 2px; }
-
 @media (max-width: 700px) { .jz-ebene[data-jz="winter"]::after { height: var(--jz-schnee-hoehe, 4vh); } }
 @media (prefers-reduced-motion: reduce) { .jz-ebene { transition: none; } }
-@media print { .jz-ebene, .jz-schalter { display: none; } }
+@media print { .jz-ebene { display: none; } }

@@ -2,7 +2,7 @@
 /**
  * Jahreszeiten für Webseiten (jahreszeiten.js + jahreszeiten.css), seit 3.83.0: Dateien und Einbindungszeile, die Datumsregel mit allen Grenztagen (meteorologisch, nach
  * Wiener Zeit; Schaltjahr), keine Bibliothek, kein Netzwerk, kein Cookie, kein eval, kein Stil im Skript, die Obergrenzen der Teilchen, die Abschalter (Attribut, Adresse,
- * „weniger Bewegung“, Wahl des Besuchers), der Schalter mit Tastatur und aria-pressed, hell UND dunkel, und dass der CHANGELOG jede neue Klasse und Variable nennt.
+ * „weniger Bewegung“), seit 3.84.0 kein Schalter „Bewegung“ und kein Web-Speicher, hell UND dunkel, und dass der CHANGELOG jede neue Klasse und Variable nennt.
  * Die Datumsregel läuft in tests/jahreszeiten-lauf.mjs (Node; ohne Node wird nur der Quelltext geprüft), den echten Browser prüft ci/browser-jahreszeiten.js.
  */
 
@@ -15,10 +15,10 @@ return (static function (): array {
     $css = $lesen('jahreszeiten.css');
     $changelog = $lesen('CHANGELOG.md');
     $code = (string) preg_replace(['~/\*.*?\*/~s', '~(?<!:)//[^\n]*~'], '', $js);   // ohne Kommentare: Wörter wie „Cookie“ stehen im Kopfkommentar
-    $abschnitt = static function () use ($changelog): string {   // nur der oberste Versionsabschnitt, der die Jahreszeiten einführt
+    $abschnitt = static function (string $merkmal = '### Added — Jahreszeiten') use ($changelog): string {   // der oberste Versionsabschnitt mit dem Merkmal (Vorgabe: der, der die Jahreszeiten einführt)
         $teile = preg_split('/^## \[/m', $changelog);
         foreach ($teile as $teil) {
-            if (str_contains($teil, 'jahreszeiten.js')) {
+            if (str_contains($teil, $merkmal)) {
                 return $teil;
             }
         }
@@ -79,14 +79,12 @@ return (static function (): array {
                 T::eq($fall['ist'], $fall['erwartet'], 'Jahreszeit am ' . $fall['zeit']);
             }
         },
-        'vier Jahreszeiten, die Steuerung am body und in der Adresse (auto | fruehling | sommer | herbst | winter | aus), die Wahl im Web-Speicher unter es.jahreszeit' => static function () use ($code): void {
+        'vier Jahreszeiten, die Steuerung am body und in der Adresse (auto | fruehling | sommer | herbst | winter | aus)' => static function () use ($code): void {
             T::contains($code, "['winter', 'winter', 'fruehling', 'fruehling', 'fruehling', 'sommer', 'sommer', 'sommer', 'herbst', 'herbst', 'herbst', 'winter']", 'Zuordnung der zwölf Monate');
             T::contains($code, "['auto', 'fruehling', 'sommer', 'herbst', 'winter', 'aus']", 'erlaubte Werte');
             T::contains($code, "get('jahreszeit') || body.dataset.jahreszeit || 'auto'", 'Adresse vor Attribut vor Vorgabe auto');
-            T::contains($code, "'es.jahreszeit'", 'Schlüssel im Web-Speicher');
             T::contains($code, "timeZone: 'Europe/Vienna'", 'Wiener Zeit');
-            T::contains($code, "if (wert === 'aus') { return; }", 'data-jahreszeit="aus" schaltet alles ab, auch den Schalter');
-            T::eq(substr_count($code, 'merken('), 1, 'gespeichert wird nur im Klick auf den Schalter (ein einziger Aufruf)');
+            T::contains($code, "if (wert === 'aus') { return; }", 'data-jahreszeit="aus" schaltet alles ab');
         },
         'leise: höchstens 90 Teilchen am Rechner, 40 am Handy, höchstens 30 Bilder pro Sekunde, requestAnimationFrame, Ruhe im verdeckten Tab' => static function () use ($code): void {
             T::contains($code, 'MAX = { rechner: 90, handy: 40 }', 'Obergrenzen');
@@ -98,27 +96,20 @@ return (static function (): array {
             T::contains($code, 'Math.min(window.devicePixelRatio || 1, 1.5)', 'Auflösung der Leinwand ist gedeckelt');
             T::ok(!preg_match('/setInterval/', $code), 'setInterval statt requestAnimationFrame');
         },
-        'Abschalter: „weniger Bewegung“ und „Daten sparen“ sind still, die Wahl des Besuchers geht vor, ohne Speicher gilt sie bis zum Neuladen' => static function () use ($code): void {
+        'Abschalter: nur „weniger Bewegung“ (still) und data-jahreszeit / ?jahreszeit=; kein Web-Speicher, eine früher gespeicherte Wahl „aus“ (es.jahreszeit) gilt nicht mehr' => static function () use ($code): void {
             T::contains($code, "matchMedia('(prefers-reduced-motion: reduce)')", 'prefers-reduced-motion');
-            T::contains($code, 'navigator.connection.saveData === true', 'Daten sparen');
-            T::contains($code, "return w !== '' ? w === 'an' : !(reduziert.matches ||", 'die gemerkte Wahl geht vor, sonst gilt still bei weniger Bewegung');
+            T::contains($code, 'if (reduziert.matches) { verbergen(); } else { anzeigen(); }', 'still bei „weniger Bewegung“, sonst Bewegung');
             T::contains($code, "reduziert.addEventListener('change', abgleichen)", 'ändert der Besucher die Systemeinstellung, folgt die Ebene');
-            T::ok(preg_match('/try \{ var w = localStorage\.getItem\(SCHLUESSEL\);.*catch \(e\) \{\s*\}/s', $code) === 1 && preg_match('/try \{ localStorage\.setItem\(SCHLUESSEL, w\); \} catch \(e\) \{\s*\}/', $code) === 1, 'Lesen und Schreiben des Web-Speichers sind abgesichert (ohne Speicher kein Fehler)');
-            T::contains($code, 'gemerkt = w;', 'ohne Web-Speicher gilt die Wahl bis zum Neuladen');
+            T::ok(!preg_match('/localStorage|es\.jahreszeit|saveData|navigator\.connection/', $code), 'Web-Speicher oder „Daten sparen“ im Code: es steuern nur noch „weniger Bewegung“ und data-jahreszeit');
         },
-        'Ebene und Schalter: aria-hidden, unsichtbar für Klicks, echter Knopf mit aria-pressed, deutscher Text, sichtbarer Fokus, mindestens 44 px' => static function () use ($code, $css): void {
+        'Ebene: aria-hidden, fest, unsichtbar für Klicks; kein Schalter „Bewegung“ (seit 3.84.0), weder im Skript noch im Stil' => static function () use ($code, $css): void {
             T::contains($code, "ebene.setAttribute('aria-hidden', 'true')", 'die Ebene ist für Vorlesehilfen unsichtbar');
-            T::contains($code, "schalter.type = 'button'", 'echter Knopf (Tastatur: Tab, Leertaste, Enter)');
-            T::contains($code, "schalter.setAttribute('aria-pressed', String(an))", 'aria-pressed folgt dem Zustand');
-            T::contains($code, "schalter.append('Bewegung ')", 'deutscher Text, der Name des Knopfs bleibt „Bewegung“');
-            T::contains($code, "zustand.setAttribute('aria-hidden', 'true')", 'der Zustandstext doppelt aria-pressed nicht');
+            T::contains($code, 'body.append(ebene);', 'nur die Ebene kommt in die Seite');
+            T::ok(!preg_match("/jz-schalter|jz-zustand|aria-pressed|createElement\\('button'\\)|addEventListener\\('click'/", $code), 'Schalter im Skript');
+            T::ok(!preg_match('/jz-schalter|jz-zustand/', $css), 'Schalter-Regeln oder -Variablen in jahreszeiten.css');
             T::ok(preg_match('/\.jz-ebene\s*\{[^}]*pointer-events: none/s', $css) === 1 && preg_match('/\.jz-leinwand\s*\{[^}]*pointer-events: none/s', $css) === 1, 'die Ebene und die Leinwand fangen keine Klicks');
             T::ok(preg_match('/\.jz-ebene\s*\{[^}]*position: fixed/s', $css) === 1, 'die Ebene liegt fest (kein Layout-Sprung)');
-            T::contains($css, '.jz-schalter:focus-visible { outline: 2px solid currentColor', 'sichtbarer Fokus');
-            T::contains($css, 'min-height: 2.75rem', 'Knopf mindestens 44 px hoch');
-            T::contains($css, 'left: var(--jz-schalter-links, 1rem); bottom: var(--jz-schalter-unten, 1rem)', 'Schalter unten links, per Variable verschiebbar');
-            T::contains($css, 'z-index: var(--jz-schalter-ebene, 800)', 'der Schalter liegt unter der Frage (900) und dem Cookie-Hinweis der Seite');
-            T::contains($css, '@media print { .jz-ebene, .jz-schalter { display: none; } }', 'beim Drucken weg');
+            T::contains($css, '@media print { .jz-ebene { display: none; } }', 'beim Drucken weg');
             T::contains($css, '@media (prefers-reduced-motion: reduce) { .jz-ebene { transition: none; } }', 'ohne Übergang bei weniger Bewegung');
         },
         'hell und dunkel (data-theme): jede Jahreszeit hat Farben für beide, helle Teilchen haben auf hellem Grund eine Kontur, alles über --jz-Variablen' => static function () use ($css): void {
@@ -168,16 +159,22 @@ return (static function (): array {
             foreach (array_unique($v[1]) as $var) {
                 T::contains($a, $var, "CHANGELOG nennt die Variable $var");
             }
-            foreach (['data-jahreszeit', '?jahreszeit=', 'es.jahreszeit', 'jz-an'] as $wort) {
+            foreach (['data-jahreszeit', '?jahreszeit=', 'jz-an'] as $wort) {
                 T::contains($a, $wort, "CHANGELOG nennt $wort");
+            }
+            $weg = $abschnitt('### Removed — Schalter „Bewegung“');
+            T::ok($weg !== '', 'kein Abschnitt im CHANGELOG nennt „### Removed — Schalter „Bewegung““');
+            foreach (['jz-schalter', 'jz-zustand', '--jz-schalter-', 'es.jahreszeit', 'prefers-reduced-motion'] as $wort) {
+                T::contains($weg, $wort, "CHANGELOG (Schalter entfernt) nennt $wort");
             }
             $claude = $lesen('CLAUDE.md');
             T::contains($claude, '<script src="jahreszeiten.js" defer></script>', 'CLAUDE.md: Einbindungszeile');
             T::contains($claude, 'tests/jahreszeiten.test.php', 'CLAUDE.md: Test');
             T::contains($claude, 'ci/browser-jahreszeiten.js', 'CLAUDE.md: Browsertest');
+            T::ok(!str_contains($claude, '--jz-schalter') && !str_contains($claude, 'Schalter „Bewegung“ (unten links'), 'CLAUDE.md beschreibt noch den Schalter');
         },
         'Kopf der Kommentare: nichts Kundenspezifisches im öffentlichen Repo' => static function () use ($js, $css, $abschnitt): void {
-            foreach (['jahreszeiten.js' => $js, 'jahreszeiten.css' => $css, 'CHANGELOG' => $abschnitt()] as $name => $text) {
+            foreach (['jahreszeiten.js' => $js, 'jahreszeiten.css' => $css, 'CHANGELOG' => $abschnitt(), 'CHANGELOG (Schalter entfernt)' => $abschnitt('### Removed — Schalter „Bewegung“')] as $name => $text) {
                 T::ok(!preg_match('/survival|dunkel-?retreat|gast auf erden|vespera|ssi\.at|panel\.ssi|mollay/i', $text), "$name nennt einen Kunden oder eine Adresse");
             }
         },

@@ -1,11 +1,11 @@
-/* SSI Endoskeleton — Jahreszeiten für Webseiten (3.83.0). Eine feste, durchsichtige Leinwand über der Seite zeigt je nach Datum leise bewegte Teilchen:
+/* SSI Endoskeleton — Jahreszeiten für Webseiten (3.83.0, ohne Schalter seit 3.84.0). Eine feste, durchsichtige Leinwand über der Seite zeigt je nach Datum leise bewegte Teilchen:
    Frühling (1.3.–31.5.) Blütenblätter und Pollen, Sommer (1.6.–31.8.) Staubkörner und Glühwürmchen, Herbst (1.9.–30.11.) fallende Blätter, Winter (1.12.–28./29.2.)
    weiche Schneeflocken und liegender Schnee am unteren Rand. Maßgeblich ist der Monat in Wien (meteorologische Jahreszeiten).
    Einbau, eine Zeile unmittelbar vor </body> (jahreszeiten.css liegt neben jahreszeiten.js und wird von selbst geladen, die Seite bleibt bis dahin unverändert):
      <script src="jahreszeiten.js" defer></script>
    Steuerung am <body>: data-jahreszeit="auto" (Vorgabe) | fruehling | sommer | herbst | winter | aus. Zum Ansehen: Adresse mit ?jahreszeit=winter (nur Anzeige, wird nicht gespeichert).
-   Ein kleiner Schalter „Bewegung“ (unten links, per CSS-Variable verschiebbar) lässt Besucher die Bewegung aus- und einschalten; die Wahl steht im Web-Speicher
-   (Schlüssel es.jahreszeit = an | aus), nur nach einem Klick, ohne Speicher bis zum Neuladen. Bei „weniger Bewegung“ und „Daten sparen“ bleibt es still, solange der Besucher nichts anderes wählt.
+   Es gibt keinen Schalter: die Bewegung ist ruhig und passt zur Seite. Bei „weniger Bewegung“ (prefers-reduced-motion) bleibt es still, auch wenn sich die Einstellung später ändert.
+   Nichts wird im Browser gespeichert; eine Wahl „aus“ aus früheren Fassungen (Web-Speicher es.jahreszeit, bis 3.83.0) wird nicht mehr gelesen.
    Farben, Dichte und Tempo über CSS-Variablen --jz-…, siehe jahreszeiten.css. Kein Cookie, kein Netzwerk, keine Messung, kein Ton; die Leinwand fängt keinen Klick und kein Scrollen ab,
    gezeichnet wird mit requestAnimationFrame, höchstens 30 Bilder pro Sekunde, nie im verdeckten Tab; jeder Fehler wird verschluckt, die Seite funktioniert ohne dieses Skript. */
 (function () {
@@ -26,19 +26,11 @@
     if (wert === 'aus') { return; }
     var zeit = wert === 'auto' ? jahreszeitFuer(new Date()) : wert;
 
-    // Die Wahl des Besuchers geht vor; ohne Wahl gilt: still bei „weniger Bewegung“ und „Daten sparen“.
-    var SCHLUESSEL = 'es.jahreszeit', gemerkt = '';
-    var wahl = function () { try { var w = localStorage.getItem(SCHLUESSEL); if (w === 'an' || w === 'aus') { return w; } } catch (e) { /* kein Speicher */ } return gemerkt; };
-    var merken = function (w) { gemerkt = w; try { localStorage.setItem(SCHLUESSEL, w); } catch (e) { /* gilt bis zum Neuladen */ } };
-    var reduziert = window.matchMedia('(prefers-reduced-motion: reduce)');
-    var soll = function () {
-      var w = wahl();
-      return w !== '' ? w === 'an' : !(reduziert.matches || (navigator.connection && navigator.connection.saveData === true));
-    };
+    var reduziert = window.matchMedia('(prefers-reduced-motion: reduce)');   // still bei „weniger Bewegung“
 
     var MAX = { rechner: 90, handy: 40 }, ANTEIL = { winter: 1, fruehling: 0.7, sommer: 0.3, herbst: 0.5 };
     var TAKT = 30, DPR = Math.min(window.devicePixelRatio || 1, 1.5);
-    var ebene, leinwand, ctx, schalter, zustand, teilchen = [], b = 0, h = 0, lauf = 0, letzte = 0, ausblenden = 0, handy = null;
+    var ebene, leinwand, ctx, teilchen = [], b = 0, h = 0, lauf = 0, letzte = 0, ausblenden = 0, handy = null;
     var farben = ['#fff', '#fff', '#fff'], rand = '', randBreite = 0, tempo = 1, dichte = 1, bild = 0, flocken = [], flockenKey = '';
     var KERN = [1.8, 3.2, 5.2];   // Winter: Halbmesser des weißen Kerns der drei Flockentiefen (Pixel)
 
@@ -152,20 +144,13 @@
       ebene.classList.remove('jz-an');
       clearTimeout(ausblenden); ausblenden = setTimeout(function () { anhalten(); ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.clearRect(0, 0, leinwand.width, leinwand.height); }, 1400);   // erst nach dem Ausblenden ruhen
     };
-    var abgleichen = function () {
-      var an = soll();
-      schalter.setAttribute('aria-pressed', String(an)); zustand.textContent = an ? 'an' : 'aus';
-      if (an) { anzeigen(); } else { verbergen(); }
-    };
+    var abgleichen = function () { if (reduziert.matches) { verbergen(); } else { anzeigen(); } };
 
     var bauen = function () {
       ebene = document.createElement('div'); ebene.className = 'jz-ebene'; ebene.setAttribute('aria-hidden', 'true'); ebene.dataset.jz = zeit;
       leinwand = document.createElement('canvas'); leinwand.className = 'jz-leinwand'; ebene.append(leinwand);
       ctx = leinwand.getContext('2d'); if (!ctx) { return; }
-      schalter = document.createElement('button'); schalter.type = 'button'; schalter.className = 'jz-schalter'; schalter.append('Bewegung ');
-      zustand = document.createElement('span'); zustand.className = 'jz-zustand'; zustand.setAttribute('aria-hidden', 'true'); schalter.append(zustand);
-      schalter.addEventListener('click', function () { merken(soll() ? 'aus' : 'an'); abgleichen(); });
-      body.append(ebene, schalter);
+      body.append(ebene);
       window.addEventListener('resize', function () { if (lauf !== 0 || ebene.classList.contains('jz-an')) { groesse(); } }, { passive: true });
       document.addEventListener('visibilitychange', function () { if (document.hidden) { anhalten(); } else if (ebene.classList.contains('jz-an')) { starten(); } });
       try { reduziert.addEventListener('change', abgleichen); } catch (e) { /* ältere Browser: gilt beim nächsten Laden */ }

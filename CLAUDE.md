@@ -79,8 +79,8 @@ Ein kleiner Baustein für Webseiten (nicht für Landingpages), Vorgabe AUS — e
 Je nach Monat in Wien (meteorologisch) liegt eine feste, durchsichtige Ebene über der Seite: Frühling Blütenblätter und Pollen, Sommer Staub und Glühwürmchen, Herbst fallende Blätter, Winter
 weiche Schneeflocken und liegender Schnee am unteren Rand (`--jz-schnee-hoehe`, `0px` = aus). Gezeichnet wird auf einer Leinwand (höchstens 90 Teilchen am Rechner, 40 am Handy, höchstens 30 Bilder pro Sekunde, Ruhe im verdeckten Tab),
 ohne Bibliothek, Bilddatei, Netzwerk und Cookie. `jahreszeiten.css` liegt daneben und wird vom Skript selbst geladen. Steuerung am `<body>`: `data-jahreszeit="auto"` (Vorgabe) | `fruehling` |
-`sommer` | `herbst` | `winter` | `aus`; zum Ansehen `?jahreszeit=winter` in der Adresse. Ein Schalter „Bewegung“ (unten links, `--jz-schalter-links/-unten`) lässt Besucher ausschalten; die Wahl
-steht nur nach dem Klick im Web-Speicher (`es.jahreszeit`) — die Datenschutzerklärung der Webseite nennt das. Bei „weniger Bewegung“ und „Daten sparen“ bleibt es still. Farben, Dichte, Tempo über
+`sommer` | `herbst` | `winter` | `aus`; zum Ansehen `?jahreszeit=winter` in der Adresse. Seit 3.84.0 gibt es keinen Schalter
+mehr (Bewegung ruhig und passend zur Seite) und nichts im Web-Speicher; eine alte Wahl `es.jahreszeit` wird nicht mehr gelesen. Bei „weniger Bewegung“ bleibt es still. Farben, Dichte, Tempo über
 `--jz-…` (Liste im CHANGELOG und im Kopf von `jahreszeiten.css`), hell und dunkel über `data-theme="dark"`. Tests: `tests/jahreszeiten.test.php` (+ `tests/jahreszeiten-lauf.mjs`), Browser:
 `ci/browser-jahreszeiten.js`.
 
