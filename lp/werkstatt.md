@@ -1,4 +1,4 @@
-# Landingpage bearbeiten (Endoskeleton 3.84.0)
+# Landingpage bearbeiten (Endoskeleton 3.85.0)
 
 _Erzeugt aus `lp/bausteine.json` mit `php ci/skill-bauen.php` — nicht von Hand ändern._
 
@@ -216,6 +216,7 @@ Varianten: `karte`, `breit` · höchstens 1-mal
 | `freifeld` | janein | – | `true` / `false`; seit 3.72.0; fehlt: kein freies Feld; die Antwort steht nur in der Anmeldeliste des Betreibers, nie in Mails an andere |
 | `freifeld_frage` | zeile | – | eine Zeile, ≤ 100 Zeichen; seit 3.72.0; fehlt: „Worum geht es dir?“ (bei Anrede Sie: „Worum geht es Ihnen?“); gilt nur mit freifeld |
 | `mitlaufknopf` | zeile | – | eine Zeile, ≤ 40 Zeichen; seit 3.80.0; fehlt: kein mitlaufender Knopf; mit Text bleibt beim Rollen ein Knopf zur Anmeldung am unteren Rand stehen (am Handy über die Breite, sonst unten rechts). Er erscheint erst, wenn der Kopfbereich aus dem Bild ist, und verschwindet, sobald der Abschnitt Anmeldung erreicht ist. Ohne JavaScript gibt es ihn nicht |
+| `sichtbar` | janein | – | `true` / `false`; seit 3.85.0; fehlt: das Formular steht auf der Seite (wie bisher); mit false ist die Seite ohne Anmeldeformular: der Abschnitt baut nichts, und jeder Knopf zu ihm (Kopfbereich, Schnellwahl, Abschluss, Termin, Knopf nach dem Video) fällt weg, statt ins Leere zu führen. Die übrigen Felder bleiben im Bauplan, der Prüfer verlangt dann kein Formularziel |
 
 ```json
 {

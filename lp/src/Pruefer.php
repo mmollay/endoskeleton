@@ -557,8 +557,9 @@ final class Pruefer
 
     private function formular(): void
     {
-        $typen = array_column($this->plan['bausteine'], 'typ');
-        if (!in_array('anmeldung', $typen, true)) {
+        // Ohne (sichtbare) Anmeldung gibt es kein Formular zu prüfen — auch nicht bei `"sichtbar": false` (3.85.0, Seite ohne Anmeldeformular).
+        $sichtbar = array_filter($this->plan['bausteine'], static fn (array $b): bool => ($b['typ'] ?? '') === 'anmeldung' && !Kontext::abgeschaltet($b));
+        if ($sichtbar === []) {
             return;
         }
         if ((string) ($this->profil->daten['formularziel'] ?? '') === '') {
@@ -567,7 +568,7 @@ final class Pruefer
         }
         // Die Weiterleitung springt immer auf #anmeldung zurück; ohne diese Sprungmarke landet man am Seitenanfang.
         foreach ($this->plan['bausteine'] as $i => $b) {
-            if (($b['typ'] ?? null) === 'anmeldung' && ($b['anker'] ?? null) !== 'anmeldung') {
+            if (isset($sichtbar[$i]) && ($b['anker'] ?? null) !== 'anmeldung') {
                 $this->sperrend("bausteine.$i.anker", 'Anmeldung ohne anker "anmeldung" — der Rücksprung ?anmeldung=…#anmeldung ginge an den Seitenanfang',
                     $this->wo("bausteine.$i") . ': Die Sprungmarke muss „anmeldung“ heißen, damit man nach dem Absenden wieder beim Formular landet.');
             }

@@ -38,12 +38,32 @@ final class Kontext
     {
     }
 
-    /** Der erste Baustein eines dieser Typen (Reihenfolge der Typen zählt, nicht die der Seite), der $bedingung erfüllt, mit seiner Nummer — sonst null. */
+    /**
+     * Abgeschaltet (3.85.0): eine Anmeldung mit `"sichtbar": false` — die Seite ist dann ohne Anmeldeformular. Der Baustein bleibt im Bauplan (das
+     * Panel adressiert Felder über ihre Stelle), der Bauer überspringt ihn, hat() findet ihn nicht, und kein Knopf führt mehr zu ihm (tot()).
+     */
+    public static function abgeschaltet(array $b): bool
+    {
+        return ($b['typ'] ?? '') === 'anmeldung' && ($b['sichtbar'] ?? true) === false;
+    }
+
+    /** Führt $ziel zu einem abgeschalteten Baustein (3.85.0)? Gemeint ist sein Anker oder die Überschrift (id „titel“) — ein Knopf dorthin ginge ins Leere. */
+    public function tot(string $ziel): bool
+    {
+        foreach ($this->bausteine as $i => $b) {
+            if (self::abgeschaltet($b) && in_array($ziel, ['#' . ($b['anker'] ?? ''), '#' . $this->id($i + 1, 'titel')], true)) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    /** Der erste Baustein eines dieser Typen (Reihenfolge der Typen zählt, nicht die der Seite), der $bedingung erfüllt, mit seiner Nummer — sonst null. Abgeschaltete zählen nicht. */
     public function hat(array $typen, ?callable $bedingung = null): ?array
     {
         foreach ($typen as $typ) {
             foreach ($this->bausteine as $i => $b) {
-                if (($b['typ'] ?? '') === $typ && ($bedingung === null || $bedingung($b))) {
+                if (($b['typ'] ?? '') === $typ && !self::abgeschaltet($b) && ($bedingung === null || $bedingung($b))) {
                     return ['nr' => $i + 1, 'b' => $b];
                 }
             }
@@ -183,10 +203,10 @@ final class Kontext
         return [$src, $alt, $mass, $quelle];
     }
 
-    /** $feld: die Markierung seines Textes (feld()), leer ohne --felder. */
+    /** $feld: die Markierung seines Textes (feld()), leer ohne --felder. Leer, wenn das Ziel ein abgeschalteter Baustein ist (3.85.0, tot()). */
     public function knopf(array $knopf, string $feld = ''): string
     {
-        return '<a class="btn btn-primary lp-knopf" href="' . $this->e((string) $knopf['ziel']) . '"' . $feld . '>' . $this->e((string) $knopf['text']) . '</a>';
+        return $this->tot((string) $knopf['ziel']) ? '' : '<a class="btn btn-primary lp-knopf" href="' . $this->e((string) $knopf['ziel']) . '"' . $feld . '>' . $this->e((string) $knopf['text']) . '</a>';
     }
 
     /**
@@ -220,6 +240,9 @@ final class Kontext
             throw new BauFehler("Videodatei $datei: $f[0]");
         }
         [$start] = $this->bildDaten($poster);
+        if ($endeKnopf !== null && $this->tot((string) $endeKnopf['ziel'])) {
+            $endeKnopf = null; // 3.85.0: kein Knopf nach dem Ende, der ins Leere führt
+        }
         $ende = $endeKnopf === null ? '' : "\n" . '<div class="lp-video-ende" hidden>' . "\n"
             . '<a class="btn btn-primary lp-knopf lp-video-ende-knopf" href="' . $this->e((string) $endeKnopf['ziel']) . '">' . $this->e((string) $endeKnopf['text']) . "</a>\n"
             . '<button type="button" class="lp-video-nochmal">Nochmal ansehen</button>' . "\n</div>";

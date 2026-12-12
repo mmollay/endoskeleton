@@ -49,6 +49,9 @@ final class Bauer
         $bloecke = [];
         foreach (self::folge($plan['bausteine']) as $i) {
             $b = $plan['bausteine'][$i];
+            if (Kontext::abgeschaltet($b)) {
+                continue; // 3.85.0: Seite ohne Anmeldeformular
+            }
             $b['variante'] ??= $katalog->baustein($b['typ'])['varianten'][0];
             $bloecke[] = self::vorlage("$endo/lp/bausteine/{$b['typ']}.php", ['b' => $b, 'k' => $k, 'nr' => $i + 1]);
         }

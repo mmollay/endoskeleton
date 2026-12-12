@@ -1,0 +1,46 @@
+{
+    "format": 1,
+    "meta": {
+        "titel": "Musterbuch: Anmeldung – karte – ohne",
+        "beschreibung": "Musterseite des Endoskeleton-Bausteins „Anmeldung“ mit abgeschaltetem Formular (sichtbar: false)."
+    },
+    "bausteine": [
+        {
+            "typ": "hero",
+            "variante": "schlicht",
+            "anker": "start",
+            "dachzeile": "Musterbuch",
+            "titel": "Anmeldung – karte – ohne",
+            "text": "Baustein „anmeldung“ mit „sichtbar“: false (seit 3.85.0): Die Seite ist ohne Anmeldeformular, und kein Knopf führt zu ihm.",
+            "knopf": {
+                "text": "Jetzt anmelden",
+                "ziel": "#anmeldung"
+            }
+        },
+        {
+            "typ": "anmeldung",
+            "variante": "karte",
+            "anker": "anmeldung",
+            "titel": "Jetzt kostenlos anmelden",
+            "felder": [
+                "vorname",
+                "email"
+            ],
+            "knopf_text": "Ich bin dabei",
+            "liste": "beispiel-abend",
+            "danke": "Danke! Bitte bestätige deine Anmeldung in der E-Mail.",
+            "mitlaufknopf": "Zur Anmeldung",
+            "sichtbar": false
+        },
+        {
+            "typ": "abschluss",
+            "variante": "akzent",
+            "titel": "Sei dabei",
+            "text": "Der Knopf „Platz sichern“ führt zum abgeschalteten Formular und fällt deshalb weg; die Überschrift bleibt.",
+            "knopf": {
+                "text": "Platz sichern",
+                "ziel": "#anmeldung"
+            }
+        }
+    ]
+}

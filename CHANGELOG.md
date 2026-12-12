@@ -4,6 +4,31 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
+## [3.85.0] — 2026-12-12
+
+Landingpage **ohne Anmeldeformular**: Der Baustein „anmeldung“ bekommt den Schalter `sichtbar` (janein, Vorgabe an). Mit `"sichtbar": false` ist die Seite
+eine Standard-Landingpage ohne Formular. Fehlt das Feld oder steht es auf `true`, baut jede Seite Byte für Byte wie bisher.
+`base.css`, `shared.js`, Presets, `pages/` und `api/` sind unverändert; neue `lp-`-Klassen gibt es nicht.
+
+### Added
+- `lp/bausteine.json`: Feld `anmeldung.sichtbar` (seit 3.85.0), Baustein „anmeldung“ geändert 3.85.0.
+- `Kontext::abgeschaltet()` (eine Anmeldung mit `sichtbar: false`) und `Kontext::tot()` (führt ein Ziel zu ihrem Anker oder ihrer Überschrift?).
+- Musterbuch `anmeldung--karte--ohne`; Prüfliste: Punkt „Seite ohne Anmeldeformular“.
+
+### Changed
+- `Bauer`: ein abgeschalteter Baustein baut nichts (auch kein mitlaufender Knopf); er bleibt im Bauplan, weil das Panel Felder über ihre Stelle adressiert.
+- `Kontext::hat()`/`sprungziel()` finden ihn nicht: Schnellwahl 1 („Jetzt zum nächsten Live-Zoom anmelden“) und der zweite Anmeldeknopf unter der Aufzeichnung fallen weg;
+  Erfolgsberichte (`bericht_ziel`) und Aufzeichnung bleiben.
+- `Kontext::knopf()` gibt nichts aus, wenn das Ziel tot ist (Kopfbereich, Abschluss, Termin, Preise); `Kontext::videoDatei()` lässt dann den Knopf nach dem Video-Ende weg
+  (Kopfbereich mit `video_ende_knopf`, Baustein „video“ mit `ende_knopf`).
+- `Pruefer::formular()`: ohne sichtbare Anmeldung kein Formularziel, keine Einwilligung, kein Honigtopf, kein Anker „anmeldung“ verlangt.
+
+### Tests
+- `tests/ohneanmeldung.test.php` (OA01–OA08): Katalog, Schema (nur true/false), Byte-Gleichheit mit Formular, kein Link auf `#anmeldung` und kein Formular ohne,
+  Schnellwahl, Knopf nach dem Video, Prüfer ohne Formularziel, Musterbuch/Prüfliste/Skill/CHANGELOG.
+
+---
+
 ## [3.84.0] — 2026-12-07
 
 Jahreszeiten (`jahreszeiten.js`, `jahreszeiten.css`) **ohne Schalter „Bewegung“**: Die Bewegung ist ruhig und passt zur Seite, einen Aus-Schalter gibt es nicht mehr.
