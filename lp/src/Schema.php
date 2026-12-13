@@ -89,6 +89,11 @@ final class Schema
                 $this->fehler($pfad, "$typ muss zuerst stehen", "$wo muss der erste Abschnitt der Seite sein.");
             }
             $felder = $e['felder'] + ['anker' => ['typ' => 'anker', 'label' => 'Sprungmarke']];
+            if (Kontext::abgeschaltet($b)) {
+                // 3.86.0: Was ein abgeschalteter Baustein nicht zeigt, muss nicht dastehen — was dasteht, muss trotzdem stimmen.
+                $felder = array_map(static fn (array $d): array => (($d['typ'] ?? '') === 'liste' ? ['min' => 0] : [])
+                    + array_diff_key($d, ['pflicht' => 0, 'pflicht_bei' => 0, 'pflicht_wenn' => 0]), $felder);
+            }
             $rest = $b;
             unset($rest['typ'], $rest['variante']);
             $this->objekt($rest, $felder, $pfad, $wo, $variante);

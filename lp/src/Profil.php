@@ -31,6 +31,11 @@ final class Profil
         'du' => 'Mit deiner Zustimmung setzen wir das Meta-Pixel von Meta Platforms Ireland Ltd. (Facebook, Instagram) ein: Es misst, ob du über eine Anzeige zu uns kommst und dich anmeldest. Dabei werden Cookies gespeichert und Daten wie deine IP-Adresse an Meta übermittelt, auch in die USA. Ohne Zustimmung lädt nichts davon. Deine Wahl kannst du jederzeit unten unter „Cookie-Einstellungen“ ändern.',
         'Sie' => 'Mit Ihrer Zustimmung setzen wir das Meta-Pixel von Meta Platforms Ireland Ltd. (Facebook, Instagram) ein: Es misst, ob Sie über eine Anzeige zu uns kommen und sich anmelden. Dabei werden Cookies gespeichert und Daten wie Ihre IP-Adresse an Meta übermittelt, auch in die USA. Ohne Zustimmung lädt nichts davon. Ihre Wahl können Sie jederzeit unten unter „Cookie-Einstellungen“ ändern.',
     ];
+    /** Derselbe Text für eine Seite ohne Anmeldeformular (3.86.0): Das Pixel misst dort nur, ob jemand über eine Anzeige kommt. */
+    public const PIXEL_OHNE_FORMULAR = [
+        'du' => 'Mit deiner Zustimmung setzen wir das Meta-Pixel von Meta Platforms Ireland Ltd. (Facebook, Instagram) ein: Es misst, ob du über eine Anzeige zu uns kommst. Dabei werden Cookies gespeichert und Daten wie deine IP-Adresse an Meta übermittelt, auch in die USA. Ohne Zustimmung lädt nichts davon. Deine Wahl kannst du jederzeit unten unter „Cookie-Einstellungen“ ändern.',
+        'Sie' => 'Mit Ihrer Zustimmung setzen wir das Meta-Pixel von Meta Platforms Ireland Ltd. (Facebook, Instagram) ein: Es misst, ob Sie über eine Anzeige zu uns kommen. Dabei werden Cookies gespeichert und Daten wie Ihre IP-Adresse an Meta übermittelt, auch in die USA. Ohne Zustimmung lädt nichts davon. Ihre Wahl können Sie jederzeit unten unter „Cookie-Einstellungen“ ändern.',
+    ];
     /**
      * Der Hinweis statt des Pflicht-Häkchens (3.77.0, Martin 25.11.2026): Bei Single-Opt-In, wenn die Angaben nur für den Vortrag dienen (Zugangslink,
      * Erinnerungen, Dank), steht im Formular dieser Satz mit dem Link zur Datenschutzerklärung. Seine Kurzsumme geht als einwilligung_kurz mit — so hält
@@ -308,14 +313,16 @@ final class Profil
     }
 
     /**
-     * Der Text des Einwilligungsbanners (3.73.0): `einwilligung_pixel` des Profils, sonst PIXEL_STANDARD in der Anrede des Profils.
+     * Der Text des Einwilligungsbanners (3.73.0): `einwilligung_pixel` des Profils, sonst PIXEL_STANDARD in der Anrede des Profils — oder in $anrede
+     * (3.86.0, `meta.anrede` der Seite); ohne Anmeldeformular ($formular false, 3.86.0) PIXEL_OHNE_FORMULAR.
      *
      * @param array<string, mixed> $daten profil.json
      */
-    public static function pixelText(array $daten): string
+    public static function pixelText(array $daten, ?string $anrede = null, bool $formular = true): string
     {
         $eigen = $daten['einwilligung_pixel'] ?? null;
-        return self::text($eigen) ? trim($eigen) : self::PIXEL_STANDARD[($daten['anrede'] ?? 'du') === 'Sie' ? 'Sie' : 'du'];
+        $texte = $formular ? self::PIXEL_STANDARD : self::PIXEL_OHNE_FORMULAR;
+        return self::text($eigen) ? trim($eigen) : $texte[($anrede ?? $daten['anrede'] ?? 'du') === 'Sie' ? 'Sie' : 'du'];
     }
 
     /**

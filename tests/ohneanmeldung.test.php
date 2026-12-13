@@ -103,8 +103,7 @@ return [
         [$html, $x] = $bau(H::ordner($plan(false)));
         $ohneAnmeldung($html, $x, 'ohne Formular');
         T::eq($x->query('//h1')->length, 1, 'der Kopfbereich bleibt (eine H1)');
-        T::eq($x->query('//section[contains(@class,"lp-abschluss")]//h2')->length, 1, 'der Abschluss bleibt mit Überschrift');
-        T::eq($x->query('//section[contains(@class,"lp-abschluss")]//a')->length, 0, 'der Abschluss hat keinen Knopf ins Leere');
+        T::eq($x->query('//section[contains(@class,"lp-abschluss")]')->length, 0, 'der Abschluss ohne Text baut nichts statt eines leeren Bandes (3.86.0, mit Text: OT07)');
         T::eq($x->query('//section[contains(@class,"lp-termin")]')->length, 1, 'der Termin bleibt');
         T::ok(strlen($html) < strlen($mit), 'die Seite ist kürzer als mit Formular');
         // Ein Knopf zu einem anderen Abschnitt bleibt.

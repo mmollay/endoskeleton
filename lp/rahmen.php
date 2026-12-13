@@ -52,7 +52,7 @@ $f = $p['firma'];
 <div class="lp-banner" id="lp-banner" role="region" aria-labelledby="lp-banner-titel" data-lp-pixel="<?= $k->e($pixel) ?>" hidden>
 <div class="lp-banner-innen container">
 <p class="lp-banner-titel" id="lp-banner-titel">Cookies für Anzeigen</p>
-<p class="lp-banner-text"><?= $k->e(Endo\Lp\Profil::pixelText($p)) ?> <a href="datenschutz.html">Mehr dazu in der Datenschutzerklärung</a></p>
+<p class="lp-banner-text"><?= $k->e(Endo\Lp\Profil::pixelText($p, $k->anrede(), $k->hat(['anmeldung']) !== null)) ?> <a href="datenschutz.html">Mehr dazu in der Datenschutzerklärung</a></p>
 <div class="lp-banner-knoepfe">
 <button type="button" class="btn btn-primary lp-banner-knopf" data-lp-wahl="ja">Zustimmen</button>
 <button type="button" class="btn btn-primary lp-banner-knopf" data-lp-wahl="nein">Ablehnen</button>

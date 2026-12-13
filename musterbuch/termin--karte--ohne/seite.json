@@ -1,0 +1,55 @@
+{
+    "format": 1,
+    "meta": {
+        "titel": "Musterbuch: Termin – karte – ohne",
+        "beschreibung": "Musterseite des Endoskeleton-Bausteins „Termin“ abgeschaltet (sichtbar: false): eine Dauer-Seite ohne Termin."
+    },
+    "bausteine": [
+        {
+            "typ": "hero",
+            "variante": "schlicht",
+            "anker": "start",
+            "dachzeile": "Musterbuch",
+            "titel": "Termin – karte – ohne",
+            "countdown": true,
+            "text": "Baustein „termin“ mit „sichtbar“: false (seit 3.86.0): Die Seite zeigt keinen Termin, keine Uhr und keinen Knopf zu ihm — eine Dauer-Seite.",
+            "knopf": {
+                "text": "Zum Termin",
+                "ziel": "#termin"
+            }
+        },
+        {
+            "typ": "termin",
+            "variante": "karte",
+            "anker": "termin",
+            "titel": "Nächster Termin",
+            "art": "online",
+            "termine": [
+                {
+                    "beginn": "2026-01-15T19:00",
+                    "dauer_min": 60
+                }
+            ],
+            "ort": "Online über Zoom",
+            "wenn_leer": "Der nächste Termin steht bald fest.",
+            "sichtbar": false
+        },
+        {
+            "typ": "kontakt",
+            "kennzeichnung": "Kontakt",
+            "titel": "Wir sind für dich da",
+            "text": "Schreib uns kurz dein Anliegen oder ruf uns an.",
+            "telefon": "+43 1 234567",
+            "email": "info@beispiel.invalid"
+        },
+        {
+            "typ": "abschluss",
+            "variante": "akzent",
+            "titel": "Sei dabei",
+            "knopf": {
+                "text": "Zum Termin",
+                "ziel": "#termin"
+            }
+        }
+    ]
+}

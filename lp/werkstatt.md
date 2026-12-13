@@ -1,4 +1,4 @@
-# Landingpage bearbeiten (Endoskeleton 3.85.0)
+# Landingpage bearbeiten (Endoskeleton 3.86.0)
 
 _Erzeugt aus `lp/bausteine.json` mit `php ci/skill-bauen.php` — nicht von Hand ändern._
 
@@ -72,6 +72,7 @@ Varianten: `karte`, `band` · höchstens 2-mal
 | `termine[].dauer_min` | zahl | – | 15–600 |
 | `ort` | zeile | ja | eine Zeile, ≤ 120 Zeichen |
 | `wenn_leer` | zeile | ja | eine Zeile, ≤ 120 Zeichen |
+| `sichtbar` | janein | – | `true` / `false`; seit 3.86.0; fehlt: der Termin steht auf der Seite (wie bisher); mit false ist die Seite ohne Termin (eine Dauer-Seite, z. B. für Imagewerbung): der Abschnitt baut nichts, kein Termin in den Suchmaschinen-Daten, keine Uhr im Kopfbereich, und jeder Knopf zu ihm fällt weg. termine, ort und wenn_leer sind dann nicht Pflicht, und der Prüfer sperrt nicht, wenn alle Termine vorbei sind |
 | `preis` | zahl | – | 0–9999; fehlt: Die Seite zeigt keine Preiszeile und meldet Suchmaschinen weder „kostenlos“ noch einen Preis; „Teilnahme kostenlos“ und `isAccessibleForFree` gibt es nur bei ausdrücklich `preis` 0 |
 | `knopf` | knopf | – | `{"text": ≤ 40 Zeichen, "ziel": "#anker" | "https://…"}` |
 

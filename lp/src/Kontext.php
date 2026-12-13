@@ -39,12 +39,15 @@ final class Kontext
     }
 
     /**
-     * Abgeschaltet (3.85.0): eine Anmeldung mit `"sichtbar": false` — die Seite ist dann ohne Anmeldeformular. Der Baustein bleibt im Bauplan (das
-     * Panel adressiert Felder über ihre Stelle), der Bauer überspringt ihn, hat() findet ihn nicht, und kein Knopf führt mehr zu ihm (tot()).
+     * Abgeschaltet: eine Anmeldung (3.85.0, Seite ohne Anmeldeformular) oder ein Termin (3.86.0, Seite ohne Termin) mit `"sichtbar": false`. Der
+     * Baustein bleibt im Bauplan (das Panel adressiert Felder über ihre Stelle), der Bauer überspringt ihn, hat() findet ihn nicht, und kein Knopf führt
+     * mehr zu ihm (tot()). Seine Felder sind nicht Pflicht (Schema).
      */
+    public const ABSCHALTBAR = ['anmeldung', 'termin'];
+
     public static function abgeschaltet(array $b): bool
     {
-        return ($b['typ'] ?? '') === 'anmeldung' && ($b['sichtbar'] ?? true) === false;
+        return in_array($b['typ'] ?? '', self::ABSCHALTBAR, true) && ($b['sichtbar'] ?? true) === false;
     }
 
     /** Führt $ziel zu einem abgeschalteten Baustein (3.85.0)? Gemeint ist sein Anker oder die Überschrift (id „titel“) — ein Knopf dorthin ginge ins Leere. */
@@ -111,7 +114,13 @@ final class Kontext
     /** Text je nach Anrede des Profils. */
     public function du(string $du, string $sie): string
     {
-        return ($this->profil->daten['anrede'] ?? 'du') === 'Sie' ? $sie : $du;
+        return $this->anrede() === 'Sie' ? $sie : $du;
+    }
+
+    /** Die Anrede der Seite (3.86.0): `meta.anrede`, sonst die des Profils — „du“ oder „Sie“. */
+    public function anrede(): string
+    {
+        return ($this->meta['anrede'] ?? $this->profil->daten['anrede'] ?? 'du') === 'Sie' ? 'Sie' : 'du';
     }
 
     public function id(int $nr, string $name): string

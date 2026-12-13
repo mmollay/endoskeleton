@@ -4,6 +4,33 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
+## [3.86.0] — 2026-12-13
+
+Landingpage **ohne Termin** (eine Dauer-Seite, z. B. Imagewerbung): Der Baustein „termin“ bekommt den Schalter `sichtbar` (janein, Vorgabe an) wie die
+Anmeldung in 3.85.0. Dazu die Anrede je Seite (`meta.anrede`), ein Cookie-Banner ohne „anmelden“ auf Seiten ohne Formular und ein Abschluss, der ohne Text und
+ohne lebenden Knopf nichts baut. Fehlen die Felder, baut jede Seite mit Formular Byte für Byte wie bisher.
+`base.css`, `shared.js`, Presets, `pages/` und `api/` sind unverändert; neue `lp-`-Klassen gibt es nicht.
+
+### Added
+- `lp/bausteine.json`: Feld `termin.sichtbar` und Seitenfeld `meta.anrede` (`du` | `Sie`), beide seit 3.86.0; Bausteine „termin“ und „abschluss“ geändert 3.86.0.
+- `Kontext::ABSCHALTBAR` (anmeldung, termin) und `Kontext::anrede()` (meta.anrede, sonst die des Profils).
+- `Profil::PIXEL_OHNE_FORMULAR`: Bannertext ohne „und dich anmeldest“ / „und sich anmelden“.
+- Musterbuch `termin--karte--ohne`; Prüfliste: Punkt „Seite ohne Termin“.
+
+### Changed
+- `Kontext::abgeschaltet()`: auch ein Termin mit `sichtbar: false`. Er baut nichts (kein JSON-LD-Event), `hat(['termin'])` findet ihn nicht (keine Uhr im
+  Kopfbereich), und jeder Knopf zu ihm fällt weg.
+- `Schema`: Bei einem abgeschalteten Baustein sind seine Felder nicht Pflicht (auch `termine` darf leer sein); was dasteht, wird weiter geprüft.
+- `Pruefer`: Ein abgeschalteter Termin sperrt nicht, wenn alle Termine vorbei sind, und sein Preis zählt nicht gegen „kostenlos“.
+- `Kontext::du()` und das Cookie-Banner (`Profil::pixelText($daten, $anrede, $formular)`) folgen `meta.anrede`; ein eigener Bannertext des Profils hat weiter Vorrang.
+- Baustein „abschluss“: ohne Text und mit einem Knopf ins Leere baut er nichts statt eines leeren Bandes mit Überschrift (bisher 3.85.0: Überschrift allein).
+
+### Tests
+- `tests/ohnetermin.test.php` (OT01–OT08): Katalog, Schema, Byte-Gleichheit mit Termin, Bau ohne Termin, Prüfer, Anrede und Banner, Abschluss, Musterbuch/Prüfliste/Skill/CHANGELOG.
+- `tests/ohneanmeldung.test.php` OA04: der Abschluss ohne Text baut ohne Formular nichts mehr (mit Text bleibt er, OT07).
+
+---
+
 ## [3.85.0] — 2026-12-12
 
 Landingpage **ohne Anmeldeformular**: Der Baustein „anmeldung“ bekommt den Schalter `sichtbar` (janein, Vorgabe an). Mit `"sichtbar": false` ist die Seite

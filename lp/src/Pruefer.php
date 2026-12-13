@@ -290,7 +290,7 @@ final class Pruefer
     /** Hat ein Termin einen Preis ab 1 Euro (bei 0 = ausdrücklich kostenlos passen die Texte), darf kein Text „kostenlos“ oder „gratis“ versprechen (Entwurf 2026-10-06, Abschnitt 4). */
     private function preis(): void
     {
-        $mitPreis = array_filter($this->plan['bausteine'] ?? [], static fn ($b) => ($b['typ'] ?? null) === 'termin' && is_int($b['preis'] ?? null) && $b['preis'] >= 1);
+        $mitPreis = array_filter($this->plan['bausteine'] ?? [], static fn ($b) => ($b['typ'] ?? null) === 'termin' && !Kontext::abgeschaltet($b) && is_int($b['preis'] ?? null) && $b['preis'] >= 1);
         if ($mitPreis === []) {
             return;
         }
@@ -532,7 +532,7 @@ final class Pruefer
     {
         $jetzt = strtotime(Text::iso($heute));
         foreach ($this->plan['bausteine'] as $i => $b) {
-            if ($b['typ'] !== 'termin') {
+            if ($b['typ'] !== 'termin' || Kontext::abgeschaltet($b)) {   // ohne Termin (3.86.0): eine Dauer-Seite, nichts läuft ab
                 continue;
             }
             $wo = $this->wo("bausteine.$i");

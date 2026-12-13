@@ -1,5 +1,5 @@
 {
-  "version": "3.85.0",
+  "version": "3.86.0",
   "seite": {
     "felder": {
       "titel":        { "typ": "zeile", "label": "Seitentitel", "max": 60, "pflicht": true },
@@ -7,6 +7,7 @@
       "vorschaubild": { "typ": "bilddatei", "label": "Vorschaubild", "fehlt": "beim Teilen des Links erscheint das Bild des Kopfbereichs (ohne Kopfbild: keine Bildkarte)" },
       "adresse":      { "typ": "kennung", "label": "Adresse der Seite im Netz", "muster": "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/\\z", "fehlt": "die Seite gibt beim Teilen keine Karte aus (og:url, og:image, twitter:card); setzt der Betreiber, nie der Kunde" },
       "indexieren":   { "typ": "janein", "label": "In Suchmaschinen zeigen" },
+      "anrede":       { "typ": "auswahl", "label": "Anrede der Seite", "werte": ["du", "Sie"], "seit": "3.86.0", "fehlt": "die Seite spricht in der Anrede des Profils; nur eintragen, wenn diese Seite anders anredet als das Profil (z. B. Sie auf einem Du-Profil) — gilt für alle festen Sätze des Baukastens, auch das Cookie-Banner" },
       "meta_pixel_id": { "typ": "kennung", "label": "Meta-Pixel-ID", "muster": "^[0-9]{10,20}\\z", "seit": "3.73.0", "fehlt": "kein Meta-Pixel und kein Einwilligungsbanner; mit ID zeigt die Seite ein Banner (Zustimmen oder Ablehnen) und lädt das Meta-Pixel erst nach der Zustimmung; die Datenschutzerklärung im Profil muss Meta nennen; nur eintragen, wenn der Inhaber der Seite die ID nennt — nie erfinden" }
     }
   },
@@ -84,7 +85,7 @@
       }
     },
     "termin": {
-      "name": "Termin", "seit": "3.51.0", "geaendert": "3.52.0",
+      "name": "Termin", "seit": "3.51.0", "geaendert": "3.86.0",
       "klassen": {
         "lp-termin": "3.51.0", "lp-termin--karte": "3.51.0", "lp-termin--band": "3.51.0", "lp-termin-liste": "3.51.0",
         "lp-termin-eintrag": "3.51.0", "lp-termin-zeit": "3.51.0", "lp-termin-ort": "3.51.0", "lp-termin-leer": "3.51.0", "lp-termin-preis": "3.52.0"
@@ -98,6 +99,8 @@
                                     "dauer_min": { "typ": "zahl", "label": "Dauer in Minuten", "min": 15, "max": 600 } } },
         "ort":       { "typ": "zeile", "label": "Ort", "max": 120, "pflicht": true },
         "wenn_leer": { "typ": "zeile", "label": "Text ohne Termin", "max": 120, "pflicht": true },
+        "sichtbar":  { "typ": "janein", "label": "Termin auf der Seite zeigen", "seit": "3.86.0",
+                       "fehlt": "der Termin steht auf der Seite (wie bisher); mit false ist die Seite ohne Termin (eine Dauer-Seite, z. B. für Imagewerbung): der Abschnitt baut nichts, kein Termin in den Suchmaschinen-Daten, keine Uhr im Kopfbereich, und jeder Knopf zu ihm fällt weg. termine, ort und wenn_leer sind dann nicht Pflicht, und der Prüfer sperrt nicht, wenn alle Termine vorbei sind" },
         "preis":     { "typ": "zahl", "label": "Preis in Euro", "min": 0, "max": 9999,
                        "fehlt": "Die Seite zeigt keine Preiszeile und meldet Suchmaschinen weder „kostenlos“ noch einen Preis; „Teilnahme kostenlos“ und `isAccessibleForFree` gibt es nur bei ausdrücklich `preis` 0" },
         "knopf":     { "typ": "knopf", "label": "Knopf" }
@@ -258,7 +261,7 @@
       }
     },
     "abschluss": {
-      "name": "Abschluss", "seit": "3.51.0", "geaendert": "3.51.0",
+      "name": "Abschluss", "seit": "3.51.0", "geaendert": "3.86.0",
       "klassen": {
         "lp-abschluss": "3.51.0", "lp-abschluss--akzent": "3.51.0", "lp-abschluss--schlicht": "3.51.0", "lp-abschluss-text": "3.51.0"
       },

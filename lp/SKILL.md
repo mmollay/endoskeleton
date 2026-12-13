@@ -118,9 +118,10 @@ der Breite ihrer Verwendung (`Kontext::GROESSEN`) — dann bekommen breite Bilde
 | `vorschaubild` | bilddatei | – | `bestand/…` oder `img/…`; fehlt: beim Teilen des Links erscheint das Bild des Kopfbereichs (ohne Kopfbild: keine Bildkarte) |
 | `adresse` | kennung | – | `^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/\z`; fehlt: die Seite gibt beim Teilen keine Karte aus (og:url, og:image, twitter:card); setzt der Betreiber, nie der Kunde |
 | `indexieren` | janein | – | `true` / `false` |
+| `anrede` | auswahl | – | eines von `du`, `Sie`; seit 3.86.0; fehlt: die Seite spricht in der Anrede des Profils; nur eintragen, wenn diese Seite anders anredet als das Profil (z. B. Sie auf einem Du-Profil) — gilt für alle festen Sätze des Baukastens, auch das Cookie-Banner |
 | `meta_pixel_id` | kennung | – | `^[0-9]{10,20}\z`; seit 3.73.0; fehlt: kein Meta-Pixel und kein Einwilligungsbanner; mit ID zeigt die Seite ein Banner (Zustimmen oder Ablehnen) und lädt das Meta-Pixel erst nach der Zustimmung; die Datenschutzerklärung im Profil muss Meta nennen; nur eintragen, wenn der Inhaber der Seite die ID nennt — nie erfinden |
 
-## Bausteine (Katalog 3.85.0)
+## Bausteine (Katalog 3.86.0)
 
 _Erzeugt aus `lp/bausteine.json` mit `php ci/skill-bauen.php` — nicht von Hand ändern._
 
@@ -171,7 +172,7 @@ Varianten: `bild-rechts`, `bild-hinten`, `schlicht` · seit 3.51.0, geändert 3.
 
 ### `termin` — Termin
 
-Varianten: `karte`, `band` · seit 3.51.0, geändert 3.52.0 · höchstens 2-mal
+Varianten: `karte`, `band` · seit 3.51.0, geändert 3.86.0 · höchstens 2-mal
 
 | Feld | Typ | Pflicht | Grenzen |
 |---|---|---|---|
@@ -182,6 +183,7 @@ Varianten: `karte`, `band` · seit 3.51.0, geändert 3.52.0 · höchstens 2-mal
 | `termine[].dauer_min` | zahl | – | 15–600 |
 | `ort` | zeile | ja | eine Zeile, ≤ 120 Zeichen |
 | `wenn_leer` | zeile | ja | eine Zeile, ≤ 120 Zeichen |
+| `sichtbar` | janein | – | `true` / `false`; seit 3.86.0; fehlt: der Termin steht auf der Seite (wie bisher); mit false ist die Seite ohne Termin (eine Dauer-Seite, z. B. für Imagewerbung): der Abschnitt baut nichts, kein Termin in den Suchmaschinen-Daten, keine Uhr im Kopfbereich, und jeder Knopf zu ihm fällt weg. termine, ort und wenn_leer sind dann nicht Pflicht, und der Prüfer sperrt nicht, wenn alle Termine vorbei sind |
 | `preis` | zahl | – | 0–9999; fehlt: Die Seite zeigt keine Preiszeile und meldet Suchmaschinen weder „kostenlos“ noch einen Preis; „Teilnahme kostenlos“ und `isAccessibleForFree` gibt es nur bei ausdrücklich `preis` 0 |
 | `knopf` | knopf | – | `{"text": ≤ 40 Zeichen, "ziel": "#anker" | "https://…"}` |
 
@@ -369,7 +371,7 @@ Varianten: `schlicht`, `bild-links` · seit 3.52.0, geändert 3.52.0 · höchste
 
 ### `abschluss` — Abschluss
 
-Varianten: `akzent`, `schlicht` · seit 3.51.0, geändert 3.51.0
+Varianten: `akzent`, `schlicht` · seit 3.51.0, geändert 3.86.0
 
 | Feld | Typ | Pflicht | Grenzen |
 |---|---|---|---|

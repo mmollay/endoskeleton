@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prüfliste der Landingpage-Bausteine – Endoskeleton 3.85.0</title>
+<title>Prüfliste der Landingpage-Bausteine – Endoskeleton 3.86.0</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="hero--schlicht/es/lp.css?v=fa3057342c">
+<link rel="stylesheet" href="hero--schlicht/es/lp.css?v=6c0b7de47a">
 </head>
 <body class="lp-seite">
 <main id="inhalt" class="lp-inhalt">
@@ -67,6 +67,10 @@
 <h2>Seite ohne Anmeldeformular</h2>
 <ul>
 <li>Mit „sichtbar“: false baut die Anmeldung nichts, kein Knopf führt mehr zu ihr (Kopfbereich, Schnellwahl, Abschluss, Termin, Knopf nach dem Video), und der Prüfer verlangt kein Formularziel; ohne das Feld baut jede Seite wie bisher. <span>(automatisch: <code>tests/ohneanmeldung.test.php</code>, <code>lp/musterbuch/anmeldung--karte--ohne.json</code>)</span></li>
+</ul>
+<h2>Seite ohne Termin</h2>
+<ul>
+<li>Mit „sichtbar“: false baut der Termin nichts (kein Abschnitt, kein JSON-LD-Event, keine Uhr), kein Knopf führt zu ihm, termine/ort/wenn_leer sind nicht Pflicht, vergangene Termine sperren nicht; ein Abschluss ohne Text und ohne lebenden Knopf baut nichts; meta.anrede gilt für feste Sätze und das Cookie-Banner, das ohne Formular nicht vom Anmelden spricht. Ohne die Felder baut jede Seite wie bisher. <span>(automatisch: <code>tests/ohnetermin.test.php</code>, <code>lp/musterbuch/termin--karte--ohne.json</code>)</span></li>
 </ul>
 <h2>Bildschirmleser</h2>
 <ul>
