@@ -1120,6 +1120,42 @@ section.lp-anmeldung {
   color: var(--text-muted);
 }
 
+/* ─── TEXT MIT BILD (3.90.0) ────────────────────────────────────────────── */
+/* Im HTML steht der Text vor dem Bild; auf dem Handy rückt das Bild nach oben, ab 48rem steht es rechts (Vorgabe) oder links neben dem Text. */
+.lp-bildtext-inhalt {
+  display: grid;
+  gap: var(--space-lg);
+  align-items: center;
+}
+
+.lp-bildtext-bild {
+  order: -1;
+  width: 100%;
+  height: auto;
+  border-radius: var(--radius-lg);
+}
+
+.lp-bildtext-text {
+  display: grid;
+  gap: var(--space-md);
+  min-width: 0;
+}
+
+.lp-bildtext-text > * {
+  min-width: 0;
+  margin: 0;
+}
+
+@media (min-width: 48rem) {
+  .lp-bildtext-inhalt {
+    grid-template-columns: 1fr 1fr;
+  }
+
+  .lp-bildtext--bild-rechts .lp-bildtext-bild {
+    order: 0;
+  }
+}
+
 /* ─── ABSCHLUSS ─────────────────────────────────────────────────────────── */
 section.lp-abschluss--akzent {
   background: var(--lp-akzent);
@@ -1824,6 +1860,7 @@ section.lp-zahlen--band {
   .lp-termin-eintrag,
   .lp-erfahrung,
   .lp-person-inhalt,
+  .lp-bildtext-inhalt,
   .lp-video-rahmen,
   .lp-bewegung-figur,
   .lp-angebot,

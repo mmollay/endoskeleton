@@ -1,5 +1,5 @@
 {
-  "version": "3.89.0",
+  "version": "3.90.0",
   "seite": {
     "felder": {
       "titel":        { "typ": "zeile", "label": "Seitentitel", "max": 60, "pflicht": true },
@@ -502,6 +502,26 @@
       "beispiel": {
         "typ": "kontakt", "variante": "standard", "kennzeichnung": "Kontakt", "titel": "Du erreichst uns persönlich",
         "text": "Fragen vor dem Vortrag beantworten wir gern.", "telefon": "+43 1 234 56 78", "email": "post@example.org"
+      }
+    },
+    "bildtext": {
+      "name": "Text mit Bild", "seit": "3.90.0", "geaendert": "3.90.0",
+      "klassen": {
+        "lp-bildtext": "3.90.0", "lp-bildtext--bild-rechts": "3.90.0", "lp-bildtext--bild-links": "3.90.0", "lp-bildtext-inhalt": "3.90.0",
+        "lp-bildtext-text": "3.90.0", "lp-bildtext-bild": "3.90.0"
+      },
+      "varianten": ["bild-rechts", "bild-links"],
+      "felder": {
+        "titel": { "typ": "zeile", "label": "Überschrift", "max": 80, "pflicht": true },
+        "text":  { "typ": "absatz", "label": "Text", "max": 400, "pflicht": true },
+        "bild":  { "typ": "bild", "label": "Bild", "pflicht": true },
+        "knopf": { "typ": "knopf", "label": "Knopf", "fehlt": "kein Knopf unter dem Text" }
+      },
+      "regeln": { "hoechstens": 6 },
+      "beispiel": {
+        "typ": "bildtext", "variante": "bild-rechts", "titel": "So läuft der Abend ab",
+        "text": "Nach einem kurzen Vortrag beantworten wir deine Fragen. Du brauchst nichts vorzubereiten.",
+        "bild": { "datei": "bestand/beispiel-vortrag.webp" }, "knopf": { "text": "Platz sichern", "ziel": "#anmeldung" }
       }
     }
   }

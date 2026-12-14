@@ -4,6 +4,20 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
+## [3.90.0] — 2026-12-14
+
+Neuer Baustein **„Text mit Bild“** (`bildtext`): Überschrift, Text und auf Wunsch ein Knopf neben einem Bild — Variante `bild-rechts` (Vorgabe)
+oder `bild-links`, auf dem Handy steht das Bild über dem Text. Beliebig oft auf einer Seite (höchstens 6). Ohne Skript.
+`base.css`, `shared.js`, Presets, `pages/` und `api/` sind unverändert; bestehende Seiten ändern sich nicht.
+
+### Added
+- `lp/bausteine.json`: Baustein `bildtext` — Felder `titel` (Zeile bis 80, Pflicht), `text` (Absatz bis 400, Pflicht), `bild` (Bild-Objekt `{datei, alt}` wie bei `person`, Pflicht; ohne Alt-Text sperrt der Prüfer wie bei jedem Bild), `knopf` (Knopf-Objekt `{text, ziel}`, frei); Regel `hoechstens: 6`.
+- `lp/bausteine/bildtext.php`: H2 wie bei den übrigen Abschnitten (Abschnitt mit `aria-labelledby`), im HTML Textspalte vor dem Bild (Lesereihenfolge), Bild mit Maßen und `srcset` (Größe „halb“).
+- Neue `lp-`-Klassen: `lp-bildtext`, `lp-bildtext--bild-rechts`, `lp-bildtext--bild-links`, `lp-bildtext-inhalt`, `lp-bildtext-text`, `lp-bildtext-bild`.
+- Musterbuch: `bildtext--bild-rechts`, `bildtext--bild-links`; Test `tests/bildtext.test.php`.
+
+---
+
 ## [3.89.0] — 2026-12-14
 
 Landingpage mit **Heatmap**: Wohin Besucher klicken und wie weit sie scrollen — dasselbe Verfahren wie bei den SSI-Webseiten. `lp.js` schickt beim ersten

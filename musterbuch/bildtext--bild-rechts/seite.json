@@ -1,0 +1,30 @@
+{
+    "format": 1,
+    "meta": {
+        "titel": "Musterbuch: Text mit Bild – bild-rechts",
+        "beschreibung": "Musterseite des Endoskeleton-Bausteins „Text mit Bild“ in der Variante „bild-rechts“."
+    },
+    "bausteine": [
+        {
+            "typ": "hero",
+            "variante": "schlicht",
+            "anker": "start",
+            "dachzeile": "Musterbuch",
+            "titel": "Text mit Bild – bild-rechts",
+            "text": "Baustein „bildtext“ in der Variante „bild-rechts“ (seit 3.90.0, geändert 3.90.0)."
+        },
+        {
+            "typ": "bildtext",
+            "variante": "bild-rechts",
+            "titel": "So läuft der Abend ab",
+            "text": "Nach einem kurzen Vortrag beantworten wir deine Fragen.\nDu brauchst nichts vorzubereiten.",
+            "bild": {
+                "datei": "bestand/beispiel-vortrag.webp"
+            },
+            "knopf": {
+                "text": "Nach oben",
+                "ziel": "#start"
+            }
+        }
+    ]
+}

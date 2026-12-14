@@ -133,7 +133,7 @@ der Breite ihrer Verwendung (`Kontext::GROESSEN`) — dann bekommen breite Bilde
 | `meta_pixel_id` | kennung | – | `^[0-9]{10,20}\z`; seit 3.73.0; fehlt: kein Meta-Pixel und kein Einwilligungsbanner; mit ID zeigt die Seite ein Banner (Zustimmen oder Ablehnen) und lädt das Meta-Pixel erst nach der Zustimmung; die Datenschutzerklärung im Profil muss Meta nennen; nur eintragen, wenn der Inhaber der Seite die ID nennt — nie erfinden |
 | `ga4_id` | kennung | – | `^G-[A-Z0-9]{4,12}\z`; seit 3.87.0; fehlt: kein Google Analytics; mit Mess-ID (G-…, kein Tag Manager) zeigt die Seite dasselbe Banner wie für das Meta-Pixel (beides zusammen: ein Banner, eine Wahl) und lädt gtag.js erst nach der Zustimmung; die Datenschutzerklärung bekommt einen Absatz „Google Analytics“, wenn das Profil Google Analytics nicht selbst nennt; nur eintragen, wenn der Inhaber der Seite die Mess-ID nennt — nie erfinden |
 
-## Bausteine (Katalog 3.89.0)
+## Bausteine (Katalog 3.90.0)
 
 _Erzeugt aus `lp/bausteine.json` mit `php ci/skill-bauen.php` — nicht von Hand ändern._
 
@@ -719,5 +719,32 @@ Varianten: `standard` · seit 3.80.0, geändert 3.80.0 · höchstens 1-mal
     "text": "Fragen vor dem Vortrag beantworten wir gern.",
     "telefon": "+43 1 234 56 78",
     "email": "post@example.org"
+}
+```
+
+### `bildtext` — Text mit Bild
+
+Varianten: `bild-rechts`, `bild-links` · seit 3.90.0, geändert 3.90.0 · höchstens 6-mal
+
+| Feld | Typ | Pflicht | Grenzen |
+|---|---|---|---|
+| `titel` | zeile | ja | eine Zeile, ≤ 80 Zeichen |
+| `text` | absatz | ja | ≤ 400 Zeichen, Leerzeile = Absatz, `**fett**` |
+| `bild` | bild | ja | `{"datei": "bestand/…" | "img/…", "alt": …, "dekorativ": true}` |
+| `knopf` | knopf | – | `{"text": ≤ 40 Zeichen, "ziel": "#anker" | "https://…"}`; fehlt: kein Knopf unter dem Text |
+
+```json
+{
+    "typ": "bildtext",
+    "variante": "bild-rechts",
+    "titel": "So läuft der Abend ab",
+    "text": "Nach einem kurzen Vortrag beantworten wir deine Fragen. Du brauchst nichts vorzubereiten.",
+    "bild": {
+        "datei": "bestand/beispiel-vortrag.webp"
+    },
+    "knopf": {
+        "text": "Platz sichern",
+        "ziel": "#anmeldung"
+    }
 }
 ```

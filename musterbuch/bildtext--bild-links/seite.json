@@ -1,0 +1,27 @@
+{
+    "format": 1,
+    "meta": {
+        "titel": "Musterbuch: Text mit Bild – bild-links",
+        "beschreibung": "Musterseite des Endoskeleton-Bausteins „Text mit Bild“ in der Variante „bild-links“."
+    },
+    "bausteine": [
+        {
+            "typ": "hero",
+            "variante": "schlicht",
+            "anker": "start",
+            "dachzeile": "Musterbuch",
+            "titel": "Text mit Bild – bild-links",
+            "text": "Baustein „bildtext“ in der Variante „bild-links“ (seit 3.90.0, geändert 3.90.0)."
+        },
+        {
+            "typ": "bildtext",
+            "variante": "bild-links",
+            "titel": "Ein Ort zum Durchatmen",
+            "text": "Zwischen den Teilen gibt es Pausen an der frischen Luft. Wer möchte, geht eine kleine Runde mit.",
+            "bild": {
+                "datei": "bestand/beispiel-landschaft.webp",
+                "alt": "Hügel unter blauem Himmel, Blick vom Seminarhaus"
+            }
+        }
+    ]
+}

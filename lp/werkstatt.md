@@ -1,4 +1,4 @@
-# Landingpage bearbeiten (Endoskeleton 3.89.0)
+# Landingpage bearbeiten (Endoskeleton 3.90.0)
 
 _Erzeugt aus `lp/bausteine.json` mit `php ci/skill-bauen.php` — nicht von Hand ändern._
 
@@ -596,5 +596,32 @@ Varianten: `standard` · höchstens 1-mal
     "text": "Fragen vor dem Vortrag beantworten wir gern.",
     "telefon": "+43 1 234 56 78",
     "email": "post@example.org"
+}
+```
+
+### Text mit Bild (`bildtext`)
+
+Varianten: `bild-rechts`, `bild-links` · höchstens 6-mal
+
+| Feld | Typ | Pflicht | Grenzen |
+|---|---|---|---|
+| `titel` | zeile | ja | eine Zeile, ≤ 80 Zeichen |
+| `text` | absatz | ja | ≤ 400 Zeichen, Leerzeile = Absatz, `**fett**` |
+| `bild` | bild | ja | `{"datei": "bestand/…" | "img/…", "alt": …, "dekorativ": true}` |
+| `knopf` | knopf | – | `{"text": ≤ 40 Zeichen, "ziel": "#anker" | "https://…"}`; fehlt: kein Knopf unter dem Text |
+
+```json
+{
+    "typ": "bildtext",
+    "variante": "bild-rechts",
+    "titel": "So läuft der Abend ab",
+    "text": "Nach einem kurzen Vortrag beantworten wir deine Fragen. Du brauchst nichts vorzubereiten.",
+    "bild": {
+        "datei": "bestand/beispiel-vortrag.webp"
+    },
+    "knopf": {
+        "text": "Platz sichern",
+        "ziel": "#anmeldung"
+    }
 }
 ```
