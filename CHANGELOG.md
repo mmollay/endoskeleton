@@ -4,6 +4,22 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
+## [3.89.0] — 2026-12-14
+
+Landingpage mit **Heatmap**: Wohin Besucher klicken und wie weit sie scrollen — dasselbe Verfahren wie bei den SSI-Webseiten. `lp.js` schickt beim ersten
+Verlassen der Seite EINMAL die Nachricht „heatmap“ (Vertrag v2) an dieselbe Zähl-Adresse; das Panel zeigt sie im Reiter „Ergebnisse“ → „Heatmap“.
+Keine Cookies, kein Web-Speicher, keine Kennung des Besuchers; Do Not Track, Global Privacy Control und `data-lp-statistik="aus"` gelten auch hier.
+`base.css`, `shared.js`, Presets, `pages/` und `api/` sind unverändert; neue `lp-`-Klassen gibt es nicht; am HTML der Seiten ändert sich nur der Versionsstempel von `lp.js`.
+
+### Added
+- `lp/lp.js`: Heatmap im Statistik-Block — höchstens 30 Klicks `[x % der Breite, y ‰ der Seitenhöhe, Index]`, höchstens 12 Namen (`data-heatmap`, `id` oder Text eines Links/Knopfs, 40 Zeichen; Eingabefelder nie), Tiefe in 5-%-Schritten; über 2000 Byte ohne Namen. Die Seitenhöhe wird beim Verlassen einmal gelesen (geteilt mit „verlassen“).
+- Test `tests/heatmap.test.php`; Browsertest: genau eine Nachricht, auch nach mehrfachem Verlassen; Felder des Vertrags; kein Feldinhalt, kein Feldname; Abschalter senden auch keine Heatmap; Seite ohne Formular.
+
+### Changed
+- Bestehende Seiten senden die Heatmap erst nach Anheben der Marke auf 3.89.0 und neuem Veröffentlichen.
+
+---
+
 ## [3.88.0] — 2026-12-14
 
 Landingpage **zählt auch ohne Anmeldeformular**: Bis 3.87.0 las `lp.js` Liste und Zähl-Adresse der anonymen Statistik nur aus dem Formular — eine Seite

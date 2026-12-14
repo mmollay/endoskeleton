@@ -92,13 +92,15 @@ async function oeffnen(browser, name, breite, optionen = {}) {
   const fremd = [];
   const abfragen = [];
   const beacons = [];
+  const heat = [];   // Heatmap-Nachrichten (3.89.0) getrennt, damit die Abfolge der Statistik-Ereignisse gleich bleibt
   const anmeldungen = [];
   const angefragt = [];
   for (const skript of optionen.init || []) { await kontext.addInitScript(skript); }
   await page.route('**/*', (r) => {
     const u = new URL(r.request().url());
     if (u.host === 'beispiel.invalid' && /^\/(lp\/)?treffer$/.test(u.pathname)) {
-      beacons.push({ adresse: u.href, methode: r.request().method(), typ: r.request().headers()['content-type'] || '', text: r.request().postData() || '' });
+      const eintrag = { adresse: u.href, methode: r.request().method(), typ: r.request().headers()['content-type'] || '', text: r.request().postData() || '' };
+      (/"art":"heatmap"/.test(eintrag.text) ? heat : beacons).push(eintrag);
       return r.fulfill({ status: 204 });
     }
     if (optionen.anmelden && u.host === 'beispiel.invalid' && /^\/(lp\/)?anmelden$/.test(u.pathname)) {
@@ -123,7 +125,7 @@ async function oeffnen(browser, name, breite, optionen = {}) {
   });
   if (optionen.uhr) { await page.clock.install({ time: new Date(optionen.uhr) }); }
   await page.goto(`http://lp.test/${name}${name && !name.endsWith('.html') ? '/' : ''}${optionen.suche || ''}`);   // pruefliste.html (3.70.0) ohne Schrägstrich
-  return { page, fremd, kontext, abfragen, beacons, anmeldungen, angefragt };
+  return { page, fremd, kontext, abfragen, beacons, heat, anmeldungen, angefragt };
 }
 
 /**
@@ -1256,6 +1258,48 @@ async function tastaturRundgang(page, hoechstens = 150) {
       await kontext.close();
     }
 
+    // Heatmap (3.89.0): beim ersten Verlassen EINE Nachricht „heatmap“ — Klicks als Anteil, Namen nur von Links und Knöpfen, nie von Eingabefeldern
+    {
+      const { page, fremd, kontext, beacons, heat } = await oeffnen(browser, 'anmeldung--karte', 390, { init: [SPION] });
+      await warten(page);
+      await page.click('#lp-f-vorname');
+      await page.fill('#lp-f-vorname', 'Geheimer Name');
+      await page.click('.lp-formular button[type="submit"]');
+      await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+      await warten(page);
+      pruefe(heat.length === 0, `Heatmap: vor dem Verlassen nichts gesendet (${heat.length})`);
+      await gehen(page);
+      await warten(page);
+      await page.evaluate(() => { document.dispatchEvent(new Event('visibilitychange')); });
+      await gehen(page);
+      await warten(page);
+      pruefe(heat.length === 1, `Heatmap: genau eine Nachricht, auch nach zweimal Verlassen (${heat.length})`);
+      const h = heat[0] ? JSON.parse(heat[0].text) : {};
+      const liste = await page.evaluate(() => document.querySelector('input[name="liste"]').value);
+      pruefe(Object.keys(h).sort().join() === 'art,breite,e,k,liste,pfad,tiefe,v' && h.v === 2 && h.art === 'heatmap' && h.liste === liste && h.pfad === '/anmeldung--karte/' && h.breite === 390,
+        `Heatmap: genau die Felder des Vertrags (${heat[0] && heat[0].text})`);
+      pruefe(Number.isInteger(h.tiefe) && h.tiefe % 5 === 0 && h.tiefe >= 50 && h.tiefe <= 100, `Heatmap: Tiefe in 5-%-Schritten nach dem Scrollen (${h.tiefe})`);
+      const k = Array.isArray(h.k) ? h.k : [];
+      pruefe(k.length === 2 && k.every((z) => z.length === 3 && z[0] >= 0 && z[0] <= 99 && z[1] >= 0 && z[1] <= 999), `Heatmap: zwei Klicks als [x %, y ‰, Name] (${JSON.stringify(k)})`);
+      pruefe(k[0] && k[0][2] === -1 && Array.isArray(h.e) && h.e.length === 1 && k[1] && h.e[k[1][2]] && h.e[k[1][2]].startsWith('button: '), `Heatmap: Eingabefeld ohne Namen, Knopf mit seinem Text (${JSON.stringify(h.e)})`);
+      pruefe(!heat[0].text.includes('Geheimer') && !heat[0].text.includes('vorname'), 'Heatmap: weder Feldinhalt noch Feldname in der Nachricht');
+      pruefe(heat[0].adresse === 'https://beispiel.invalid/treffer' && heat[0].methode === 'POST' && heat[0].typ.startsWith('text/plain') && heat[0].text.length <= 2000, `Heatmap: an die Zähl-Adresse, text/plain, höchstens 2000 Byte (${heat[0] && heat[0].adresse})`);
+      pruefe(art(beacons).filter((a) => a === 'verlassen').length >= 1 && !art(beacons).includes('heatmap'), `Heatmap: die Statistik-Ereignisse laufen unverändert (${art(beacons)})`);
+      const spur = await page.evaluate(() => ({ zugriffe: window.__zugriffe.slice(), cookie: document.cookie }));
+      pruefe(spur.zugriffe.length === 0 && spur.cookie === '' && (await kontext.cookies()).length === 0 && fremd.length === 0, `Heatmap: keine Cookies, kein Web-Speicher, keine Fremdanfrage (${spur.zugriffe}, ${fremd.join(', ')})`);
+      await kontext.close();
+    }
+    // Heatmap auch ohne Anmeldeformular (Zähl-Adresse am <body>, 3.88.0)
+    {
+      const { page, kontext, heat } = await oeffnen(browser, 'anmeldung--karte--ohne', 390);
+      await warten(page);
+      await gehen(page);
+      await warten(page);
+      const h = heat[0] ? JSON.parse(heat[0].text) : {};
+      pruefe(heat.length === 1 && h.art === 'heatmap' && h.liste === 'beispiel-abend' && Array.isArray(h.k) && h.k.length === 0, `Heatmap ohne Formular: eine Nachricht, ohne Klicks (${heat[0] && heat[0].text})`);
+      await kontext.close();
+    }
+
     // Verzicht: Do Not Track, Global Privacy Control, Abmeldung am body, Seite ohne Formular, Formular ohne Statistik-Ziel
     const ohneAction = (html) => html.replace(/ action="[^"]*"/, '');
     const fremdesZiel = (html) => html.replace(/\/anmelden"/, '/andere/stelle"');
@@ -1270,7 +1314,7 @@ async function tastaturRundgang(page, hoechstens = 150) {
       ['Formular ohne Ziel', 'anmeldung--karte', { umschreiben: ohneAction }],
       ['Formular mit fremdem Ziel (nicht …/anmelden)', 'anmeldung--karte', { umschreiben: fremdesZiel }],
     ]) {
-      const { page, fremd, kontext, beacons } = await oeffnen(browser, name, 390, optionen);
+      const { page, fremd, kontext, beacons, heat } = await oeffnen(browser, name, 390, optionen);
       if (name === 'anmeldung--karte') {
         await page.focus('#lp-f-vorname');
         await ausfuellen(page);
@@ -1279,7 +1323,7 @@ async function tastaturRundgang(page, hoechstens = 150) {
       }
       await gehen(page);
       await warten(page);
-      pruefe(beacons.length === 0, `Statistik: ${was} → kein Beacon, auch kein verlassen (${beacons.length})`);
+      pruefe(beacons.length === 0 && heat.length === 0, `Statistik: ${was} → kein Beacon, auch kein verlassen und keine Heatmap (${beacons.length}, ${heat.length})`);
       pruefe(fremd.length === 0, `Statistik: ${was} → auch keine Anfrage an eine andere Adresse (${fremd.join(', ')})`);
       await kontext.close();
     }

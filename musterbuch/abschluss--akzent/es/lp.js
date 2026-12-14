@@ -369,6 +369,7 @@
   // Zeit seit dem letzten Senden, mindestens 1, alle zusammen höchstens 3600) und tiefe (bisher weitester unterer Fensterrand in Prozent der
   // Seitenhöhe, auf 0|25|50|75|100 gerundet) hinaus, nie zweimal ohne Rückkehr dazwischen; ohne gezählten aufruf (nie sichtbar, Rückkehrseite) nichts.
   // Ist der Tab nach über 60 Sekunden wieder sichtbar, geht ein „da“ ohne dauer und tiefe hinaus.
+  // Heatmap (3.89.0): beim ersten Verlassen geht EINMAL „heatmap“ hinaus — dasselbe Format wie das Heatmap-Skript der SSI-Webseiten (siehe unten).
   try {
     var form = document.querySelector('form.lp-formular'), liste = form && form.querySelector('input[name="liste"]');
     var aktion = form && form.getAttribute('action'), ziel = aktion && new URL(aktion, location.href), am = document.body.dataset;
@@ -421,6 +422,43 @@
         var knopf = ereignis.target.closest && ereignis.target.closest('[data-lp-knopf]'), name = knopf && knopf.dataset.lpKnopf;
         if (name && !geklickt[name]) { geklickt[name] = true; melden('klick', undefined, undefined, name); }
       });
+      // Heatmap (3.89.0): Klicks als Anteil der Breite (Prozent) und der Seitenhöhe (Promille) — so liegen sie bei jeder Fensterbreite ungefähr an derselben
+      // Stelle des Inhalts —, dazu der Name des geklickten Links oder Knopfs (data-heatmap, id oder sein Text, höchstens 40 Zeichen; Eingabefelder nie:
+      // kein Inhalt, keine Feldnamen). Höchstens 30 Klicks und 12 Namen; nichts davon kennt den Besucher. Gesendet wird beim ersten Verlassen (gehen).
+      var klicks = [], namen = [], heatGesendet = false;
+      var sauber = function (t) { return String(t || '').replace(/\s+/g, ' ').replace(/[<>"\]]/g, '').trim().slice(0, 40).trim(); };
+      var heatName = function (el) {
+        var tag = el.tagName.toLowerCase(), eigen = el.getAttribute('data-heatmap');
+        if (eigen && sauber(eigen)) { return tag + '[data-heatmap=' + sauber(eigen) + ']'; }
+        if (el.id && /^[A-Za-z0-9_-]{1,40}$/.test(el.id)) { return tag + '#' + el.id; }
+        if (tag === 'input' || tag === 'select' || tag === 'textarea') { return null; }
+        var text = sauber(el.getAttribute('aria-label') || el.textContent);
+        return text ? tag + ': ' + text : null;
+      };
+      document.addEventListener('click', function (ereignis) {
+        try {
+          if (klicks.length >= 30) { return; }
+          var x = Math.floor(ereignis.pageX / Math.max(1, document.documentElement.clientWidth || window.innerWidth) * 100);
+          var y = Math.floor(ereignis.pageY / Math.max(1, document.documentElement.scrollHeight) * 1000);
+          if (!(x >= 0) || !(y >= 0)) { return; }
+          var el = ereignis.target && ereignis.target.closest ? ereignis.target.closest('a, button, summary, [role="button"], [data-heatmap], input[type="submit"], input[type="button"]') : null;
+          var n = el ? heatName(el) : null, i = -1;
+          if (n) { i = namen.indexOf(n); if (i < 0 && namen.length < 12) { namen.push(n); i = namen.length - 1; } }
+          klicks.push([Math.min(99, x), Math.min(999, y), i]);
+        } catch (e) { /* die Heatmap darf keinen Klick stören */ }
+      }, { capture: true, passive: true });
+      var heatmap = function (hoehe) {
+        if (heatGesendet) { return; }
+        heatGesendet = true;
+        try {
+          var n = { v: 2, liste: liste.value.slice(0, 60), art: 'heatmap', pfad: location.pathname.slice(0, 120), breite: window.innerWidth,
+            tiefe: Math.round(Math.min(1, unten / hoehe) * 20) * 5, k: klicks, e: namen }, text = JSON.stringify(n);
+          if (new Blob([text]).size > 2000) {   // zu groß für die Annahme: ohne Namen, die Klicks bleiben
+            n.e = []; n.k = klicks.map(function (k) { return [k[0], k[1], -1]; }); text = JSON.stringify(n);
+          }
+          navigator.sendBeacon(ziel.href, new Blob([text], { type: 'text/plain;charset=UTF-8' }));
+        } catch (e) { /* die Heatmap darf das Verlassen nie stören */ }
+      };
       // Scroll-Ereignisse kommen höchstens einmal je Bildwechsel; gelesen wird nur die Position, die Seitenhöhe erst beim Verlassen.
       var tiefer = function () { unten = Math.max(unten, window.scrollY + window.innerHeight); };
       // Danach steht die Uhr bis zur Rückkehr: Verstecken und pagehide hintereinander senden einmal.
@@ -428,10 +466,11 @@
         try {
           if (seit === null) { return; }
           tiefer();
-          var tiefe = Math.round(Math.min(1, unten / Math.max(1, document.documentElement.scrollHeight)) * 4) * 25, jetzt = performance.now();
+          var hoehe = Math.max(1, document.documentElement.scrollHeight), tiefe = Math.round(Math.min(1, unten / hoehe) * 4) * 25, jetzt = performance.now();
           var dauer = Math.min(3600 - summe, Math.max(1, Math.round((jetzt - seit) / 1000)));
           summe += dauer; seit = null; weg = jetzt;
           melden('verlassen', dauer, tiefe);
+          heatmap(hoehe);   // einmal je Seitenaufruf, mit derselben Höhe
         } catch (e) { /* die Statistik darf das Verlassen nie stören */ }
       };
       window.addEventListener('scroll', tiefer, { passive: true });

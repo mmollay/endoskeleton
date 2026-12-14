@@ -102,6 +102,10 @@ Bestehende Seiten baut immer der Stand ihrer Marke:
   Track und Global Privacy Control beachtet `lp.js` immer). Die Datenschutzerklärung der Seite (`rechtliches/datenschutz.txt`
   im Profil) sollte es nennen, z. B.: „Wir zählen Aufrufe dieser Seite anonym — ohne Cookies und ohne Speicherung Ihrer
   IP-Adresse.“ Den Wortlaut vorher mit der Gegenstelle abgleichen (auch ein Webserver-Protokoll führt Adressen).
+- Heatmap (3.89.0): Unter denselben Bedingungen und Abschaltern schickt `lp.js` beim ersten Verlassen der Seite EINMAL die Nachricht „heatmap“ an
+  dieselbe Zähl-Adresse — dasselbe Format wie das Heatmap-Skript der SSI-Webseiten: Pfad, Fensterbreite, Scrolltiefe (5-%-Schritte), höchstens 30
+  Klicks als Anteil von Breite und Seitenhöhe und höchstens 12 Namen geklickter Links und Knöpfe (`data-heatmap`, `id` oder ihr Text, 40 Zeichen;
+  Eingabefelder nie). Keine Cookies, kein Web-Speicher, keine Kennung des Besuchers. Einen Knopf eindeutig benennen: `data-heatmap="name"`.
 - Nichts Kundenspezifisches ins Endoskeleton-Repo (es ist öffentlich) — Profile liegen in `lp.<kundendomain>/_profil/`.
 
 ## Einen Baustein hinzufügen (wie GRIDKit)
@@ -129,7 +133,7 @@ der Breite ihrer Verwendung (`Kontext::GROESSEN`) — dann bekommen breite Bilde
 | `meta_pixel_id` | kennung | – | `^[0-9]{10,20}\z`; seit 3.73.0; fehlt: kein Meta-Pixel und kein Einwilligungsbanner; mit ID zeigt die Seite ein Banner (Zustimmen oder Ablehnen) und lädt das Meta-Pixel erst nach der Zustimmung; die Datenschutzerklärung im Profil muss Meta nennen; nur eintragen, wenn der Inhaber der Seite die ID nennt — nie erfinden |
 | `ga4_id` | kennung | – | `^G-[A-Z0-9]{4,12}\z`; seit 3.87.0; fehlt: kein Google Analytics; mit Mess-ID (G-…, kein Tag Manager) zeigt die Seite dasselbe Banner wie für das Meta-Pixel (beides zusammen: ein Banner, eine Wahl) und lädt gtag.js erst nach der Zustimmung; die Datenschutzerklärung bekommt einen Absatz „Google Analytics“, wenn das Profil Google Analytics nicht selbst nennt; nur eintragen, wenn der Inhaber der Seite die Mess-ID nennt — nie erfinden |
 
-## Bausteine (Katalog 3.88.0)
+## Bausteine (Katalog 3.89.0)
 
 _Erzeugt aus `lp/bausteine.json` mit `php ci/skill-bauen.php` — nicht von Hand ändern._
 

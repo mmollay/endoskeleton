@@ -102,6 +102,10 @@ Bestehende Seiten baut immer der Stand ihrer Marke:
   Track und Global Privacy Control beachtet `lp.js` immer). Die Datenschutzerklärung der Seite (`rechtliches/datenschutz.txt`
   im Profil) sollte es nennen, z. B.: „Wir zählen Aufrufe dieser Seite anonym — ohne Cookies und ohne Speicherung Ihrer
   IP-Adresse.“ Den Wortlaut vorher mit der Gegenstelle abgleichen (auch ein Webserver-Protokoll führt Adressen).
+- Heatmap (3.89.0): Unter denselben Bedingungen und Abschaltern schickt `lp.js` beim ersten Verlassen der Seite EINMAL die Nachricht „heatmap“ an
+  dieselbe Zähl-Adresse — dasselbe Format wie das Heatmap-Skript der SSI-Webseiten: Pfad, Fensterbreite, Scrolltiefe (5-%-Schritte), höchstens 30
+  Klicks als Anteil von Breite und Seitenhöhe und höchstens 12 Namen geklickter Links und Knöpfe (`data-heatmap`, `id` oder ihr Text, 40 Zeichen;
+  Eingabefelder nie). Keine Cookies, kein Web-Speicher, keine Kennung des Besuchers. Einen Knopf eindeutig benennen: `data-heatmap="name"`.
 - Nichts Kundenspezifisches ins Endoskeleton-Repo (es ist öffentlich) — Profile liegen in `lp.<kundendomain>/_profil/`.
 
 ## Einen Baustein hinzufügen (wie GRIDKit)
