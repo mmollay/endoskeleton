@@ -82,11 +82,13 @@ final class Bauer
             'pixel' => isset($meta['meta_pixel_id']) ? (string) $meta['meta_pixel_id'] : null,   // Meta-Pixel (3.73.0): Banner auf jeder Seite, geladen erst nach Zustimmung (lp.js)
             'ga4' => isset($meta['ga4_id']) ? (string) $meta['ga4_id'] : null,   // Google Analytics 4 (3.87.0): dasselbe Banner, gtag.js erst nach Zustimmung (lp.js), kein Tag Manager
         ];
+        // Zählung ohne Formular (3.88.0): Liste und Zähl-Adresse am <body> — nur auf der Seite selbst, nie auf Impressum und Datenschutz
+        $zaehlen = self::zaehlen($plan['bausteine'], (string) ($profil->daten['formularziel'] ?? ''));
         $indexieren = ($meta['indexieren'] ?? false) === true;
         // Bewegung (3.64.0): der Player nur auf der Seite selbst; sein Stempel deckt das Live-Skript mit ab, das er nach dem Klick nachlädt
         $bewegung = isset($dateien['es/bewegung.js'])
             ? 'es/bewegung.js?v=' . substr(hash('sha256', $dateien['es/bewegung.js'] . ($dateien['es/bewegung-live.js'] ?? '')), 0, 10) : null;
-        $dateien['index.html'] = self::vorlage("$endo/lp/rahmen.php", $rahmen + ['bewegung' => $bewegung,
+        $dateien['index.html'] = self::vorlage("$endo/lp/rahmen.php", $rahmen + ['bewegung' => $bewegung, 'zaehlen' => $zaehlen,
             'titel' => $meta['titel'], 'beschreibung' => $meta['beschreibung'], 'noindex' => !$indexieren, 'og' => $vorschau['og'],
             'inhalt' => implode("\n", $bloecke),
         ]);
@@ -110,6 +112,32 @@ final class Bauer
             }
         }
         return new Ergebnis($befunde, $dateien);
+    }
+
+    /**
+     * Was die anonyme Statistik von lp.js braucht (3.88.0), unabhängig davon, ob die Seite ein Formular zeigt: die Liste aus dem ersten Baustein
+     * „anmeldung“ mit einer Liste (auch abgeschaltet, `sichtbar` = false — seine Werte bleiben im Bauplan) und die Zähl-Adresse aus dem Formularziel
+     * des Profils (Pfad endet auf /anmelden → /treffer, ohne Suche und Anker — dieselbe Ableitung wie in lp.js). Fehlt eines davon: null, die Seite
+     * zählt dann wie bisher nichts.
+     *
+     * @param array<int,mixed> $bausteine
+     * @return ?array{liste: string, ziel: string}
+     */
+    public static function zaehlen(array $bausteine, string $formularziel): ?array
+    {
+        $liste = null;
+        foreach ($bausteine as $b) {
+            if (is_array($b) && ($b['typ'] ?? '') === 'anmeldung' && is_string($b['liste'] ?? null) && $b['liste'] !== '') {
+                $liste = $b['liste'];
+                break;
+            }
+        }
+        $t = parse_url($formularziel);
+        if ($liste === null || !is_array($t) || ($t['scheme'] ?? '') !== 'https' || !isset($t['host']) || isset($t['user']) || isset($t['port'])
+            || preg_match('~/anmelden\z~', (string) ($t['path'] ?? '')) !== 1) {
+            return null;
+        }
+        return ['liste' => $liste, 'ziel' => 'https://' . $t['host'] . substr($t['path'], 0, -strlen('anmelden')) . 'treffer'];
     }
 
     /**

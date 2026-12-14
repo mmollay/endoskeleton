@@ -95,7 +95,8 @@ Bestehende Seiten baut immer der Stand ihrer Marke:
   das Pixel gilt nicht für GA4). Die Datenschutzerklärung bekommt den Absatz „Google Analytics“, wenn das Profil ihn nicht selbst hat; ein
   eigener Bannertext (`einwilligung_pixel`) muss dann Google nennen, sonst sperrt die Prüfung.
 - Statistik (3.56.0): `lp.js` zählt anonym Aufruf, Formularbeginn und Absenden beim Panel (Formularziel `…/lp/anmelden` →
-  `…/lp/treffer`) — ohne Cookies, ohne Web-Speicher, ohne Kennung des Besuchers; gesendet werden nur Verweiser-Host, UTM
+  `…/lp/treffer`) — seit 3.88.0 auch auf einer Seite ohne Anmeldeformular: Der Rahmen gibt Liste und Zähl-Adresse am `<body>` der Seite aus
+  (`data-lp-liste`, `data-lp-zaehlen`; Liste aus dem Baustein „anmeldung“, auch abgeschaltet), dort zählt `lp.js` Aufruf und Verlassen — ohne Cookies, ohne Web-Speicher, ohne Kennung des Besuchers; gesendet werden nur Verweiser-Host, UTM
   und Fensterbreite; beim Verlassen der Seite (3.57.0) einmal auch die sichtbare Zeit (ganze Sekunden, höchstens 3600) und
   die Scrolltiefe (0 | 25 | 50 | 75 | 100 %). Es gibt dafür keine Einstellung. Abmeldung einer Seite: `data-lp-statistik="aus"` am `<body>` (Do Not
   Track und Global Privacy Control beachtet `lp.js` immer). Die Datenschutzerklärung der Seite (`rechtliches/datenschutz.txt`
@@ -128,7 +129,7 @@ der Breite ihrer Verwendung (`Kontext::GROESSEN`) — dann bekommen breite Bilde
 | `meta_pixel_id` | kennung | – | `^[0-9]{10,20}\z`; seit 3.73.0; fehlt: kein Meta-Pixel und kein Einwilligungsbanner; mit ID zeigt die Seite ein Banner (Zustimmen oder Ablehnen) und lädt das Meta-Pixel erst nach der Zustimmung; die Datenschutzerklärung im Profil muss Meta nennen; nur eintragen, wenn der Inhaber der Seite die ID nennt — nie erfinden |
 | `ga4_id` | kennung | – | `^G-[A-Z0-9]{4,12}\z`; seit 3.87.0; fehlt: kein Google Analytics; mit Mess-ID (G-…, kein Tag Manager) zeigt die Seite dasselbe Banner wie für das Meta-Pixel (beides zusammen: ein Banner, eine Wahl) und lädt gtag.js erst nach der Zustimmung; die Datenschutzerklärung bekommt einen Absatz „Google Analytics“, wenn das Profil Google Analytics nicht selbst nennt; nur eintragen, wenn der Inhaber der Seite die Mess-ID nennt — nie erfinden |
 
-## Bausteine (Katalog 3.87.0)
+## Bausteine (Katalog 3.88.0)
 
 _Erzeugt aus `lp/bausteine.json` mit `php ci/skill-bauen.php` — nicht von Hand ändern._
 

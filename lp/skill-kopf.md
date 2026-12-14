@@ -95,7 +95,8 @@ Bestehende Seiten baut immer der Stand ihrer Marke:
   das Pixel gilt nicht für GA4). Die Datenschutzerklärung bekommt den Absatz „Google Analytics“, wenn das Profil ihn nicht selbst hat; ein
   eigener Bannertext (`einwilligung_pixel`) muss dann Google nennen, sonst sperrt die Prüfung.
 - Statistik (3.56.0): `lp.js` zählt anonym Aufruf, Formularbeginn und Absenden beim Panel (Formularziel `…/lp/anmelden` →
-  `…/lp/treffer`) — ohne Cookies, ohne Web-Speicher, ohne Kennung des Besuchers; gesendet werden nur Verweiser-Host, UTM
+  `…/lp/treffer`) — seit 3.88.0 auch auf einer Seite ohne Anmeldeformular: Der Rahmen gibt Liste und Zähl-Adresse am `<body>` der Seite aus
+  (`data-lp-liste`, `data-lp-zaehlen`; Liste aus dem Baustein „anmeldung“, auch abgeschaltet), dort zählt `lp.js` Aufruf und Verlassen — ohne Cookies, ohne Web-Speicher, ohne Kennung des Besuchers; gesendet werden nur Verweiser-Host, UTM
   und Fensterbreite; beim Verlassen der Seite (3.57.0) einmal auch die sichtbare Zeit (ganze Sekunden, höchstens 3600) und
   die Scrolltiefe (0 | 25 | 50 | 75 | 100 %). Es gibt dafür keine Einstellung. Abmeldung einer Seite: `data-lp-statistik="aus"` am `<body>` (Do Not
   Track und Global Privacy Control beachtet `lp.js` immer). Die Datenschutzerklärung der Seite (`rechtliches/datenschutz.txt`

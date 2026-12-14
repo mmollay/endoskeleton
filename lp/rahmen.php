@@ -10,6 +10,7 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  * @var string $css @var string $js @var string $logo @var string $version
  * @var ?string $pixel  Meta-Pixel-ID (3.73.0): Einwilligungsbanner und Widerruf-Knopf; ohne ID bleibt der Rahmen wie vorher
  * @var ?string $ga4    Google-Analytics-Mess-ID (3.87.0): dasselbe Banner (eines für beides, eine Wahl); ohne Pixel und Mess-ID bleibt der Rahmen wie vorher
+ * @var ?array{liste: string, ziel: string} $zaehlen  Zählung ohne Formular (3.88.0, Bauer::zaehlen): Liste und Zähl-Adresse für lp.js am <body>; nur auf der Seite selbst, nie auf den Rechtsseiten
  */
 $p = $k->profil->daten;
 $f = $p['firma'];
@@ -48,7 +49,7 @@ $einwilligung = !empty($pixel) || !empty($ga4);
 <script src="<?= $k->e($bewegung) ?>" defer></script>
 <?php endif ?>
 </head>
-<body class="lp-seite">
+<body class="lp-seite"<?php if (!empty($zaehlen)): ?> data-lp-liste="<?= $k->e($zaehlen['liste']) ?>" data-lp-zaehlen="<?= $k->e($zaehlen['ziel']) ?>"<?php endif ?>>
 <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
 <?php if ($einwilligung): ?>
 <div class="lp-banner" id="lp-banner" role="region" aria-labelledby="lp-banner-titel"<?php if (!empty($pixel)): ?> data-lp-pixel="<?= $k->e($pixel) ?>"<?php endif ?><?php if (!empty($ga4)): ?> data-lp-ga4="<?= $k->e($ga4) ?>"<?php endif ?> hidden>

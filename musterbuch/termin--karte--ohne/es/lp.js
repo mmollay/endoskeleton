@@ -361,7 +361,7 @@
 
   // Statistik (3.56.0): Zählt anonym Aufruf, Formularbeginn und Absenden beim Panel — ohne Cookies, ohne Web-Speicher (die
   // Einmal-Sperren sind Variablen dieser Seite) und ohne Kennung des Besuchers: nur Verweiser-Host, UTM und Breite. Die Adresse
-  // kommt aus dem Formularziel (…/lp/anmelden → …/lp/treffer); eine Seite ohne Anmeldeformular sendet nichts. Do Not Track,
+  // kommt aus dem Formularziel (…/lp/anmelden → …/lp/treffer); eine Seite ohne Anmeldeformular nimmt Liste und Adresse vom <body> (3.88.0) und sendet ohne beides nichts. Do Not Track,
   // Global Privacy Control und data-lp-statistik="aus" am body schalten die Messung ab. Jeder Fehler wird verschluckt. Das
   // Absenden zählt erst, wenn die Prüfung oben es durchgelassen hat (dieser Block steht nach ihr); die Rückkehrseite einer
   // Anmeldung (?anmeldung=…) ist schon gezählt. Vertrag v2 Teil 1 (3.65.0): aufruf, formular und absenden gehen je Seitenaufruf einmal hinaus.
@@ -371,10 +371,18 @@
   // Ist der Tab nach über 60 Sekunden wieder sichtbar, geht ein „da“ ohne dauer und tiefe hinaus.
   try {
     var form = document.querySelector('form.lp-formular'), liste = form && form.querySelector('input[name="liste"]');
-    var aktion = form && form.getAttribute('action'), ziel = aktion && new URL(aktion, location.href);
-    if (liste && ziel && /\/anmelden$/.test(ziel.pathname) && navigator.sendBeacon && navigator.doNotTrack !== '1'
-      && navigator.globalPrivacyControl !== true && document.body.dataset.lpStatistik !== 'aus') {
+    var aktion = form && form.getAttribute('action'), ziel = aktion && new URL(aktion, location.href), am = document.body.dataset;
+    if (liste && ziel && /\/anmelden$/.test(ziel.pathname)) {
       ziel.pathname = ziel.pathname.replace(/anmelden$/, 'treffer'); ziel.search = ''; ziel.hash = '';
+    } else if (!form) {
+      // Ohne Formular (3.88.0): Liste und Zähl-Adresse stehen am <body> (data-lp-liste, data-lp-zaehlen — der Rahmen gibt sie aus, wenn der Bau sie kennt).
+      liste = am.lpListe ? { value: am.lpListe } : null; ziel = liste && am.lpZaehlen ? new URL(am.lpZaehlen, location.href) : null;
+      if (ziel && !/\/treffer$/.test(ziel.pathname)) { ziel = null; }
+    } else {
+      ziel = null;   // ein Formular ohne Zähl-Ziel (Anbindung fehlt, fremdes Ziel) zählt wie bisher nichts
+    }
+    if (liste && ziel && navigator.sendBeacon && navigator.doNotTrack !== '1'
+      && navigator.globalPrivacyControl !== true && document.body.dataset.lpStatistik !== 'aus') {
       var suche = new URLSearchParams(location.search), gesendet = {}, aufgerufen = false, seit = null, weg = 0, summe = 0, unten = 0;
       var utm = function (name) { return (suche.get('utm_' + name) || '').replace(/[^A-Za-z0-9 _.-]/g, '').slice(0, 60); };
       var melden = function (art, dauer, tiefe, knopf) {
@@ -400,10 +408,13 @@
       };
       if (!rueckmeldung) { document.addEventListener('visibilitychange', sichtbar); sichtbar(); }
       // Formularbeginn: erster Fokus, erstes Tippen oder Anklicken durch den Besucher (auch im schon aktiven Feld); der Fokus nach dem Sprung (selbstFokus) zählt nicht.
-      ['focusin', 'input', 'click'].forEach(function (name) {
-        form.addEventListener(name, function (ereignis) { if (!selbstFokus && ereignis.target.closest && !ereignis.target.closest('.form-hp')) { melden('formular'); } });
-      });
-      form.addEventListener('submit', function (ereignis) { if (!ereignis.defaultPrevented) { melden('absenden'); } });
+      // Ohne Formular (3.88.0) gibt es beides nicht: nur aufruf, verlassen, da und die Knöpfe.
+      if (form) {
+        ['focusin', 'input', 'click'].forEach(function (name) {
+          form.addEventListener(name, function (ereignis) { if (!selbstFokus && ereignis.target.closest && !ereignis.target.closest('.form-hp')) { melden('formular'); } });
+        });
+        form.addEventListener('submit', function (ereignis) { if (!ereignis.defaultPrevented) { melden('absenden'); } });
+      }
       // Schnellwahl (3.76.0): Klick auf einen der drei Knöpfe oben — einmal je Knopf und Seitenaufruf, nur sein Name (seit 3.77.0 anmelden|bericht|aufzeichnung).
       var geklickt = {};
       document.addEventListener('click', function (ereignis) {

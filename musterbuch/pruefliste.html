@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Prüfliste der Landingpage-Bausteine – Endoskeleton 3.87.0</title>
+<title>Prüfliste der Landingpage-Bausteine – Endoskeleton 3.88.0</title>
 <meta name="robots" content="noindex, nofollow">
-<link rel="stylesheet" href="hero--schlicht/es/lp.css?v=c6a66b095a">
+<link rel="stylesheet" href="hero--schlicht/es/lp.css?v=0f06c85a19">
 </head>
 <body class="lp-seite">
 <main id="inhalt" class="lp-inhalt">
@@ -67,6 +67,7 @@
 <h2>Seite ohne Anmeldeformular</h2>
 <ul>
 <li>Mit „sichtbar“: false baut die Anmeldung nichts, kein Knopf führt mehr zu ihr (Kopfbereich, Schnellwahl, Abschluss, Termin, Knopf nach dem Video), und der Prüfer verlangt kein Formularziel; ohne das Feld baut jede Seite wie bisher. <span>(automatisch: <code>tests/ohneanmeldung.test.php</code>, <code>lp/musterbuch/anmeldung--karte--ohne.json</code>)</span></li>
+<li>Auch ohne Formular zählt die anonyme Statistik Aufruf und Verlassen: Liste und Zähl-Adresse stehen am &lt;body&gt; der Seite (nie auf Impressum und Datenschutz); Do Not Track, Global Privacy Control und data-lp-statistik=&quot;aus&quot; schalten sie ab. <span>(automatisch: <code>tests/zaehlen.test.php</code>, <code>ci/browser.js</code>)</span></li>
 </ul>
 <h2>Seite ohne Termin</h2>
 <ul>

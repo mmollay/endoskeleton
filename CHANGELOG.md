@@ -4,6 +4,24 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
+## [3.88.0] — 2026-12-14
+
+Landingpage **zählt auch ohne Anmeldeformular**: Bis 3.87.0 las `lp.js` Liste und Zähl-Adresse der anonymen Statistik nur aus dem Formular — eine Seite
+ohne Formular (`anmeldung.sichtbar` = false) zählte nichts. Jetzt stehen beide am `<body>` der Seite, und `lp.js` nimmt sie von dort, wenn kein Formular da ist.
+Keine Cookies, kein Web-Speicher; Do Not Track, Global Privacy Control und `data-lp-statistik="aus"` gelten unverändert.
+`base.css`, `shared.js`, Presets, `pages/` und `api/` sind unverändert; neue `lp-`-Klassen gibt es nicht.
+
+### Added
+- `Bauer::zaehlen()`: Liste aus dem ersten Baustein „anmeldung“ mit Liste (auch abgeschaltet), Zähl-Adresse aus dem Formularziel des Profils (`…/anmelden` → `…/treffer`); fehlt eines, bleibt es bei „zählt nichts“.
+- Test `tests/zaehlen.test.php`; Browsertest: Seite ohne Formular sendet `aufruf` und `verlassen`, nie `formular`/`absenden`; die Abschalter wirken; Rechtsseiten senden nichts.
+
+### Changed
+- `lp/rahmen.php`: `<body>` der Seite trägt `data-lp-liste` und `data-lp-zaehlen` (nicht auf Impressum und Datenschutz). Jede gebaute Seite mit bekannter Liste und Formularziel ändert sich um diese zwei Angaben.
+- `lp/lp.js`: Statistik nimmt die Werte des Formulars, ohne Formular die am `<body>`; ein Formular ohne Zähl-Ziel zählt wie bisher nichts.
+- Bestehende Seiten zählen erst nach Anheben der Marke auf 3.88.0 und neuem Veröffentlichen.
+
+---
+
 ## [3.87.0] — 2026-12-14
 
 Landingpage mit **Google Analytics 4**: Das neue Seitenfeld `meta.ga4_id` (nur die Mess-ID `G-` und 4–12 Großbuchstaben/Ziffern, kein Tag Manager)

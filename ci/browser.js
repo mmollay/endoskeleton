@@ -1199,6 +1199,43 @@ async function tastaturRundgang(page, hoechstens = 150) {
       await kontext.close();
     }
 
+    // Zählung ohne Formular (3.88.0): Die Seite mit abgeschalteter Anmeldung nimmt Liste und Zähl-Adresse vom <body> — aufruf und verlassen, nie formular/absenden
+    {
+      const { page, fremd, kontext, beacons } = await oeffnen(browser, 'anmeldung--karte--ohne', 390, { init: [SPION], suche: '?utm_source=news' });
+      await warten(page);
+      const am = await page.evaluate(() => ({ form: document.querySelectorAll('form').length, liste: document.body.dataset.lpListe || '', ziel: document.body.dataset.lpZaehlen || '' }));
+      pruefe(am.form === 0 && am.liste === 'beispiel-abend' && am.ziel === 'https://beispiel.invalid/treffer', `Zählung ohne Formular: kein Formular, Liste und Zähl-Adresse am <body> (${JSON.stringify(am)})`);
+      pruefe(art(beacons).join() === 'aufruf', `Zählung ohne Formular: beim Laden genau ein aufruf (${art(beacons)})`);
+      const a = beacons[0] ? JSON.parse(beacons[0].text) : {};
+      pruefe(a.v === 2 && a.liste === 'beispiel-abend' && a.pfad === '/anmeldung--karte--ohne/' && a.breite === 390 && a.utm && a.utm.quelle === 'news', `Zählung ohne Formular: Felder des aufruf (${beacons[0] && beacons[0].text})`);
+      pruefe(Object.keys(a).sort().join() === 'art,breite,liste,pfad,ref,utm,v', 'Zählung ohne Formular: genau die Felder des Vertrags');
+      pruefe(beacons[0] && beacons[0].adresse === 'https://beispiel.invalid/treffer' && beacons[0].methode === 'POST' && beacons[0].typ.startsWith('text/plain'), `Zählung ohne Formular: POST als text/plain an die Zähl-Adresse (${beacons[0] && beacons[0].adresse})`);
+      await page.mouse.wheel(0, 4000);
+      await page.mouse.click(200, 300);
+      await warten(page);
+      await gehen(page);
+      await warten(page);
+      pruefe(art(beacons).join() === 'aufruf,verlassen', `Zählung ohne Formular: danach nur verlassen, nie formular oder absenden (${art(beacons)})`);
+      const v = beacons[1] ? JSON.parse(beacons[1].text) : {};
+      pruefe(Number.isInteger(v.dauer) && v.dauer >= 1 && [0, 25, 50, 75, 100].includes(v.tiefe), `Zählung ohne Formular: verlassen mit dauer und tiefe (${beacons[1] && beacons[1].text})`);
+      const spur = await page.evaluate(() => ({ zugriffe: window.__zugriffe.slice(), cookie: document.cookie }));
+      pruefe(spur.zugriffe.length === 0 && spur.cookie === '' && (await kontext.cookies()).length === 0, `Zählung ohne Formular: keine Cookies, kein Web-Speicher (${spur.zugriffe})`);
+      pruefe(fremd.length === 0, `Zählung ohne Formular: keine Fremdanfrage (${fremd.join(', ')})`);
+      await kontext.close();
+    }
+    // … die Rechtsseiten zählen weiter nicht, und eine Zähl-Adresse, die nicht auf /treffer endet, sendet nichts
+    for (const [was, name, optionen] of [
+      ['Impressum der Seite ohne Formular', 'anmeldung--karte--ohne/impressum.html', {}],
+      ['Zähl-Adresse endet nicht auf /treffer', 'anmeldung--karte--ohne', { umschreiben: (h) => h.replace('data-lp-zaehlen="https://beispiel.invalid/treffer"', 'data-lp-zaehlen="https://beispiel.invalid/lp/plaetze"') }],
+      ['Liste fehlt am <body>', 'anmeldung--karte--ohne', { umschreiben: (h) => h.replace(' data-lp-liste="beispiel-abend"', '') }],
+    ]) {
+      const { page, fremd, kontext, beacons, abfragen } = await oeffnen(browser, name, 390, optionen);
+      await gehen(page);
+      await warten(page);
+      pruefe(beacons.length === 0 && abfragen.length === 0 && fremd.length === 0, `Zählung ohne Formular: ${was} → kein Beacon (${beacons.length}, ${abfragen.length}, ${fremd.join(', ')})`);
+      await kontext.close();
+    }
+
     // Verweiser nur als Host (kein Pfad, keine Anfrage), der eigene Host zählt als direkt
     for (const [verweiser, erwartet] of [['https://verweis.beispiel.invalid/p/AbC/?x=1&y=2#z', 'verweis.beispiel.invalid'], ['http://lp.test/anderes/?x=1', ''], ['', '']]) {
       const { page, kontext, beacons } = await oeffnen(browser, 'anmeldung--karte', 390, { init: [VERWEISER(verweiser)] });
@@ -1226,7 +1263,10 @@ async function tastaturRundgang(page, hoechstens = 150) {
       ['Do Not Track', 'anmeldung--karte', { init: [DNT] }],
       ['Global Privacy Control', 'anmeldung--karte', { init: [GPC] }],
       ['data-lp-statistik="aus"', 'anmeldung--karte', { umschreiben: (h) => h.replace('<body class="lp-seite"', '<body class="lp-seite" data-lp-statistik="aus"') }],
-      ['Seite ohne Anmeldeformular', 'faq--standard', {}],
+      ['Seite ohne Baustein „anmeldung“ (keine Liste)', 'faq--standard', {}],
+      ['Seite ohne Formular: Do Not Track', 'anmeldung--karte--ohne', { init: [DNT] }],
+      ['Seite ohne Formular: Global Privacy Control', 'anmeldung--karte--ohne', { init: [GPC] }],
+      ['Seite ohne Formular: data-lp-statistik="aus"', 'anmeldung--karte--ohne', { umschreiben: (h) => h.replace('<body class="lp-seite"', '<body class="lp-seite" data-lp-statistik="aus"') }],
       ['Formular ohne Ziel', 'anmeldung--karte', { umschreiben: ohneAction }],
       ['Formular mit fremdem Ziel (nicht …/anmelden)', 'anmeldung--karte', { umschreiben: fremdesZiel }],
     ]) {
