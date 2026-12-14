@@ -21,6 +21,7 @@ final class Kontext
         'neben-text' => '(min-width: 75rem) 40rem, (min-width: 60rem) 54vw, 100vw',   // Video neben dem Text (lp-video--mit-text, Spalten 1fr 1.3fr)
         'klein' => '12rem',
         'karte' => '(min-width: 48rem) 22rem, 100vw',   // Bild in einer Karte (Team, Referenzen, 3.71.0)
+        'galerie' => '(min-width: 75rem) 18rem, (min-width: 64rem) 24vw, (min-width: 48rem) 32vw, (min-width: 30rem) 48vw, 100vw',   // Bild im Raster der Galerie (3.91.0)
     ];
 
     /** @var array<string, string> Zielpfad im Seitenordner (es/bilder/…) => Quelldatei */
@@ -128,12 +129,13 @@ final class Kontext
         return "lp-a$nr-$name";
     }
 
-    /** <section> eines Bausteins mit Klassen, optionalem Anker und Bezug auf seine Überschrift. */
-    public function oeffnen(array $b, int $nr): string
+    /** <section> eines Bausteins mit Klassen, optionalem Anker und Bezug auf seine Überschrift — ohne Überschrift (3.91.0) mit $name als aria-label. */
+    public function oeffnen(array $b, int $nr, ?string $name = null): string
     {
         $typ = $b['typ'];
         $anker = isset($b['anker']) ? ' id="' . $this->e($b['anker']) . '"' : '';
-        return sprintf('<section class="lp-block lp-%s lp-%s--%s"%s aria-labelledby="%s">', $typ, $typ, $this->e($b['variante']), $anker, $this->id($nr, 'titel'));
+        $bezug = $name === null ? 'aria-labelledby="' . $this->id($nr, 'titel') . '"' : 'aria-label="' . $this->e($name) . '"';
+        return sprintf('<section class="lp-block lp-%s lp-%s--%s"%s %s>', $typ, $typ, $this->e($b['variante']), $anker, $bezug);
     }
 
     /** Stufe der Titelgröße nach Zeichenzahl (nicht Bytes), Leerraum am Rand abgezogen — wie String.trim in lp.js (auch NBSP, U+3000, BOM). */

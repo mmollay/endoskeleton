@@ -1,0 +1,29 @@
+{
+    "format": 1,
+    "meta": {
+        "titel": "Musterbuch: Bildergalerie – raster",
+        "beschreibung": "Musterseite des Endoskeleton-Bausteins „Bildergalerie“ in der Variante „raster“."
+    },
+    "bausteine": [
+        {
+            "typ": "hero",
+            "variante": "schlicht",
+            "anker": "start",
+            "dachzeile": "Musterbuch",
+            "titel": "Bildergalerie – raster",
+            "text": "Baustein „galerie“ in der Variante „raster“ (seit 3.91.0, geändert 3.91.0)."
+        },
+        {
+            "typ": "galerie",
+            "variante": "raster",
+            "titel": "Eindrücke vom letzten Abend",
+            "bilder": [
+                { "bild": { "datei": "bestand/beispiel-vortrag.webp", "alt": "Bühne mit Rednerpult vor vollem Saal" }, "unterschrift": "Der Vortrag im großen Saal" },
+                { "bild": { "datei": "bestand/beispiel-landschaft.webp", "alt": "Hügel unter blauem Himmel, Blick vom Seminarhaus" }, "unterschrift": "Die Pause im Freien" },
+                { "bild": { "datei": "bestand/beispiel-video.webp", "alt": "Standbild aus dem Vortragsvideo" } },
+                { "bild": { "datei": "bestand/beispiel-landschaft.webp", "alt": "Dieselbe Landschaft am späten Nachmittag" }, "unterschrift": "Ausklang" },
+                { "bild": { "datei": "bestand/beispiel-vortrag.webp", "alt": "Publikum während der Fragerunde" } }
+            ]
+        }
+    ]
+}

@@ -133,7 +133,7 @@ der Breite ihrer Verwendung (`Kontext::GROESSEN`) — dann bekommen breite Bilde
 | `meta_pixel_id` | kennung | – | `^[0-9]{10,20}\z`; seit 3.73.0; fehlt: kein Meta-Pixel und kein Einwilligungsbanner; mit ID zeigt die Seite ein Banner (Zustimmen oder Ablehnen) und lädt das Meta-Pixel erst nach der Zustimmung; die Datenschutzerklärung im Profil muss Meta nennen; nur eintragen, wenn der Inhaber der Seite die ID nennt — nie erfinden |
 | `ga4_id` | kennung | – | `^G-[A-Z0-9]{4,12}\z`; seit 3.87.0; fehlt: kein Google Analytics; mit Mess-ID (G-…, kein Tag Manager) zeigt die Seite dasselbe Banner wie für das Meta-Pixel (beides zusammen: ein Banner, eine Wahl) und lädt gtag.js erst nach der Zustimmung; die Datenschutzerklärung bekommt einen Absatz „Google Analytics“, wenn das Profil Google Analytics nicht selbst nennt; nur eintragen, wenn der Inhaber der Seite die Mess-ID nennt — nie erfinden |
 
-## Bausteine (Katalog 3.90.0)
+## Bausteine (Katalog 3.91.0)
 
 _Erzeugt aus `lp/bausteine.json` mit `php ci/skill-bauen.php` — nicht von Hand ändern._
 
@@ -746,5 +746,46 @@ Varianten: `bild-rechts`, `bild-links` · seit 3.90.0, geändert 3.90.0 · höch
         "text": "Platz sichern",
         "ziel": "#anmeldung"
     }
+}
+```
+
+### `galerie` — Bildergalerie
+
+Varianten: `raster` · seit 3.91.0, geändert 3.91.0 · höchstens 3-mal
+
+| Feld | Typ | Pflicht | Grenzen |
+|---|---|---|---|
+| `titel` | zeile | – | eine Zeile, ≤ 80 Zeichen; fehlt: keine Überschrift; der Abschnitt heißt für Screenreader „Bildergalerie“ |
+| `bilder` | liste | ja | 3–12 Einträge |
+| `bilder[].bild` | bild | ja | `{"datei": "bestand/…" | "img/…", "alt": …}` (Alt-Text Pflicht, nicht dekorativ) |
+| `bilder[].unterschrift` | zeile | – | eine Zeile, ≤ 120 Zeichen |
+
+```json
+{
+    "typ": "galerie",
+    "variante": "raster",
+    "titel": "Eindrücke vom letzten Abend",
+    "bilder": [
+        {
+            "bild": {
+                "datei": "bestand/beispiel-vortrag.webp",
+                "alt": "Bühne mit Rednerpult vor vollem Saal"
+            },
+            "unterschrift": "Der Vortrag"
+        },
+        {
+            "bild": {
+                "datei": "bestand/beispiel-landschaft.webp",
+                "alt": "Hügel unter blauem Himmel"
+            }
+        },
+        {
+            "bild": {
+                "datei": "bestand/beispiel-video.webp",
+                "alt": "Standbild aus dem Vortragsvideo"
+            },
+            "unterschrift": "Die Aufzeichnung"
+        }
+    ]
 }
 ```

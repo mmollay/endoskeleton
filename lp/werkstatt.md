@@ -1,4 +1,4 @@
-# Landingpage bearbeiten (Endoskeleton 3.90.0)
+# Landingpage bearbeiten (Endoskeleton 3.91.0)
 
 _Erzeugt aus `lp/bausteine.json` mit `php ci/skill-bauen.php` — nicht von Hand ändern._
 
@@ -623,5 +623,46 @@ Varianten: `bild-rechts`, `bild-links` · höchstens 6-mal
         "text": "Platz sichern",
         "ziel": "#anmeldung"
     }
+}
+```
+
+### Bildergalerie (`galerie`)
+
+Varianten: `raster` · höchstens 3-mal
+
+| Feld | Typ | Pflicht | Grenzen |
+|---|---|---|---|
+| `titel` | zeile | – | eine Zeile, ≤ 80 Zeichen; fehlt: keine Überschrift; der Abschnitt heißt für Screenreader „Bildergalerie“ |
+| `bilder` | liste | ja | 3–12 Einträge |
+| `bilder[].bild` | bild | ja | `{"datei": "bestand/…" | "img/…", "alt": …}` (Alt-Text Pflicht, nicht dekorativ) |
+| `bilder[].unterschrift` | zeile | – | eine Zeile, ≤ 120 Zeichen |
+
+```json
+{
+    "typ": "galerie",
+    "variante": "raster",
+    "titel": "Eindrücke vom letzten Abend",
+    "bilder": [
+        {
+            "bild": {
+                "datei": "bestand/beispiel-vortrag.webp",
+                "alt": "Bühne mit Rednerpult vor vollem Saal"
+            },
+            "unterschrift": "Der Vortrag"
+        },
+        {
+            "bild": {
+                "datei": "bestand/beispiel-landschaft.webp",
+                "alt": "Hügel unter blauem Himmel"
+            }
+        },
+        {
+            "bild": {
+                "datei": "bestand/beispiel-video.webp",
+                "alt": "Standbild aus dem Vortragsvideo"
+            },
+            "unterschrift": "Die Aufzeichnung"
+        }
+    ]
 }
 ```

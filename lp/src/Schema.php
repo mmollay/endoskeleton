@@ -302,6 +302,9 @@ final class Schema
                 if (isset($w['alt']) && (!is_string($w['alt']) || mb_strlen($w['alt']) > 200)) {
                     $this->fehler("$pfad.alt", "$pfad.alt muss Text ≤ 200 sein", "$wo: Die Bildbeschreibung ist zu lang oder hat die falsche Form.");
                 }
+                if ($dekorativ === true && ($def['alt_pflicht'] ?? false)) {
+                    $this->fehler("$pfad.dekorativ", "$pfad.dekorativ: hier braucht jedes Bild einen Alt-Text", "$wo: Dieses Bild zeigt Inhalt und braucht eine Beschreibung (Alternativtext), es kann nicht nur Schmuck sein.");
+                }
                 $art = $this->bilddatei($w['datei'], $pfad, $wo, $label);
                 $ohneAlt = trim((string) ($w['alt'] ?? '')) === '';
                 if ($art !== null && $dekorativ !== true && $ohneAlt && ($art === 'img' || array_key_exists('alt', $w))) {

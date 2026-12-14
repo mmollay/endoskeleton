@@ -53,6 +53,50 @@
     ende.querySelector('.lp-video-nochmal').addEventListener('click', abspielen);
   });
 
+  // Bildergalerie (3.91.0): Der Knopf eines Bildes zeigt die Großansicht (<dialog>, showModal — Escape schließt ihn von selbst), die Pfeiltasten
+  // blättern, ein Klick neben das Bild schließt. Danach liegt der Fokus auf dem Knopf des zuletzt gezeigten Bildes. Ohne showModal (sehr alte
+  // Browser) bleibt es beim Raster.
+  document.querySelectorAll('.lp-galerie').forEach(function (galerie) {
+    var dialog = galerie.querySelector('.lp-galerie-dialog');
+    var knoepfe = Array.from(galerie.querySelectorAll('.lp-galerie-knopf'));
+    if (!dialog || typeof dialog.showModal !== 'function' || !knoepfe.length) { return; }
+    var gross = dialog.querySelector('.lp-galerie-gross'), text = dialog.querySelector('.lp-galerie-text'), zaehler = dialog.querySelector('.lp-galerie-zaehler');
+    var jetzt = 0;
+    function zeigen(i) {
+      jetzt = (i + knoepfe.length) % knoepfe.length;
+      var bild = knoepfe[jetzt].querySelector('img'), unterschrift = knoepfe[jetzt].parentNode.querySelector('.lp-galerie-unterschrift');
+      gross.removeAttribute('srcset');   // erst die Fassungen weg, dann die Quelle: sonst lädt der Browser kurz das vorige Bild
+      gross.src = bild.getAttribute('src');
+      gross.srcset = bild.getAttribute('srcset') || '';
+      gross.sizes = '100vw';
+      gross.setAttribute('width', bild.getAttribute('width'));
+      gross.setAttribute('height', bild.getAttribute('height'));
+      gross.alt = bild.alt;
+      text.textContent = unterschrift ? unterschrift.textContent : '';
+      zaehler.textContent = 'Bild ' + (jetzt + 1) + ' von ' + knoepfe.length;
+    }
+    knoepfe.forEach(function (knopf, i) {
+      knopf.addEventListener('click', function () {
+        zeigen(i);
+        dialog.showModal();
+        dialog.querySelector('.lp-galerie-schliessen').focus();
+      });
+    });
+    dialog.addEventListener('click', function (ereignis) {
+      var rolle = ereignis.target.closest('[data-lp-g]');
+      if (dialog === ereignis.target || (rolle && rolle.dataset.lpG === 'schliessen')) { dialog.close(); return; }
+      if (rolle) { zeigen(jetzt + (rolle.dataset.lpG === 'weiter' ? 1 : -1)); }
+    });
+    dialog.addEventListener('keydown', function (ereignis) {
+      if (ereignis.key === 'ArrowLeft' || ereignis.key === 'ArrowRight') {
+        ereignis.preventDefault();
+        zeigen(jetzt + (ereignis.key === 'ArrowRight' ? 1 : -1));
+      }
+    });
+    // Einen Takt später: Der Browser gibt den Fokus beim Schließen selbst an den öffnenden Knopf zurück, danach erst an das zuletzt gezeigte Bild.
+    dialog.addEventListener('close', function () { setTimeout(function () { knoepfe[jetzt].focus(); }, 0); });
+  });
+
   // Druck (3.70.0): Auf Papier lässt sich nichts aufklappen — für den Druck sind alle Fragen offen, danach wieder wie vorher.
   var zugeklappt = [];
   window.addEventListener('beforeprint', function () {

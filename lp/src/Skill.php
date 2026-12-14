@@ -93,7 +93,7 @@ final class Skill
             'url' => '`https://` auf erlaubte Hosts des Profils',
             'anker' => '`[a-z][a-z0-9-]*`',
             'kennung' => '`' . $f['muster'] . '`',
-            'bild' => '`{"datei": "bestand/…" | "img/…", "alt": …, "dekorativ": true}`',
+            'bild' => ($f['alt_pflicht'] ?? false) ? '`{"datei": "bestand/…" | "img/…", "alt": …}` (Alt-Text Pflicht, nicht dekorativ)' : '`{"datei": "bestand/…" | "img/…", "alt": …, "dekorativ": true}`',
             'bilddatei' => '`bestand/…` oder `img/…`',
             'videodatei' => '`vid/eigen-<16 Hexzeichen>.mp4`: ein MP4 im Seitenordner, ≤ 200 MB',
             'bewegungsdatei' => '`bew/<name>.bewegung`: eine Bewegungsdatei (Format „bewegung v1“) im Seitenordner, ≤ 300 KB',

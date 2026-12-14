@@ -1,5 +1,5 @@
 {
-  "version": "3.90.0",
+  "version": "3.91.0",
   "seite": {
     "felder": {
       "titel":        { "typ": "zeile", "label": "Seitentitel", "max": 60, "pflicht": true },
@@ -522,6 +522,31 @@
         "typ": "bildtext", "variante": "bild-rechts", "titel": "So läuft der Abend ab",
         "text": "Nach einem kurzen Vortrag beantworten wir deine Fragen. Du brauchst nichts vorzubereiten.",
         "bild": { "datei": "bestand/beispiel-vortrag.webp" }, "knopf": { "text": "Platz sichern", "ziel": "#anmeldung" }
+      }
+    },
+    "galerie": {
+      "name": "Bildergalerie", "seit": "3.91.0", "geaendert": "3.91.0",
+      "klassen": {
+        "lp-galerie": "3.91.0", "lp-galerie--raster": "3.91.0", "lp-galerie-liste": "3.91.0", "lp-galerie-eintrag": "3.91.0", "lp-galerie-knopf": "3.91.0",
+        "lp-galerie-bild": "3.91.0", "lp-galerie-unterschrift": "3.91.0", "lp-galerie-dialog": "3.91.0", "lp-galerie-schliessen": "3.91.0",
+        "lp-galerie-gross": "3.91.0", "lp-galerie-beschriftung": "3.91.0", "lp-galerie-text": "3.91.0", "lp-galerie-zaehler": "3.91.0", "lp-galerie-blaettern": "3.91.0"
+      },
+      "varianten": ["raster"],
+      "felder": {
+        "titel":  { "typ": "zeile", "label": "Überschrift", "max": 80, "fehlt": "keine Überschrift; der Abschnitt heißt für Screenreader „Bildergalerie“" },
+        "bilder": { "typ": "liste", "label": "Bilder", "min": 3, "max": 12, "pflicht": true, "eintrag": {
+          "bild":         { "typ": "bild", "label": "Bild", "pflicht": true, "alt_pflicht": true },
+          "unterschrift": { "typ": "zeile", "label": "Unterschrift", "max": 120 }
+        } }
+      },
+      "regeln": { "hoechstens": 3 },
+      "beispiel": {
+        "typ": "galerie", "variante": "raster", "titel": "Eindrücke vom letzten Abend",
+        "bilder": [
+          { "bild": { "datei": "bestand/beispiel-vortrag.webp", "alt": "Bühne mit Rednerpult vor vollem Saal" }, "unterschrift": "Der Vortrag" },
+          { "bild": { "datei": "bestand/beispiel-landschaft.webp", "alt": "Hügel unter blauem Himmel" } },
+          { "bild": { "datei": "bestand/beispiel-video.webp", "alt": "Standbild aus dem Vortragsvideo" }, "unterschrift": "Die Aufzeichnung" }
+        ]
       }
     }
   }

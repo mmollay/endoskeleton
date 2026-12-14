@@ -1815,6 +1815,64 @@ async function tastaturRundgang(page, hoechstens = 150) {
     }
   }
 
+  // Bildergalerie (3.91.0): Raster 1–2 Spalten schmal, 3–4 breit; Großansicht mit Enter/Leertaste, Pfeiltasten, Escape, Fokus zurück; ohne JavaScript das Raster
+  for (const [breite, spalten] of [[320, 1], [390, 1], [600, 2], [800, 3], [1280, 4]]) {
+    const { page, kontext } = await oeffnen(browser, 'galerie--raster', breite);
+    const ist = await page.evaluate(() => getComputedStyle(document.querySelector('.lp-galerie-liste')).gridTemplateColumns.split(' ').length);
+    pruefe(ist === spalten, `Galerie @${breite}: ${spalten} Spalte(n) (${ist})`);
+    await kontext.close();
+  }
+  for (const breite of [390, 1440]) {
+    const { page, kontext, fremd } = await oeffnen(browser, 'galerie--raster', breite);
+    const zustand = () => page.evaluate(() => {
+      const d = document.querySelector('.lp-galerie-dialog'), a = document.activeElement, g = d.querySelector('.lp-galerie-gross'), r = g.getBoundingClientRect();
+      return { offen: d.open, modal: d.matches(':modal'), fokus: a.className + (a.dataset.lpG ? ':' + a.dataset.lpG : ''), knopf: [...document.querySelectorAll('.lp-galerie-knopf')].indexOf(a),
+        zaehler: d.querySelector('.lp-galerie-zaehler').textContent, text: d.querySelector('.lp-galerie-text').textContent, alt: g.alt, sichtbar: r.width > 50 && r.height > 50 && r.right <= innerWidth && r.bottom <= innerHeight, rahmen: [r.left, r.top, r.width, r.height].map(Math.round).join(' ') };
+    });
+    await page.focus('.lp-galerie-eintrag:nth-child(1) .lp-galerie-knopf');
+    await page.keyboard.press('Enter');
+    await page.waitForFunction(() => document.querySelector('.lp-galerie-gross').complete, null, { timeout: 3000 }).catch(() => {});
+    let z = await zustand();
+    pruefe(z.offen && z.modal && z.fokus === 'lp-galerie-schliessen:schliessen', `Galerie @${breite}: Enter öffnet modal, Fokus auf „schließen“ (${JSON.stringify(z)})`);
+    pruefe(z.zaehler === 'Bild 1 von 5' && z.text === 'Der Vortrag im großen Saal' && z.alt === 'Bühne mit Rednerpult vor vollem Saal' && z.sichtbar, `Galerie @${breite}: erstes Bild mit Unterschrift, Alt-Text und ganz im Bild (${JSON.stringify(z)})`);
+    await page.keyboard.press('ArrowRight'); await page.keyboard.press('ArrowRight');
+    z = await zustand();
+    pruefe(z.zaehler === 'Bild 3 von 5' && z.text === '' && z.alt === 'Standbild aus dem Vortragsvideo', `Galerie @${breite}: Pfeil rechts blättert (${JSON.stringify(z)})`);
+    await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft'); await page.keyboard.press('ArrowLeft');
+    z = await zustand();
+    pruefe(z.zaehler === 'Bild 5 von 5', `Galerie @${breite}: Pfeil links blättert rundum (${z.zaehler})`);
+    await page.keyboard.press('Escape');
+    await page.waitForTimeout(50);
+    z = await zustand();
+    pruefe(!z.offen && z.knopf === 4, `Galerie @${breite}: Escape schließt, Fokus auf dem Knopf des zuletzt gezeigten Bildes (${JSON.stringify(z)})`);
+    await page.focus('.lp-galerie-eintrag:nth-child(2) .lp-galerie-knopf');
+    await page.keyboard.press(' ');
+    z = await zustand();
+    pruefe(z.offen && z.zaehler === 'Bild 2 von 5', `Galerie @${breite}: Leertaste öffnet (${JSON.stringify(z)})`);
+    await page.click('.lp-galerie-blaettern[data-lp-g="weiter"]');
+    pruefe((await zustand()).zaehler === 'Bild 3 von 5', `Galerie @${breite}: Knopf „weiter“ blättert`);
+    await page.click('.lp-galerie-schliessen');
+    await page.waitForTimeout(50);
+    z = await zustand();
+    pruefe(!z.offen && z.knopf === 2, `Galerie @${breite}: „schließen“ schließt, Fokus zurück (${JSON.stringify(z)})`);
+    await page.click('.lp-galerie-eintrag:nth-child(1) .lp-galerie-knopf');
+    await page.mouse.click(5, Math.round((await page.evaluate(() => innerHeight)) / 2));
+    pruefe(!(await zustand()).offen, `Galerie @${breite}: Klick neben das Bild schließt`);
+    pruefe(fremd.length === 0, `Galerie @${breite}: keine Fremdanfrage (${fremd.join(', ')})`);
+    if (breite === 1440) {
+      await page.click('.lp-galerie-eintrag:nth-child(2) .lp-galerie-knopf');
+      await page.waitForTimeout(300);
+      await page.screenshot({ path: path.join(BILDER, 'galerie-grossansicht.png') });
+    }
+    await kontext.close();
+  }
+  {
+    const { page, kontext } = await oeffnen(browser, 'galerie--raster', 390, { ohneJs: true });
+    const ohne = await page.evaluate(() => ({ offen: document.querySelector('.lp-galerie-dialog').open, bilder: [...document.querySelectorAll('.lp-galerie-bild')].filter((b) => b.getBoundingClientRect().height > 50).length, unterschriften: document.querySelectorAll('.lp-galerie-unterschrift').length }));
+    pruefe(!ohne.offen && ohne.bilder === 5 && ohne.unterschriften === 3, `Galerie ohne JavaScript: Raster mit 5 Bildern und 3 Unterschriften, Großansicht zu (${JSON.stringify(ohne)})`);
+    await kontext.close();
+  }
+
   // Weniger Bewegung: keine Übergänge
   {
     const { page, kontext } = await oeffnen(browser, 'abschluss--akzent', 1280, { reducedMotion: 'reduce' });

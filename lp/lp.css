@@ -1156,6 +1156,160 @@ section.lp-anmeldung {
   }
 }
 
+/* ─── BILDERGALERIE (3.91.0) ────────────────────────────────────────────── */
+/* Raster: schmal eine Spalte, ab 30rem zwei, ab 48rem drei, ab 64rem vier. Jedes Bild ist ein Knopf zur Großansicht (lp.js). */
+.lp-galerie-liste {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: var(--space-md);
+}
+
+@media (min-width: 30rem) {
+  .lp-galerie-liste {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 48rem) {
+  .lp-galerie-liste {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+  }
+}
+
+@media (min-width: 64rem) {
+  .lp-galerie-liste {
+    grid-template-columns: repeat(4, minmax(0, 1fr));
+  }
+}
+
+.lp-galerie-eintrag,
+.lp-galerie-eintrag > figure {
+  margin: 0;
+  min-width: 0;
+}
+
+.lp-galerie-knopf {
+  display: block;
+  width: 100%;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-md);
+  background: none;
+  cursor: zoom-in;
+}
+
+.lp-galerie-knopf:focus-visible {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.1875rem;
+}
+
+.lp-galerie-bild {
+  display: block;
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 3;
+  object-fit: cover;
+  border-radius: var(--radius-md);
+}
+
+.lp-galerie-unterschrift {
+  margin-top: var(--space-xs);
+  font-size: var(--fs-sm);
+  color: var(--text-muted);
+}
+
+/* Großansicht: füllt den Bildschirm auf dem Seitengrund des Profils. Ein Klick auf den Grund schließt (lp.js). */
+.lp-galerie-dialog {
+  width: 100%;
+  max-width: none;
+  height: 100%;
+  max-height: none;
+  margin: 0;
+  padding: var(--space-md);
+  border: 0;
+  background: var(--bg);
+  color: var(--text);
+}
+
+.lp-galerie-dialog::backdrop {
+  background: var(--bg);
+}
+
+.lp-galerie-dialog[open] {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: auto minmax(0, 1fr) auto;
+  gap: var(--space-sm);
+  align-items: center;
+  justify-items: center;
+}
+
+html:has(.lp-galerie-dialog[open]) {
+  overflow: hidden;
+}
+
+.lp-galerie-gross {
+  grid-column: 2;
+  grid-row: 2;
+  width: auto;
+  height: auto;
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.lp-galerie-schliessen,
+.lp-galerie-blaettern {
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+  border: 0;
+  border-radius: var(--radius-full);
+  background: var(--primary);
+  color: var(--text-on-primary);
+  font-size: 1.75rem;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.lp-galerie-schliessen {
+  grid-column: 3;
+  grid-row: 1;
+}
+
+.lp-galerie-blaettern {
+  grid-row: 2;
+}
+
+.lp-galerie-blaettern[data-lp-g="zurueck"] {
+  grid-column: 1;
+}
+
+.lp-galerie-blaettern[data-lp-g="weiter"] {
+  grid-column: 3;
+}
+
+.lp-galerie-schliessen:focus-visible,
+.lp-galerie-blaettern:focus-visible {
+  outline: 0.1875rem solid var(--focus);
+  outline-offset: 0.1875rem;
+}
+
+.lp-galerie-beschriftung {
+  grid-column: 1 / -1;
+  grid-row: 3;
+  margin: 0;
+  text-align: center;
+}
+
+.lp-galerie-zaehler {
+  color: var(--text-muted);
+  font-size: var(--fs-sm);
+}
+
 /* ─── ABSCHLUSS ─────────────────────────────────────────────────────────── */
 section.lp-abschluss--akzent {
   background: var(--lp-akzent);
@@ -1861,6 +2015,7 @@ section.lp-zahlen--band {
   .lp-erfahrung,
   .lp-person-inhalt,
   .lp-bildtext-inhalt,
+  .lp-galerie-eintrag,
   .lp-video-rahmen,
   .lp-bewegung-figur,
   .lp-angebot,

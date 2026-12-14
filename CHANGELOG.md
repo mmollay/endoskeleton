@@ -4,6 +4,29 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
+## [3.91.0] — 2026-12-14
+
+Neuer Baustein **„Bildergalerie“** (`galerie`): 3 bis 12 Bilder im Raster (schmal eine Spalte, ab 30 rem zwei, ab 48 rem drei, ab 64 rem vier), je
+Bild ein Knopf zur Großansicht und auf Wunsch eine Unterschrift. Die Großansicht ist ein `<dialog>` (lp.js, `showModal`): Enter oder Leertaste öffnet,
+Escape schließt, Pfeiltasten blättern, ein Klick neben das Bild schließt, danach liegt der Fokus wieder auf dem Knopf des zuletzt gezeigten Bildes.
+Ohne JavaScript bleibt das Raster mit allen Bildern und Unterschriften. `modules/gallery.js` wird nicht genutzt (gehört zu den SSI-Webseiten, fügt
+Inline-Styles ein, ohne `aria-modal` und ohne Fokus-Rückgabe; lp-Seiten laden nur `es/lp.js`). `base.css`, `shared.js`, Presets, `pages/` und `api/`
+sind unverändert; bestehende Seiten ändern sich nicht.
+
+### Added
+- `lp/bausteine.json`: Baustein `galerie` — Felder `titel` (Zeile bis 80, frei; fehlt: keine Überschrift, der Abschnitt heißt per `aria-label`
+  „Bildergalerie“), `bilder` (Liste 3–12, Pflicht; je Eintrag `bild` als Bild-Objekt `{datei, alt}`, Pflicht, mit `alt_pflicht`, und `unterschrift`
+  als Zeile bis 120, frei); Regel `hoechstens: 3`.
+- Schema: Bild-Feld mit `"alt_pflicht": true` sperrt `"dekorativ": true` (eine Galerie zeigt Inhalt); fehlender oder leerer Alt-Text sperrt wie bisher.
+- `Kontext::oeffnen()` nimmt einen Namen für Abschnitte ohne Überschrift (`aria-label` statt `aria-labelledby`); `Kontext::GROESSEN['galerie']`.
+- `lp/bausteine/galerie.php`, Großansicht in `lp/lp.js`, Raster und Großansicht in `lp/lp.css` (ohne Inline-Style).
+- Neue `lp-`-Klassen: `lp-galerie`, `lp-galerie--raster`, `lp-galerie-liste`, `lp-galerie-eintrag`, `lp-galerie-knopf`, `lp-galerie-bild`,
+  `lp-galerie-unterschrift`, `lp-galerie-dialog`, `lp-galerie-schliessen`, `lp-galerie-gross`, `lp-galerie-beschriftung`, `lp-galerie-text`,
+  `lp-galerie-zaehler`, `lp-galerie-blaettern`.
+- Musterbuch: `galerie--raster`; Test `tests/galerie.test.php`.
+
+---
+
 ## [3.90.0] — 2026-12-14
 
 Neuer Baustein **„Text mit Bild“** (`bildtext`): Überschrift, Text und auf Wunsch ein Knopf neben einem Bild — Variante `bild-rechts` (Vorgabe)
