@@ -9,9 +9,11 @@ if (PHP_SAPI !== 'cli') { http_response_code(404); exit; }
  * @var ?array{url: string, bild: ?string, breite: int, hoehe: int, alt: string} $og  Vorschaukarte beim Teilen (Endo\Lp\Vorschau), nur auf der Startseite
  * @var string $css @var string $js @var string $logo @var string $version
  * @var ?string $pixel  Meta-Pixel-ID (3.73.0): Einwilligungsbanner und Widerruf-Knopf; ohne ID bleibt der Rahmen wie vorher
+ * @var ?string $ga4    Google-Analytics-Mess-ID (3.87.0): dasselbe Banner (eines für beides, eine Wahl); ohne Pixel und Mess-ID bleibt der Rahmen wie vorher
  */
 $p = $k->profil->daten;
 $f = $p['firma'];
+$einwilligung = !empty($pixel) || !empty($ga4);
 ?>
 <!DOCTYPE html>
 <html lang="<?= $k->e($k->profil->sprache()) ?>">
@@ -48,11 +50,11 @@ $f = $p['firma'];
 </head>
 <body class="lp-seite">
 <a class="skip-link" href="#inhalt">Zum Inhalt springen</a>
-<?php if (!empty($pixel)): ?>
-<div class="lp-banner" id="lp-banner" role="region" aria-labelledby="lp-banner-titel" data-lp-pixel="<?= $k->e($pixel) ?>" hidden>
+<?php if ($einwilligung): ?>
+<div class="lp-banner" id="lp-banner" role="region" aria-labelledby="lp-banner-titel"<?php if (!empty($pixel)): ?> data-lp-pixel="<?= $k->e($pixel) ?>"<?php endif ?><?php if (!empty($ga4)): ?> data-lp-ga4="<?= $k->e($ga4) ?>"<?php endif ?> hidden>
 <div class="lp-banner-innen container">
-<p class="lp-banner-titel" id="lp-banner-titel">Cookies für Anzeigen</p>
-<p class="lp-banner-text"><?= $k->e(Endo\Lp\Profil::pixelText($p, $k->anrede(), $k->hat(['anmeldung']) !== null)) ?> <a href="datenschutz.html">Mehr dazu in der Datenschutzerklärung</a></p>
+<p class="lp-banner-titel" id="lp-banner-titel"><?= empty($ga4) ? 'Cookies für Anzeigen' : (empty($pixel) ? 'Cookies für Statistik' : 'Cookies für Anzeigen und Statistik') ?></p>
+<p class="lp-banner-text"><?= $k->e(Endo\Lp\Profil::pixelText($p, $k->anrede(), $k->hat(['anmeldung']) !== null, !empty($pixel), !empty($ga4))) ?> <a href="datenschutz.html">Mehr dazu in der Datenschutzerklärung</a></p>
 <div class="lp-banner-knoepfe">
 <button type="button" class="btn btn-primary lp-banner-knopf" data-lp-wahl="ja">Zustimmen</button>
 <button type="button" class="btn btn-primary lp-banner-knopf" data-lp-wahl="nein">Ablehnen</button>
@@ -75,7 +77,7 @@ $f = $p['firma'];
 <nav class="lp-fuss-links" aria-label="Rechtliches">
 <a href="impressum.html">Impressum</a>
 <a href="datenschutz.html">Datenschutz</a>
-<?php if (!empty($pixel)): ?>
+<?php if ($einwilligung): ?>
 <button type="button" class="lp-fuss-banner" aria-controls="lp-banner" aria-expanded="false" hidden>Cookie-Einstellungen</button>
 <?php endif ?>
 </nav>

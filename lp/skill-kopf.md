@@ -88,6 +88,12 @@ Bestehende Seiten baut immer der Stand ihrer Marke:
   Lead); ohne Zustimmung oder ohne ID geht keine Anfrage an Meta. Die Wahl liegt nur nach einem Klick im Web-Speicher (je Pixel-ID). Text:
   `einwilligung_pixel` des Profils (20–600 Zeichen), sonst ein fester Text, der Meta nennt. Die Datenschutzerklärung des Profils muss
   „Meta“ nennen, sonst sperrt die Prüfung.
+- Google Analytics 4 (3.87.0): Mit `meta.ga4_id` (nur die Mess-ID `G-` und 4–12 Großbuchstaben/Ziffern; setzt der Betreiber; nie ein Tag
+  Manager) zeigt die Seite dasselbe Banner — mit Pixel EINES für beides („Cookies für Anzeigen und Statistik“), ohne Pixel „Cookies für Statistik“.
+  Erst nach „Zustimmen“ lädt `lp.js` `www.googletagmanager.com/gtag/js` mit der Mess-ID (nach erfolgreicher Anmeldung `generate_lead`); „Ablehnen“
+  oder der Widerruf schalten GA4 ab und löschen seine Cookies. Die Wahl liegt je Pixel UND Mess-ID im Web-Speicher (eine alte Zustimmung nur für
+  das Pixel gilt nicht für GA4). Die Datenschutzerklärung bekommt den Absatz „Google Analytics“, wenn das Profil ihn nicht selbst hat; ein
+  eigener Bannertext (`einwilligung_pixel`) muss dann Google nennen, sonst sperrt die Prüfung.
 - Statistik (3.56.0): `lp.js` zählt anonym Aufruf, Formularbeginn und Absenden beim Panel (Formularziel `…/lp/anmelden` →
   `…/lp/treffer`) — ohne Cookies, ohne Web-Speicher, ohne Kennung des Besuchers; gesendet werden nur Verweiser-Host, UTM
   und Fensterbreite; beim Verlassen der Seite (3.57.0) einmal auch die sichtbare Zeit (ganze Sekunden, höchstens 3600) und

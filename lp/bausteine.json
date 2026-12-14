@@ -1,5 +1,5 @@
 {
-  "version": "3.86.0",
+  "version": "3.87.0",
   "seite": {
     "felder": {
       "titel":        { "typ": "zeile", "label": "Seitentitel", "max": 60, "pflicht": true },
@@ -8,7 +8,8 @@
       "adresse":      { "typ": "kennung", "label": "Adresse der Seite im Netz", "muster": "^https://[a-z0-9]([a-z0-9-]*[a-z0-9])?(\\.[a-z0-9]([a-z0-9-]*[a-z0-9])?)+/\\z", "fehlt": "die Seite gibt beim Teilen keine Karte aus (og:url, og:image, twitter:card); setzt der Betreiber, nie der Kunde" },
       "indexieren":   { "typ": "janein", "label": "In Suchmaschinen zeigen" },
       "anrede":       { "typ": "auswahl", "label": "Anrede der Seite", "werte": ["du", "Sie"], "seit": "3.86.0", "fehlt": "die Seite spricht in der Anrede des Profils; nur eintragen, wenn diese Seite anders anredet als das Profil (z. B. Sie auf einem Du-Profil) — gilt für alle festen Sätze des Baukastens, auch das Cookie-Banner" },
-      "meta_pixel_id": { "typ": "kennung", "label": "Meta-Pixel-ID", "muster": "^[0-9]{10,20}\\z", "seit": "3.73.0", "fehlt": "kein Meta-Pixel und kein Einwilligungsbanner; mit ID zeigt die Seite ein Banner (Zustimmen oder Ablehnen) und lädt das Meta-Pixel erst nach der Zustimmung; die Datenschutzerklärung im Profil muss Meta nennen; nur eintragen, wenn der Inhaber der Seite die ID nennt — nie erfinden" }
+      "meta_pixel_id": { "typ": "kennung", "label": "Meta-Pixel-ID", "muster": "^[0-9]{10,20}\\z", "seit": "3.73.0", "fehlt": "kein Meta-Pixel und kein Einwilligungsbanner; mit ID zeigt die Seite ein Banner (Zustimmen oder Ablehnen) und lädt das Meta-Pixel erst nach der Zustimmung; die Datenschutzerklärung im Profil muss Meta nennen; nur eintragen, wenn der Inhaber der Seite die ID nennt — nie erfinden" },
+      "ga4_id": { "typ": "kennung", "label": "Google-Analytics-Mess-ID", "muster": "^G-[A-Z0-9]{4,12}\\z", "seit": "3.87.0", "fehlt": "kein Google Analytics; mit Mess-ID (G-…, kein Tag Manager) zeigt die Seite dasselbe Banner wie für das Meta-Pixel (beides zusammen: ein Banner, eine Wahl) und lädt gtag.js erst nach der Zustimmung; die Datenschutzerklärung bekommt einen Absatz „Google Analytics“, wenn das Profil Google Analytics nicht selbst nennt; nur eintragen, wenn der Inhaber der Seite die Mess-ID nennt — nie erfinden" }
     }
   },
   "rahmen": {

@@ -180,7 +180,8 @@ return [
         T::ok(!preg_match("~target\s*=|'_blank'~", $s), 'kein neues Fenster');
         T::ok(str_contains($s, "melden('klick'") && str_contains($s, 'lpKnopf'), 'Klick-Ereignis mit dem Namen des Knopfs');
         T::ok(str_contains($s, "get('fbclid')") && str_contains($s, '[A-Za-z0-9_-]'), 'fbclid nur in erlaubter Form ins Formular');
-        T::ok(!preg_match('~googletagmanager|gtag\(|dataLayer~', $s), 'kein Google Tag Manager');
+        T::ok(!str_contains($s, 'gtm.js') && substr_count($s, 'googletagmanager.com') === 1 && str_contains($s, "'https://www.googletagmanager.com/gtag/js?id='"),
+            'kein Google Tag Manager — nur gtag.js nach der Einwilligung (3.87.0)');
         T::eq(substr_count($s, 'fbq('), substr_count((string) shell_exec('git -C ' . escapeshellarg(H::wurzel()) . ' show 5a1b4a5:lp/lp.js 2>/dev/null'), 'fbq('), 'kein zusätzlicher Meta-Pixel-Aufruf');
     },
 

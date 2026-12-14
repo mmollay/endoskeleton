@@ -841,6 +841,65 @@ async function tastaturRundgang(page, hoechstens = 150) {
     await kontext.close();
   }
 
+  // Google Analytics 4 (3.87.0): Pixel und GA4 auf einer Seite, EIN Banner. Vor der Zustimmung keine Anfrage an Google oder Meta; „Zustimmen“ lädt gtag.js
+  // mit der Mess-ID (und das Pixel); Widerruf über die Fußzeile, danach und nach dem Neuladen keine Anfrage mehr. Eine alte Zustimmung nur für das Pixel gilt nicht.
+  const GA4 = 'anmeldung--karte--ga4';
+  const GA_SCHLUESSEL = 'lp-meta-pixel-1234567890123456+lp-ga4-G-TEST12345';
+  const google = (liste) => liste.filter((u) => /(^|\.)(googletagmanager|google-analytics)\.com$/.test(new URL(u).host));
+  const gaStand = (page) => page.evaluate((schluessel) => {
+    const b = document.getElementById('lp-banner'), r = b.getBoundingClientRect();
+    let speicher = null;
+    try { speicher = localStorage.getItem(schluessel); } catch (e) { speicher = 'gesperrt'; }
+    return { offen: !b.hidden && r.height > 0, speicher, banner: document.querySelectorAll('.lp-banner').length, titel: document.getElementById('lp-banner-titel').textContent,
+      gtag: Array.isArray(window.dataLayer) ? window.dataLayer.map((a) => Array.from(a).filter((x) => typeof x === 'string').join(' ')) : null,
+      aus: window['ga-disable-G-TEST12345'] === true, fbq: window.fbq ? window.fbq.queue.map((a) => Array.from(a).join(' ')) : null };
+  }, GA_SCHLUESSEL);
+  const GA_FOTOS = process.env.ES_GA4_FOTOS || '';
+  for (const breite of [1440, 390]) {
+    const was = `GA4 (${breite})`;
+    const { page, fremd, kontext } = await oeffnen(browser, GA4, breite);
+    await page.waitForLoadState('networkidle');
+    let s = await gaStand(page);
+    pruefe(s.offen && s.banner === 1 && s.titel === 'Cookies für Anzeigen und Statistik' && s.gtag === null && s.fbq === null && fremd.length === 0,
+      `${was}: ein Banner für beides, vor der Zustimmung keine Anfrage (${JSON.stringify(s)} ${fremd.join(', ')})`);
+    if (GA_FOTOS) { await page.screenshot({ path: `${GA_FOTOS}/ga4-banner-${breite}.png` }); }
+    await page.click('[data-lp-wahl="ja"]');
+    await page.waitForTimeout(300);
+    s = await gaStand(page);
+    const g = google(fremd);
+    pruefe(!s.offen && s.speicher === 'ja' && JSON.stringify(s.gtag) === JSON.stringify(['js', 'config G-TEST12345']), `${was}: nach „Zustimmen“ gtag mit der Mess-ID (${JSON.stringify(s.gtag)})`);
+    pruefe(g.length === 1 && g[0] === 'https://www.googletagmanager.com/gtag/js?id=G-TEST12345' && fremd.every((u) => g.includes(u) || u.startsWith('https://connect.facebook.net/')),
+      `${was}: gtag.js mit der ID, kein Tag Manager, sonst nur Meta (${fremd.join(', ')})`);
+    pruefe(JSON.stringify(s.fbq) === JSON.stringify(['init 1234567890123456', 'track PageView']), `${was}: das Pixel lädt mit derselben Wahl (${JSON.stringify(s.fbq)})`);
+    await page.click('.lp-fuss-banner');
+    await page.click('[data-lp-wahl="nein"]');
+    s = await gaStand(page);
+    pruefe(!s.offen && s.speicher === 'nein' && s.aus, `${was}: Widerruf schaltet GA4 ab (${JSON.stringify(s)})`);
+    fremd.length = 0;
+    await page.reload();
+    await page.waitForLoadState('networkidle');
+    s = await gaStand(page);
+    pruefe(!s.offen && s.gtag === null && s.fbq === null && fremd.length === 0, `${was}: nach Widerruf und Neuladen keine Anfrage (${fremd.join(', ')})`);
+    await kontext.close();
+  }
+  {
+    const nurPixel = `localStorage.setItem('lp-meta-pixel-1234567890123456', 'ja');`;
+    const { page, fremd, kontext } = await oeffnen(browser, GA4, 390, { init: [nurPixel] });
+    await page.waitForLoadState('networkidle');
+    const s = await gaStand(page);
+    pruefe(s.offen && s.gtag === null && s.fbq === null && fremd.length === 0, `GA4: eine alte Zustimmung nur für das Pixel gilt nicht — Banner offen, keine Anfrage (${fremd.join(', ')})`);
+    await kontext.close();
+  }
+  {
+    const ja = `localStorage.setItem('${GA_SCHLUESSEL}', 'ja');`;
+    const { page, fremd, kontext } = await oeffnen(browser, GA4, 390, { suche: '?anmeldung=ok#anmeldung', init: [ja] });
+    await page.waitForLoadState('networkidle');
+    const s = await gaStand(page);
+    pruefe(!s.offen && JSON.stringify(s.gtag) === JSON.stringify(['js', 'config G-TEST12345', 'event generate_lead']) && google(fremd).length === 1,
+      `GA4: gespeicherte Zustimmung lädt ohne Banner, nach der Anmeldung generate_lead (${JSON.stringify(s.gtag)})`);
+    await kontext.close();
+  }
+
   // Kopfbereich mit Video (3.61.0): Startbild mit Play-Knopf, erst der Klick lädt youtube-nocookie, das Video sitzt 16:9 im Rahmen
   for (const breite of [1440, 390]) {
     const { page, fremd, kontext } = await oeffnen(browser, 'hero--bild-rechts', breite);

@@ -31,6 +31,25 @@ final class Profil
         'du' => 'Mit deiner Zustimmung setzen wir das Meta-Pixel von Meta Platforms Ireland Ltd. (Facebook, Instagram) ein: Es misst, ob du über eine Anzeige zu uns kommst und dich anmeldest. Dabei werden Cookies gespeichert und Daten wie deine IP-Adresse an Meta übermittelt, auch in die USA. Ohne Zustimmung lädt nichts davon. Deine Wahl kannst du jederzeit unten unter „Cookie-Einstellungen“ ändern.',
         'Sie' => 'Mit Ihrer Zustimmung setzen wir das Meta-Pixel von Meta Platforms Ireland Ltd. (Facebook, Instagram) ein: Es misst, ob Sie über eine Anzeige zu uns kommen und sich anmelden. Dabei werden Cookies gespeichert und Daten wie Ihre IP-Adresse an Meta übermittelt, auch in die USA. Ohne Zustimmung lädt nichts davon. Ihre Wahl können Sie jederzeit unten unter „Cookie-Einstellungen“ ändern.',
     ];
+    /** Bannertext nur für Google Analytics 4 (3.87.0, `meta.ga4_id`): misst die Nutzung der Seite, mit oder ohne Formular gleich. */
+    public const GA4_STANDARD = [
+        'du' => 'Mit deiner Zustimmung setzen wir Google Analytics von Google Ireland Ltd. ein: Es misst, wie du diese Seite nutzt. Dabei werden Cookies gespeichert und Daten wie deine IP-Adresse an Google übermittelt, auch in die USA. Ohne Zustimmung lädt nichts davon. Deine Wahl kannst du jederzeit unten unter „Cookie-Einstellungen“ ändern.',
+        'Sie' => 'Mit Ihrer Zustimmung setzen wir Google Analytics von Google Ireland Ltd. ein: Es misst, wie Sie diese Seite nutzen. Dabei werden Cookies gespeichert und Daten wie Ihre IP-Adresse an Google übermittelt, auch in die USA. Ohne Zustimmung lädt nichts davon. Ihre Wahl können Sie jederzeit unten unter „Cookie-Einstellungen“ ändern.',
+    ];
+    /** Ein Banner für Meta-Pixel und Google Analytics zusammen (3.87.0): eine Wahl gilt für beides. */
+    public const BEIDE_STANDARD = [
+        'du' => 'Mit deiner Zustimmung setzen wir das Meta-Pixel von Meta Platforms Ireland Ltd. (Facebook, Instagram) und Google Analytics von Google Ireland Ltd. ein: Beide messen, ob du über eine Anzeige zu uns kommst und dich anmeldest und wie du diese Seite nutzt. Dabei werden Cookies gespeichert und Daten wie deine IP-Adresse an Meta und Google übermittelt, auch in die USA. Ohne Zustimmung lädt nichts davon. Deine Wahl kannst du jederzeit unten unter „Cookie-Einstellungen“ ändern.',
+        'Sie' => 'Mit Ihrer Zustimmung setzen wir das Meta-Pixel von Meta Platforms Ireland Ltd. (Facebook, Instagram) und Google Analytics von Google Ireland Ltd. ein: Beide messen, ob Sie über eine Anzeige zu uns kommen und sich anmelden und wie Sie diese Seite nutzen. Dabei werden Cookies gespeichert und Daten wie Ihre IP-Adresse an Meta und Google übermittelt, auch in die USA. Ohne Zustimmung lädt nichts davon. Ihre Wahl können Sie jederzeit unten unter „Cookie-Einstellungen“ ändern.',
+    ];
+    public const BEIDE_OHNE_FORMULAR = [
+        'du' => 'Mit deiner Zustimmung setzen wir das Meta-Pixel von Meta Platforms Ireland Ltd. (Facebook, Instagram) und Google Analytics von Google Ireland Ltd. ein: Beide messen, ob du über eine Anzeige zu uns kommst und wie du diese Seite nutzt. Dabei werden Cookies gespeichert und Daten wie deine IP-Adresse an Meta und Google übermittelt, auch in die USA. Ohne Zustimmung lädt nichts davon. Deine Wahl kannst du jederzeit unten unter „Cookie-Einstellungen“ ändern.',
+        'Sie' => 'Mit Ihrer Zustimmung setzen wir das Meta-Pixel von Meta Platforms Ireland Ltd. (Facebook, Instagram) und Google Analytics von Google Ireland Ltd. ein: Beide messen, ob Sie über eine Anzeige zu uns kommen und wie Sie diese Seite nutzen. Dabei werden Cookies gespeichert und Daten wie Ihre IP-Adresse an Meta und Google übermittelt, auch in die USA. Ohne Zustimmung lädt nichts davon. Ihre Wahl können Sie jederzeit unten unter „Cookie-Einstellungen“ ändern.',
+    ];
+    /** Absatz der Datenschutzerklärung zu Google Analytics (3.87.0): nur mit `meta.ga4_id` und nur, wenn das Profil Google Analytics nicht selbst nennt. */
+    public const GA4_DATENSCHUTZ = [
+        'du' => "## Google Analytics\n\nNur wenn du im Banner zustimmst, lädt diese Seite Google Analytics 4 von Google Ireland Ltd., Gordon House, Barrow Street, Dublin 4, Irland. Es misst, wie die Seite genutzt wird (aufgerufene Seiten, Verweildauer, Gerät, ungefährer Ort), setzt dafür Cookies und übermittelt Daten wie deine IP-Adresse an Google, auch in die USA. Rechtsgrundlage ist deine Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Deine Wahl kannst du jederzeit über „Cookie-Einstellungen“ unten auf der Seite ändern; danach lädt die Seite Google Analytics nicht mehr.",
+        'Sie' => "## Google Analytics\n\nNur wenn Sie im Banner zustimmen, lädt diese Seite Google Analytics 4 von Google Ireland Ltd., Gordon House, Barrow Street, Dublin 4, Irland. Es misst, wie die Seite genutzt wird (aufgerufene Seiten, Verweildauer, Gerät, ungefährer Ort), setzt dafür Cookies und übermittelt Daten wie Ihre IP-Adresse an Google, auch in die USA. Rechtsgrundlage ist Ihre Einwilligung (Art. 6 Abs. 1 lit. a DSGVO). Ihre Wahl können Sie jederzeit über „Cookie-Einstellungen“ unten auf der Seite ändern; danach lädt die Seite Google Analytics nicht mehr.",
+    ];
     /** Derselbe Text für eine Seite ohne Anmeldeformular (3.86.0): Das Pixel misst dort nur, ob jemand über eine Anzeige kommt. */
     public const PIXEL_OHNE_FORMULAR = [
         'du' => 'Mit deiner Zustimmung setzen wir das Meta-Pixel von Meta Platforms Ireland Ltd. (Facebook, Instagram) ein: Es misst, ob du über eine Anzeige zu uns kommst. Dabei werden Cookies gespeichert und Daten wie deine IP-Adresse an Meta übermittelt, auch in die USA. Ohne Zustimmung lädt nichts davon. Deine Wahl kannst du jederzeit unten unter „Cookie-Einstellungen“ ändern.',
@@ -314,15 +333,39 @@ final class Profil
 
     /**
      * Der Text des Einwilligungsbanners (3.73.0): `einwilligung_pixel` des Profils, sonst PIXEL_STANDARD in der Anrede des Profils — oder in $anrede
-     * (3.86.0, `meta.anrede` der Seite); ohne Anmeldeformular ($formular false, 3.86.0) PIXEL_OHNE_FORMULAR.
+     * (3.86.0, `meta.anrede` der Seite); ohne Anmeldeformular ($formular false, 3.86.0) PIXEL_OHNE_FORMULAR. Mit Google Analytics (3.87.0, $google)
+     * GA4_STANDARD, mit beidem BEIDE_STANDARD bzw. BEIDE_OHNE_FORMULAR — ein eigener Text muss dann Google nennen (Pruefer::einwilligung).
      *
      * @param array<string, mixed> $daten profil.json
      */
-    public static function pixelText(array $daten, ?string $anrede = null, bool $formular = true): string
+    public static function pixelText(array $daten, ?string $anrede = null, bool $formular = true, bool $meta = true, bool $google = false): string
     {
         $eigen = $daten['einwilligung_pixel'] ?? null;
-        $texte = $formular ? self::PIXEL_STANDARD : self::PIXEL_OHNE_FORMULAR;
-        return self::text($eigen) ? trim($eigen) : $texte[($anrede ?? $daten['anrede'] ?? 'du') === 'Sie' ? 'Sie' : 'du'];
+        $texte = match (true) {
+            $meta && $google => $formular ? self::BEIDE_STANDARD : self::BEIDE_OHNE_FORMULAR,
+            $google => self::GA4_STANDARD,
+            default => $formular ? self::PIXEL_STANDARD : self::PIXEL_OHNE_FORMULAR,
+        };
+        return self::text($eigen) ? trim($eigen) : $texte[self::anredeVon($daten, $anrede)];
+    }
+
+    /**
+     * Die Datenschutzerklärung mit Google Analytics (3.87.0): hängt GA4_DATENSCHUTZ an, außer das Profil nennt „Google Analytics“ schon selbst.
+     *
+     * @param array<string, mixed> $daten profil.json
+     */
+    public static function datenschutzMitGa4(string $text, array $daten, ?string $anrede = null): string
+    {
+        if (preg_match('/(?<![\p{L}\p{N}])Google[-\s]+Analytics(?![\p{L}\p{N}])/iu', $text) === 1) {
+            return $text;
+        }
+        return rtrim($text) . "\n\n" . self::GA4_DATENSCHUTZ[self::anredeVon($daten, $anrede)] . "\n";
+    }
+
+    /** @param array<string, mixed> $daten */
+    private static function anredeVon(array $daten, ?string $anrede): string
+    {
+        return ($anrede ?? $daten['anrede'] ?? 'du') === 'Sie' ? 'Sie' : 'du';
     }
 
     /**

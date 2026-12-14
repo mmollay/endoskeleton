@@ -217,7 +217,7 @@ return [
         $a = strpos($js, '// Meta-Pixel (3.73.0)');
         $z = strpos($js, '// Formular: Pflichtfelder prüfen');
         T::ok($a !== false && $z > $a, 'Block des Meta-Pixels abgegrenzt');
-        T::contains(substr($js, (int) $a, $z - $a), "if (einwilligung && /^[0-9]{10,20}$/.test(", 'Block des Meta-Pixels nur mit Banner');
+        T::contains(substr($js, (int) $a, $z - $a), "var pixel = einwilligung && /^[0-9]{10,20}$/.test(", 'Block des Meta-Pixels nur mit Banner (seit 3.87.0 zusammen mit GA4)');
         $ohnePixel = substr($js, 0, (int) $a) . substr($js, (int) $z);
         foreach (['localStorage', 'sessionStorage', 'indexedDB', 'document.cookie'] as $speicher) {
             T::notContains($ohnePixel, $speicher, "kein Zugriff auf $speicher (auch das wäre ein Zugriff auf das Endgerät)");

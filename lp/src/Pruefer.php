@@ -54,6 +54,7 @@ final class Pruefer
         $p->vorschau();
         $p->rechtstexte();
         $p->pixel();
+        $p->einwilligung();
         foreach (self::SEITEN as $datei) {
             $p->html($datei);
         }
@@ -347,6 +348,19 @@ final class Pruefer
         if (($this->plan['meta']['meta_pixel_id'] ?? '') !== '' && !preg_match('/(?<![\p{L}\p{N}])((Meta|Facebook)[-\s]Pixel|Meta\s+Platforms)(?![\p{L}\p{N}])/u', $this->profil->rechtstext('datenschutz'))) {
             $this->sperrend('profil.rechtliches.datenschutz', 'meta_pixel_id gesetzt, aber rechtliches/datenschutz.txt nennt weder „Meta-Pixel“ noch „Facebook-Pixel“ noch „Meta Platforms“',
                 'Die Seite nutzt das Meta-Pixel, die Datenschutzerklärung erwähnt Meta aber noch nicht — bitte einen Absatz zum Meta-Pixel ergänzen.');
+        }
+    }
+
+    /**
+     * Google Analytics (3.87.0): Mit `meta.ga4_id` muss ein eigener Bannertext des Profils (`einwilligung_pixel`) Google nennen — sonst stimmt jemand zu,
+     * ohne zu erfahren, dass auch Google misst. Der Rückfalltext nennt Google von selbst; die Datenschutzerklärung ergänzt der Bauer (Profil::datenschutzMitGa4).
+     */
+    private function einwilligung(): void
+    {
+        $eigen = $this->profil->daten['einwilligung_pixel'] ?? null;
+        if (($this->plan['meta']['ga4_id'] ?? '') !== '' && is_string($eigen) && trim($eigen) !== '' && preg_match('/(?<![\p{L}\p{N}])Google(?![\p{L}\p{N}])/u', $eigen) !== 1) {
+            $this->sperrend('profil.einwilligung_pixel', 'ga4_id gesetzt, aber der eigene Bannertext (einwilligung_pixel) nennt Google nicht',
+                'Die Seite misst mit Google Analytics, der eigene Text des Cookie-Banners erwähnt Google aber nicht — bitte Google Analytics im Text ergänzen.');
         }
     }
 

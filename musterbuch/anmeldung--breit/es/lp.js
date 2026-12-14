@@ -182,16 +182,38 @@
   // Sprunglink). „Cookie-Einstellungen“ in der Fußzeile öffnet es wieder (Widerruf) und gibt den Fokus danach dorthin zurück. Nach der Zustimmung:
   // PageView, auf der Rückkehrseite einer Anmeldung (?anmeldung=ok) zusätzlich Lead. Ablehnen nach einer Zustimmung entzieht sie (consent revoke)
   // und löscht die Cookies des Pixels.
+  // Google Analytics 4 (3.87.0, data-lp-ga4): dasselbe Banner, dieselbe Wahl. Erst „Zustimmen“ lädt gtag.js (kein Tag Manager) mit der Mess-ID; nach einer
+  // Anmeldung zusätzlich generate_lead. Die Wahl wird je Pixel UND Mess-ID gespeichert: Eine alte Zustimmung nur für das Pixel gilt nicht für GA4 (Banner
+  // erscheint neu). Ablehnen nach einer Zustimmung schaltet GA4 ab (ga-disable, consent denied) und löscht seine Cookies.
   var einwilligung = document.getElementById('lp-banner');
-  if (einwilligung && /^[0-9]{10,20}$/.test(einwilligung.dataset.lpPixel || '')) {
-    var pixel = einwilligung.dataset.lpPixel, schluessel = 'lp-meta-pixel-' + pixel, geladen = false, zurueck = null;
+  var pixel = einwilligung && /^[0-9]{10,20}$/.test(einwilligung.dataset.lpPixel || '') ? einwilligung.dataset.lpPixel : '';
+  var ga4 = einwilligung && /^G-[A-Z0-9]{4,12}$/.test(einwilligung.dataset.lpGa4 || '') ? einwilligung.dataset.lpGa4 : '';
+  if (pixel || ga4) {
+    var schluessel = (pixel ? 'lp-meta-pixel-' + pixel : '') + (ga4 ? (pixel ? '+' : '') + 'lp-ga4-' + ga4 : ''), geladen = false, zurueck = null;
     var aendern = document.querySelector('.lp-fuss-banner');
     var lead = zustand === 'ok' || zustand === 'bereits';
     var lesen = function () { try { return localStorage.getItem(schluessel); } catch (e) { return null; } };
     var merken = function (wahl) { try { localStorage.setItem(schluessel, wahl); } catch (e) { /* ohne Web-Speicher gilt die Wahl nur hier */ } };
     var laden = function () {
-      if (geladen) { window.fbq('consent', 'grant'); return; }
+      if (geladen) {
+        if (pixel) { window.fbq('consent', 'grant'); }
+        if (ga4) { window['ga-disable-' + ga4] = false; window.gtag('consent', 'update', { analytics_storage: 'granted' }); }
+        return;
+      }
       geladen = true;
+      if (ga4) {
+        window['ga-disable-' + ga4] = false;
+        window.dataLayer = window.dataLayer || [];
+        window.gtag = function () { window.dataLayer.push(arguments); };
+        var gtagSkript = document.createElement('script');
+        gtagSkript.async = true;
+        gtagSkript.src = 'https://www.googletagmanager.com/gtag/js?id=' + encodeURIComponent(ga4);
+        document.head.appendChild(gtagSkript);
+        window.gtag('js', new Date());
+        window.gtag('config', ga4);
+        if (lead) { window.gtag('event', 'generate_lead'); }
+      }
+      if (!pixel) { return; }
       var fbq = window.fbq = function () { if (fbq.callMethod) { fbq.callMethod.apply(fbq, arguments); } else { fbq.queue.push(arguments); } };
       if (!window._fbq) { window._fbq = fbq; }
       fbq.push = fbq; fbq.loaded = true; fbq.version = '2.0'; fbq.queue = [];
@@ -204,10 +226,14 @@
       if (lead) { fbq('track', 'Lead'); }
     };
     var entziehen = function () {
-      if (geladen) { window.fbq('consent', 'revoke'); }
+      if (geladen && pixel) { window.fbq('consent', 'revoke'); }
+      if (ga4) {
+        window['ga-disable-' + ga4] = true;
+        if (geladen) { window.gtag('consent', 'update', { analytics_storage: 'denied' }); }
+      }
       var teile = location.hostname.split('.'), domains = [''];
       for (var i = 0; i < teile.length - 1; i++) { domains.push('; domain=.' + teile.slice(i).join('.')); }
-      ['_fbp', '_fbc'].forEach(function (name) {
+      (pixel ? ['_fbp', '_fbc'] : []).concat(ga4 ? ['_ga', '_ga_' + ga4.slice(2), '_gid'] : []).forEach(function (name) {
         domains.forEach(function (d) { document.cookie = name + '=; Max-Age=0; path=/' + d; });
       });
     };

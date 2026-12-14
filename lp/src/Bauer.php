@@ -80,6 +80,7 @@ final class Bauer
             'css' => 'es/lp.css?v=' . substr(hash('sha256', $dateien['es/lp.css']), 0, 10),
             'js' => 'es/lp.js?v=' . substr(hash('sha256', $dateien['es/lp.js']), 0, 10),
             'pixel' => isset($meta['meta_pixel_id']) ? (string) $meta['meta_pixel_id'] : null,   // Meta-Pixel (3.73.0): Banner auf jeder Seite, geladen erst nach Zustimmung (lp.js)
+            'ga4' => isset($meta['ga4_id']) ? (string) $meta['ga4_id'] : null,   // Google Analytics 4 (3.87.0): dasselbe Banner, gtag.js erst nach Zustimmung (lp.js), kein Tag Manager
         ];
         $indexieren = ($meta['indexieren'] ?? false) === true;
         // Bewegung (3.64.0): der Player nur auf der Seite selbst; sein Stempel deckt das Live-Skript mit ab, das er nach dem Klick nachlädt
@@ -94,7 +95,8 @@ final class Bauer
             $dateien["$name.html"] = self::vorlage("$endo/lp/rahmen.php", $rahmen + [
                 'titel' => "$ueberschrift – $firma", 'beschreibung' => "$ueberschrift von $firma", 'noindex' => true, 'og' => null,
                 'inhalt' => "<section class=\"lp-block lp-rechtsseite\" aria-labelledby=\"lp-recht-titel\">\n<div class=\"lp-block-innen container\">\n"
-                    . "<h1 id=\"lp-recht-titel\">$ueberschrift</h1>\n" . Rechtstext::html($profil->rechtstext($name), $profil->hosts())
+                    . "<h1 id=\"lp-recht-titel\">$ueberschrift</h1>\n" . Rechtstext::html($name === 'datenschutz' && $rahmen['ga4'] !== null
+                        ? Profil::datenschutzMitGa4($profil->rechtstext($name), $profil->daten, $k->anrede()) : $profil->rechtstext($name), $profil->hosts())
                     . "\n<p><a href=\"index.html\">Zurück zur Seite</a></p>\n</div>\n</section>",
             ]);
         }

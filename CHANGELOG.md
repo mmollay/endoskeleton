@@ -4,6 +4,26 @@ Format: [Keep a Changelog](https://keepachangelog.com/de/1.0.0/)
 
 ---
 
+## [3.87.0] — 2026-12-14
+
+Landingpage mit **Google Analytics 4**: Das neue Seitenfeld `meta.ga4_id` (nur die Mess-ID `G-` und 4–12 Großbuchstaben/Ziffern, kein Tag Manager)
+zeigt dasselbe Einwilligungsbanner wie das Meta-Pixel — mit beidem EIN Banner und eine Wahl. Erst nach „Zustimmen“ lädt `lp.js` gtag.js; Ablehnen
+oder Widerruf schalten GA4 ab und löschen seine Cookies. Ohne `ga4_id` baut jede Seite Byte für Byte wie bisher.
+`base.css`, `shared.js`, Presets, `pages/` und `api/` sind unverändert; neue `lp-`-Klassen gibt es nicht.
+
+### Added
+- `lp/bausteine.json`: Seitenfeld `meta.ga4_id` (seit 3.87.0).
+- `Profil::GA4_STANDARD`, `BEIDE_STANDARD`, `BEIDE_OHNE_FORMULAR` (Bannertexte), `GA4_DATENSCHUTZ` und `Profil::datenschutzMitGa4` (Absatz „Google Analytics“ in der Datenschutzerklärung, wenn das Profil ihn nicht selbst hat).
+- `Pruefer::einwilligung`: Ein eigener Bannertext (`einwilligung_pixel`) muss Google nennen, sobald `ga4_id` gesetzt ist.
+- Musterbuch `anmeldung--karte--ga4`; Test `tests/ga4.test.php`; Browsertest: vor Zustimmung keine Anfrage, danach gtag.js mit der Mess-ID, nach Widerruf wieder keine.
+
+### Changed
+- `lp/rahmen.php`: Banner auch nur mit Mess-ID; Titel „Cookies für Anzeigen und Statistik“ bzw. „Cookies für Statistik“; `data-lp-ga4`.
+- `lp/lp.js`: Die Wahl gilt je Pixel UND Mess-ID — eine alte Zustimmung nur für das Pixel gilt nicht für GA4. Nach einer Anmeldung `generate_lead`.
+- `Profil::pixelText`: Parameter `$meta`, `$google`.
+
+---
+
 ## [3.86.0] — 2026-12-13
 
 Landingpage **ohne Termin** (eine Dauer-Seite, z. B. Imagewerbung): Der Baustein „termin“ bekommt den Schalter `sichtbar` (janein, Vorgabe an) wie die
